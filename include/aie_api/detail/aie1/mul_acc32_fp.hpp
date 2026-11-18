@@ -199,6 +199,7 @@ struct mul_bits_impl<MulOp, 32, 64, cfloat, 32, float>
     static accum_type<Elems> run(const vector1_type<Elems> &v, bool v_sign, vector_elem_const_ref<T2, ElemsRef> a, bool a_sign, const Acc &... acc)
     {
         constexpr auto mul_op = mul_accfloat_get_mul_op<MulOp, T1, T2>();
+        constexpr unsigned num_mul = Elems < 4 ? 1 : Elems / 4;
 
         const unsigned subv_idx = a.offset / 8;
         const unsigned local_offset = a.offset % 8;
@@ -207,10 +208,11 @@ struct mul_bits_impl<MulOp, 32, 64, cfloat, 32, float>
 
         accum_type<Elems> ret;
 
-        utils::unroll_times<Elems / 4>([&](auto idx) __aie_inline {
-            ret.template insert<4>(idx, mul_op(acc.template grow_extract<4>(idx)...,
-                                               v.template grow_extract<8u>(idx / 2), 4 * (idx % 2), 0x3210,
-                                               subv_parent,                           local_offset, 0x0000));
+        utils::unroll_times<num_mul>([&](auto idx) __aie_inline {
+            accum_type<4> tmp = mul_op(acc.template grow_extract<4>(idx)...,
+                                       v.template grow_extract<8u>(idx / 2), 4 * (idx % 2), 0x3210,
+                                       subv_parent,                           local_offset, 0x0000);
+            ret.insert(idx, tmp.template extract<(Elems < 4 ? Elems : 4)>(0));
         });
 
         return ret;
@@ -272,13 +274,15 @@ struct mul_bits_impl<MulOp, 32, 32, float, 64, cfloat>
     static accum_type<Elems> run(vector_elem_const_ref<T1, ElemsRef> a, bool a_sign, const vector2_type<Elems> &v, bool v_sign, const Acc &... acc)
     {
         constexpr auto mul_op = mul_accfloat_get_mul_op<MulOp, T1, T2>();
+        constexpr unsigned num_mul = Elems < 4? 1 : Elems / 4;
 
         accum_type<Elems> ret;
 
-        utils::unroll_times<Elems / 4>([&](auto idx) __aie_inline {
-            ret.template insert<4>(idx, mul_op(acc.template grow_extract<4>(idx)...,
-                                               a.parent.template grow<std::max(ElemsRef, 16u)>(), a.offset, 0x0000,
-                                               v.template grow_extract<4>(idx),                          0, 0x3210));
+        utils::unroll_times<num_mul>([&](auto idx) __aie_inline {
+            accum_type<4> tmp = mul_op(acc.template grow_extract<4>(idx)...,
+                                       a.parent.template grow<std::max(ElemsRef, 16u)>(), a.offset, 0x0000,
+                                       v.template grow_extract<4>(idx),                          0, 0x3210);
+            ret.insert(idx, tmp.template extract<(Elems < 4? Elems : 4)>(0));
         });
 
         return ret;

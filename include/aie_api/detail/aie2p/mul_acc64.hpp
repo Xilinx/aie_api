@@ -124,12 +124,12 @@ struct mul_bits_impl<MulOp, 64, 16, T1, 16, T2>
         if constexpr (MulOp == MulMacroOp::Mul)     return [](auto &&... args) __aie_inline { return ::mul_elem_32_conf(args...); };
         if constexpr (MulOp == MulMacroOp::NegMul)  return [](auto &&... args) __aie_inline { return ::negmul_elem_32_conf(args...); };
         if constexpr (MulOp == MulMacroOp::Add_Mul)
-            return [](auto x, auto y, auto acc, auto zero_acc, auto sub_mul, auto sub_acc) __aie_inline {
-                return ::mac_elem_32_conf(x, y, acc, zero_acc, /*shift16=*/0, sub_mul, sub_acc);
+            return [](auto x, bool sign_x, auto y, bool sign_y, auto acc, auto zero_acc, auto sub_mul, auto sub_acc) __aie_inline {
+                return ::mac_elem_32_conf(x, sign_x, y, sign_y, acc, zero_acc, /*shift16=*/0, sub_mul, sub_acc);
             };
         if constexpr (MulOp == MulMacroOp::Sub_Mul)
-            return [](auto x, auto y, auto acc, auto zero_acc, auto sub_mul, auto sub_acc) __aie_inline {
-                return ::msc_elem_32_conf(x, y, acc, zero_acc, /*shift16=*/0, sub_mul, sub_acc);
+            return [](auto x, bool sign_x, auto y, bool sign_y, auto acc, auto zero_acc, auto sub_mul, auto sub_acc) __aie_inline {
+                return ::msc_elem_32_conf(x, sign_x, y, sign_y, acc, zero_acc, /*shift16=*/0, sub_mul, sub_acc);
             };
     }
 

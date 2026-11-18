@@ -61,9 +61,9 @@ struct fft_dit<Vectorization, Stage, 4, cint32, Output, cint16> : public fft_dit
             ptw2 += 1;
         }
 
+        AIE_PREPARE_FOR_PIPELINING
+        AIE_LOOP_RANGE(1,)
         for (unsigned int j = 0; j < this->block_size(n); ++j)
-            chess_prepare_for_pipelining
-            chess_loop_range(1,)
         {
             accum<cacc64, 16> a;
             vector<input_type, 16> b, c, d;
@@ -274,9 +274,9 @@ struct fft_dit<Vectorization, 2, 4, cint32, Output, cint16> : public fft_dit_com
         const int po_incr = std::is_same_v<output_type, cint16> ? 32 - 3*n
                                                                 : 64 - 6*n;
 
+        AIE_PREPARE_FOR_PIPELINING
+        AIE_LOOP_RANGE(1,)
         for (unsigned int j = 0; j < this->block_size(n); ++j)
-            chess_prepare_for_pipelining
-            chess_loop_range(1,)
         {
             auto [a, b, c, d] = load_data(pi);
             auto [w1, w2, w3] = load_twiddles(ptw0, ptw1, ptw2);
@@ -395,9 +395,9 @@ struct fft_dit<Vectorization, Stage, 4, cint16, Output, cint16> : public fft_dit
             minus_ones = ::broadcast_to_v16cint16(minus_one);
         }
 
+        AIE_PREPARE_FOR_PIPELINING
+        AIE_LOOP_RANGE(1,)
         for (unsigned int j = 0; j < this->block_size(n); ++j)
-            chess_prepare_for_pipelining
-            chess_loop_range(1,)
         {
             using a_type = std::conditional_t<Stage == 1, vector<input_type, 16>,
                                                           accum<cacc64, 16>>;
@@ -628,9 +628,9 @@ struct fft_dit<Vectorization, Stage, 4, cbfloat16, cbfloat16, cbfloat16> : publi
             ptw2 += 1;
         }
 
+        AIE_PREPARE_FOR_PIPELINING
+        AIE_LOOP_RANGE(1,)
         for (unsigned int j = 0; j < this->block_size(n); ++j)
-            chess_prepare_for_pipelining
-            chess_loop_range(1,)
         {
             accum<caccfloat, 16> a;
             vector<input_type, 16> b, c, d;
@@ -838,9 +838,9 @@ struct fft_dit<Vectorization, Stage, 4, cfloat, cfloat, cfloat> : public fft_dit
             ptw2 += 1;
         }
 
+        AIE_PREPARE_FOR_PIPELINING
+        AIE_LOOP_RANGE(1,)
         for (unsigned int j = 0; j < this->block_size(n); ++j)
-            chess_prepare_for_pipelining
-            chess_loop_range(1,)
         {
             accum<caccfloat, 16> a;
             vector<input_type, 16> b, c, d;

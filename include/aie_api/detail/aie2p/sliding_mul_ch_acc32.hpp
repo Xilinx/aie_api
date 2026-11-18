@@ -17,15 +17,26 @@
 #include "../utils.hpp"
 #include "../vector_accum_cast.hpp"
 
+#if __AIE_ARCH__ == 40 || __AIE_ARCH__ == 42
+#include "../aie4/emulated_mul_intrinsics.hpp"
+#endif
+
 namespace aie::detail {
 
 template <MulMacroOp MulOp, unsigned Lanes, unsigned Channels, typename CoeffType, typename DataType>
 static constexpr auto sliding_mul_ch_acc32_get_mul_op()
 {
+#if __AIE_ARCH__ == 21 || __AIE_ARCH__ == 22
     if constexpr (MulOp == MulMacroOp::Mul)     return [](auto &&... args) __aie_inline { return ::mul_conv_8x8_8ch_conf(args..., /*sub_mul=*/0); };
     if constexpr (MulOp == MulMacroOp::NegMul)  return [](auto &&... args) __aie_inline { return ::negmul_conv_8x8_8ch_conf(args..., /*sub_mul=*/0); };
     if constexpr (MulOp == MulMacroOp::Add_Mul) return [](auto &&... args) __aie_inline { return ::mac_conv_8x8_8ch_conf(args..., /*shift16=*/0, /*sub_mul=*/0, /*sub_acc1=*/0); };
     if constexpr (MulOp == MulMacroOp::Sub_Mul) return [](auto &&... args) __aie_inline { return ::msc_conv_8x8_8ch_conf(args..., /*shift16=*/0, /*sub_mul=*/0, /*sub_acc1=*/0); };
+#elif __AIE_ARCH__ == 40 || __AIE_ARCH__ == 42
+    if constexpr (MulOp == MulMacroOp::Mul)     return [](auto &&... args) __aie_inline { return ::aie::emulated::mul_conv_8x8_8ch_conf(args..., /*sub_mul=*/0); };
+    if constexpr (MulOp == MulMacroOp::NegMul)  return [](auto &&... args) __aie_inline { return ::aie::emulated::negmul_conv_8x8_8ch_conf(args..., /*sub_mul=*/0); };
+    if constexpr (MulOp == MulMacroOp::Add_Mul) return [](auto &&... args) __aie_inline { return ::aie::emulated::mac_conv_8x8_8ch_conf(args..., /*shift16=*/0, /*sub_mul=*/0, /*sub_acc1=*/0); };
+    if constexpr (MulOp == MulMacroOp::Sub_Mul) return [](auto &&... args) __aie_inline { return ::aie::emulated::msc_conv_8x8_8ch_conf(args..., /*shift16=*/0, /*sub_mul=*/0, /*sub_acc1=*/0); };
+#endif
 }
 
 template <unsigned Outputs, unsigned Channels, unsigned Points, typename CoeffType, typename DataType>

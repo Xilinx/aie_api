@@ -30,7 +30,7 @@ class consumer_sem;
 
 #include "aie1/lock.hpp"
 
-#elif __AIE_ARCH__ == 20 || __AIE_ARCH__ == 21 || __AIE_ARCH__ == 22
+#elif __AIE_ARCH__ == 20 || __AIE_ARCH__ == 21 || __AIE_ARCH__ == 22 || __AIE_ARCH__ == 40 || __AIE_ARCH__ == 41 || __AIE_ARCH__ == 42
 
 #include "aie2/lock.hpp"
 

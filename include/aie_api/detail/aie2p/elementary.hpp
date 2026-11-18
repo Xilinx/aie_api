@@ -63,6 +63,150 @@ struct elementary_vector_bits_impl<ElementaryOp::Fix2Float, Bits, TR, T, N>
     }
 };
 
+#if __AIE_ARCH__ == 40 || __AIE_ARCH__ == 42
+
+template <unsigned Bits, typename TR, typename T, unsigned N>
+struct elementary_vector_bits_impl<ElementaryOp::Float2Fix, Bits, TR, T, N>
+{
+    using vector_ret_type = vector<TR, N>;
+    using     vector_type = vector<T, N>;
+
+    template <unsigned N_Op>
+    static constexpr auto get_op()
+    {
+        if constexpr (type_bits_v<T> == 16) {
+            if      constexpr (std::is_same_v<TR, int4>)   return [](auto v, auto shift, auto sign) __aie_inline { return ::to_v64int4(v, shift, sign); };
+            else if constexpr (std::is_same_v<TR, uint4>)  return [](auto v, auto shift, auto sign) __aie_inline { return ::to_v64uint4(v, shift); };
+            else if constexpr (std::is_same_v<TR, int8>)   return [](auto v, auto shift, auto sign) __aie_inline { return ::to_v64int8(v, shift, sign); };
+            else if constexpr (std::is_same_v<TR, uint8>)  return [](auto v, auto shift, auto sign) __aie_inline { return ::to_v64uint8(v, shift); };
+            else if constexpr (std::is_same_v<TR, int16>)  return [](auto v, auto shift, auto sign) __aie_inline { return ::to_v64int16(v, shift, sign); };
+            else if constexpr (std::is_same_v<TR, uint16>) return [](auto v, auto shift, auto sign) __aie_inline { return ::to_v64uint16(v, shift); };
+
+            if constexpr (N_Op == 16) {
+                if      constexpr (std::is_same_v<TR, int32>)  return [](auto &&v, auto shift, auto sign) __aie_inline { return ::to_v16int32(::extract_v16accfloat(::to_v32accfloat(v.template grow<32>()), 0), shift, sign); };
+                else if constexpr (std::is_same_v<TR, uint32>) return [](auto &&v, auto shift, auto sign) __aie_inline { return ::to_v16uint32(::extract_v16accfloat(::to_v32accfloat(v.template grow<32>()), 0), shift); };
+            }
+            else if constexpr (N_Op == 32) {
+                if      constexpr (std::is_same_v<TR, int32>)  return [](auto &&v, auto shift, auto sign) __aie_inline { return ::to_v32int32(::to_v32accfloat(v), shift, sign); };
+                else if constexpr (std::is_same_v<TR, uint32>) return [](auto &&v, auto shift, auto sign) __aie_inline { return ::to_v32uint32(::to_v32accfloat(v), shift); };
+            }
+        }
+        else if constexpr (type_bits_v<T> == 32) {
+            if constexpr (N_Op == 16) {
+                if      constexpr (std::is_same_v<TR, int16>)  return [](auto &&v, auto shift, auto sign) __aie_inline { return ::to_v16int16((v16accfloat)v, shift, sign); };
+                else if constexpr (std::is_same_v<TR, uint16>) return [](auto &&v, auto shift, auto sign) __aie_inline { return ::to_v16uint16((v16accfloat)v, shift); };
+
+                if      constexpr (std::is_same_v<TR, int32>)  return [](auto &&v, auto shift, auto sign) __aie_inline { return ::to_v16int32((v16accfloat)v, shift, sign); };
+                else if constexpr (std::is_same_v<TR, uint32>) return [](auto &&v, auto shift, auto sign) __aie_inline { return ::to_v16uint32((v16accfloat)v, shift); };
+            }
+            else if constexpr (N_Op == 32) {
+                if      constexpr (std::is_same_v<TR, int4>)   return [](auto &&v, auto shift, auto sign) __aie_inline { return ::to_v32int4((v32accfloat)v, shift, sign); };
+                else if constexpr (std::is_same_v<TR, uint4>)  return [](auto &&v, auto shift, auto sign) __aie_inline { return ::to_v32uint4((v32accfloat)v, shift); };
+                else if constexpr (std::is_same_v<TR, int8>)   return [](auto &&v, auto shift, auto sign) __aie_inline { return ::to_v32int8((v32accfloat)v, shift, sign); };
+                else if constexpr (std::is_same_v<TR, uint8>)  return [](auto &&v, auto shift, auto sign) __aie_inline { return ::to_v32uint8((v32accfloat)v, shift); };
+                else if constexpr (std::is_same_v<TR, int16>)  return [](auto &&v, auto shift, auto sign) __aie_inline { return ::to_v32int16((v32accfloat)v, shift, sign); };
+                else if constexpr (std::is_same_v<TR, uint16>) return [](auto &&v, auto shift, auto sign) __aie_inline { return ::to_v32uint16((v32accfloat)v, shift); };
+
+                if      constexpr (std::is_same_v<TR, int32>)  return [](auto &&v, auto shift, auto sign) __aie_inline { return ::to_v32int32((v32accfloat)v, shift, sign); };
+                else if constexpr (std::is_same_v<TR, uint32>) return [](auto &&v, auto shift, auto sign) __aie_inline { return ::to_v32uint32((v32accfloat)v, shift); };
+            }
+        }
+    }
+
+    static constexpr unsigned get_native_lanes()
+    {
+        if (type_bits_v<T> == 16) {
+            if (type_bits_v<TR> < 32)
+                return 64;
+        }
+
+        if (type_bits_v<TR> < 16)
+            return 32;
+
+        return std::clamp(N, 16u, 32u);
+    }
+
+    __aie_inline
+    static vector_ret_type run(const vector_type &v, int shift = 0, bool v_sign = false)
+    {
+        constexpr unsigned native_lanes = get_native_lanes();
+
+        constexpr auto op = get_op<native_lanes>();
+
+        constexpr unsigned num_op = N < native_lanes? 1 : N / native_lanes;
+
+        vector_ret_type ret;
+
+        utils::unroll_times<num_op>([&](auto idx) __aie_inline {
+            const vector<TR, native_lanes> tmp = op(v.template grow_extract<native_lanes>(idx), shift, v_sign);
+
+            if constexpr (N < native_lanes)
+                ret = tmp.template extract<N>(0);
+            else
+                ret.insert(idx, tmp);
+        });
+
+        return ret;
+    }
+};
+
+template <AnyOf<int16, int32> TR, AnyOf<float16, bfloat16> T, unsigned N>
+struct elementary_vector_bits_impl<ElementaryOp::Float2FixFloor, 16, TR, T, N>
+{
+    using vector_ret_type = vector<TR, N>;
+    using     vector_type = vector<T, N>;
+
+    static constexpr unsigned get_native_lanes()
+    {
+        // VCONV only takes X reigsters as input for float16->int16 (bfloat16->int16 since r0p51)
+        // other type combinations require Y registers as input and destination registers
+        constexpr unsigned min_native_bits = std::is_same_v<TR, int16>
+#if !__AIE_API_512BIT_BF16_TO_INT16__
+                                          && std::is_same_v<T, float16>
+#endif
+                                           ? 512
+                                           : 1024;
+        return std::clamp(N * 16, min_native_bits, 1024u) / type_bits_v<TR>;
+    }
+
+    __aie_inline
+    static vector_ret_type run(const vector_type &v, int shift = 0, bool sign_dummy = false)
+    {
+        constexpr unsigned native_elems = get_native_lanes();
+        constexpr unsigned num_op = std::max(1u, N / native_elems);
+
+        vector_ret_type ret;
+
+        const auto saturation = get_sat();
+        auto op = [&saturation]() __aie_inline {
+            if constexpr (std::is_same_v<TR, int16> && native_elems == 64)
+                return [&saturation](auto... args) __aie_inline {
+                    return ::to_v64int16_conf(args..., rnd_floor, saturation);
+                };
+            else if constexpr (std::is_same_v<TR, int16> && native_elems == 32)
+                return [&saturation](auto... args) __aie_inline {
+                    return ::to_v32int16_conf(args..., rnd_floor, saturation);
+                };
+            else if constexpr (std::is_same_v<TR, int32>)
+                return [&saturation](auto v, auto... args) __aie_inline {
+                    return ::to_v32int32_conf(accum<accfloat, native_elems>(v), args..., rnd_floor, saturation);
+                };
+        }();
+
+        utils::unroll_times<num_op>([&](auto idx) __aie_inline {
+            vector<TR, native_elems> tmp = op(v.template grow_extract<native_elems>(idx), shift);
+
+            if constexpr (N <= native_elems)
+                ret = tmp.template extract<N>(0);
+            else
+                ret.insert(idx, tmp);
+        });
+
+        return ret;
+    }
+};
+
+#else
 
 template <unsigned Bits, typename TR, typename T, unsigned N>
 struct elementary_vector_bits_impl<ElementaryOp::Float2Fix, Bits, TR, T, N>
@@ -71,7 +215,7 @@ struct elementary_vector_bits_impl<ElementaryOp::Float2Fix, Bits, TR, T, N>
     using     vector_type = vector<T, N>;
 
     __aie_inline
-    static vector_ret_type run(const vector_type &v, int shift = 0, bool sign_dummy = false)
+    static vector_ret_type run(const vector_type &v, int shift = 0, bool v_sign = false)
     {
         constexpr unsigned N_Op = std::max(N, 32u);
 
@@ -122,10 +266,10 @@ struct elementary_vector_bits_impl<ElementaryOp::Float2Fix, Bits, TR, T, N>
             acc_t tmp;
             tmp = add_accum<acc64, N_Op>::run(acc_t(out_h, 16), false, acc_t(out_lp));
             auto acc = sub_accum<acc64, N_Op>::run(tmp, false, acc_t(out_ln));
-            output = acc.template to_vector<TR>().template extract<N>(0);
+            output = acc.template to_vector_sign<TR>(v_sign).template extract<N>(0);
         }
         else {
-            output = vint.template to_vector<TR>().template extract<N>(0);
+            output = vint.template to_vector_sign<TR>(v_sign).template extract<N>(0);
         }
 
         tile::current().set_saturation(sat);
@@ -195,8 +339,131 @@ struct elementary_vector_bits_impl<ElementaryOp::Float2FixFloor, 16, int32, bflo
     }
 };
 
+#if __AIE_API_FP16_TO_INT_SUPPORT__
+template <unsigned N>
+struct elementary_vector_bits_impl<ElementaryOp::Float2FixFloor, 16, int16, float16, N>
+{
+    using vector_ret_type = vector<int16, N>;
+    using     vector_type = vector<float16, N>;
+
+    __aie_inline
+    static vector_ret_type run(const vector_type &v, int shift = 0, bool sign_dummy = false)
+    {
+        constexpr unsigned num_op = N < 32? 1 : N / 32;
+
+        vector_ret_type ret;
+
+        utils::unroll_times<num_op>([&](auto idx) __aie_inline {
+            vector<int32, 16> tmp1, tmp2;
+
+#if defined(AIE_FP32_EMULATION_ACCURACY_FAST) || defined(AIE_FP32_EMULATION_ACCURACY_LOW)
+            tmp1 = ::float16_to_int(v.template grow_extract<16>(idx * 2), shift);
+
+            if constexpr (N > 16)
+                tmp2 = ::float16_to_int(v.template grow_extract<16>(idx * 2 + 1), shift);
+#else
+            {
+                v16accfloat af = ::to_v16accfloat(v.template grow_extract<16>(idx * 2));
+                v16accfloat back_af = ::undef_v16accfloat();
+
+                utils::unroll_times<16>([&](auto i) __aie_inline {
+                    float f = me_primitive::ext_elem(af, i, 0);
+                    int r = ::float2fix(f, shift);
+                    float f_back = ::fix2float(r, shift);
+                    tmp1[i] = r;
+                    back_af = me_primitive::upd_elem(back_af, i, f_back);
+                });
+
+                v16accfloat diff = ::sub(af, back_af);
+                unsigned int rounded_up = ::ltz((v16int32)diff);
+                tmp1 = ::sub(tmp1, ::sel(::broadcast_to_v16int32(0),
+                                         ::broadcast_to_v16int32(1), rounded_up));
+
+                if constexpr (N > 16) {
+                    v16accfloat af2 = ::to_v16accfloat(v.template grow_extract<16>(idx * 2 + 1));
+                    v16accfloat back_af2 = ::undef_v16accfloat();
+
+                    utils::unroll_times<16>([&](auto i) __aie_inline {
+                        float f = me_primitive::ext_elem(af2, i, 0);
+                        int r = ::float2fix(f, shift);
+                        float f_back = ::fix2float(r, shift);
+                        tmp2[i] = r;
+                        back_af2 = me_primitive::upd_elem(back_af2, i, f_back);
+                    });
+
+                    v16accfloat diff2 = ::sub(af2, back_af2);
+                    unsigned int rounded_up2 = ::ltz((v16int32)diff2);
+                    tmp2 = ::sub(tmp2, ::sel(::broadcast_to_v16int32(0),
+                                             ::broadcast_to_v16int32(1), rounded_up2));
+                }
+            }
+#endif
+
+            tmp1 = ::shuffle(tmp1, tmp2, DINTLV_lo_16o32);
+
+            if constexpr (N <= 16)
+                ret = tmp1.cast_to<int16>().extract<N>(0);
+            else
+                ret.insert(idx, tmp1.cast_to<int16>());
+        });
+
+        return ret;
+    }
+};
+
+template <unsigned N>
+struct elementary_vector_bits_impl<ElementaryOp::Float2FixFloor, 16, int32, float16, N>
+{
+    using vector_ret_type = vector<int32, N>;
+    using     vector_type = vector<float16, N>;
+
+    __aie_inline
+    static vector_ret_type run(const vector_type &v, int shift = 0, bool sign_dummy = false)
+    {
+        constexpr unsigned num_op = N < 16? 1 : N / 16;
+
+        vector_ret_type ret;
+
+        utils::unroll_times<num_op>([&](auto idx) __aie_inline {
+            vector<int32, 16> tmp;
+
+#if defined(AIE_FP32_EMULATION_ACCURACY_FAST) || defined(AIE_FP32_EMULATION_ACCURACY_LOW)
+            tmp = ::float16_to_int(v.template grow_extract<16>(idx), shift);
+#else
+            {
+                v16accfloat af = ::to_v16accfloat(v.template grow_extract<16>(idx));
+                v16accfloat back_af = ::undef_v16accfloat();
+
+                utils::unroll_times<16>([&](auto i) __aie_inline {
+                    float f = me_primitive::ext_elem(af, i, 0);
+                    int r = ::float2fix(f, shift);
+                    float f_back = ::fix2float(r, shift);
+                    tmp[i] = r;
+                    back_af = me_primitive::upd_elem(back_af, i, f_back);
+                });
+
+                v16accfloat diff = ::sub(af, back_af);
+                unsigned int rounded_up = ::ltz((v16int32)diff);
+                tmp = ::sub(tmp, ::sel(::broadcast_to_v16int32(0),
+                                       ::broadcast_to_v16int32(1), rounded_up));
+            }
+#endif
+
+            if constexpr (N < 16)
+                ret = tmp.extract<N>(0);
+            else
+                ret.insert(idx, tmp);
+        });
+
+        return ret;
+    }
+};
+#endif // __AIE_API_FP16_TO_INT_SUPPORT__
+
+#endif
+
 template <ElementaryOp Op, typename T, unsigned N>
-#if __AIE_ARCH__ == 22
+#if __AIE_ARCH__ == 22 || __AIE_ARCH__ == 40 ||  __AIE_ARCH__ == 41 ||  __AIE_ARCH__ == 42
     requires(utils::is_one_of_v<T, bfloat16, float16> && (Op == ElementaryOp::Inv || Op == ElementaryOp::InvSqrt))
 #else
     requires(utils::is_one_of_v<T, bfloat16>          && (Op == ElementaryOp::Inv || Op == ElementaryOp::InvSqrt))
@@ -276,7 +543,7 @@ struct elementary_vector_bits_impl<ElementaryOp::InvSqrt, 16, bfloat16, bfloat16
     public elementary_vector_scalar_common<ElementaryOp::InvSqrt, bfloat16, N>
 {};
 
-#if __AIE_ARCH__ == 22
+#if __AIE_ARCH__ == 22 || __AIE_ARCH__ == 40 ||  __AIE_ARCH__ == 41 ||  __AIE_ARCH__ == 42
 
 template <unsigned N>
 struct elementary_vector_bits_impl<ElementaryOp::Inv, 16, float16, float16, N> :
@@ -299,7 +566,11 @@ struct elementary_vector_bits_impl<ElementaryOp::Tanh, 32, bfloat16, float, N>
     __aie_inline
     static vector_ret_type run(const vector_type &v, int shift = 0, bool sign_dummy = false)
     {
+#if __AIE_ARCH__ == 40 || __AIE_ARCH__ == 41 || __AIE_ARCH__ == 42
+        constexpr unsigned native_lanes = 32;
+#else
         constexpr unsigned native_lanes = 16;
+#endif
         constexpr unsigned num_op = N < native_lanes ? 1 : N / native_lanes;
 
         vector_ret_type ret;
@@ -327,7 +598,11 @@ struct elementary_vector_bits_impl<ElementaryOp::Exp2, 32, bfloat16, float, N>
     __aie_inline
     static vector_ret_type run(const vector_type &v, int shift = 0, bool sign_dummy = false)
     {
+#if __AIE_ARCH__ == 40 || __AIE_ARCH__ == 41 || __AIE_ARCH__ == 42
+        constexpr unsigned native_lanes = 32;
+#else
         constexpr unsigned native_lanes = 16;
+#endif
         constexpr unsigned num_op = N < native_lanes? 1 : N / native_lanes;
 
         vector_ret_type ret;
@@ -359,7 +634,11 @@ struct elementary_vector_bits_impl<ElementaryOp::Exp2, 32, float, float, N>
     __aie_inline
     static vector_ret_type run(const vector_type &v, int shift = 0, bool sign_dummy = false)
     {
+#if __AIE_ARCH__ == 40 || __AIE_ARCH__ == 41 || __AIE_ARCH__ == 42
+        constexpr unsigned native_lanes = 32;
+#else
         constexpr unsigned native_lanes = 16;
+#endif
         constexpr unsigned num_op = N < native_lanes? 1 : N / native_lanes;
 
         vector_ret_type ret;
@@ -398,6 +677,7 @@ struct elementary_acc_bits_impl<ElementaryOp::Fix2Float, Bits, TR, T, N>
     __aie_inline
     static auto srs_helper(auto acc, int shift)
     {
+#if __AIE_ARCH__ == 21 || __AIE_ARCH__ == 22
         constexpr auto sat_mode = (unsigned)::aie::saturation_mode::none;
         constexpr auto rnd_mode = (unsigned)::aie::rounding_mode::floor;
         if constexpr (native_elems == 16) {
@@ -408,6 +688,11 @@ struct elementary_acc_bits_impl<ElementaryOp::Fix2Float, Bits, TR, T, N>
             if      constexpr (std::is_same_v<U, int16>)  return   signed_type(::srs_to_v32int16_conf (acc, shift, sat_mode, rnd_mode));
             else if constexpr (std::is_same_v<U, uint16>) return unsigned_type(::srs_to_v32uint16_conf(acc, shift, sat_mode, rnd_mode));
         }
+#elif __AIE_ARCH__ == 40 || __AIE_ARCH__ == 41 || __AIE_ARCH__ == 42
+        //FIXME: Support dynamic sign CRVO-9601
+        if      constexpr (std::is_same_v<U, int16>)  return   signed_type(::to_v32int16 (acc, shift));
+        else if constexpr (std::is_same_v<U, uint16>) return unsigned_type(::to_v32uint16(acc, shift));
+#endif
     }
 
     __aie_inline
@@ -528,6 +813,61 @@ template <unsigned TypeBits>
 struct elementary_bits_impl<ElementaryOp::Sqrt, TypeBits, bfloat16, bfloat16> : elementary_bits_common_impl<ElementaryOp::Sqrt,  TypeBits, bfloat16, bfloat16> {};
 template <unsigned TypeBits>
 struct elementary_bits_impl<ElementaryOp::Sqrt, TypeBits, float, bfloat16>    : elementary_bits_common_impl<ElementaryOp::Sqrt,  TypeBits, float, bfloat16> {};
+
+#if !AIE_API_NATIVE
+#if __AIE_API_SCALAR_TANH_EXP2_SUPPORT__
+// AIE2P, AIE2PS and AIE4 have scalar _tanh intrinsic in core model
+template <unsigned TypeBits>
+struct elementary_bits_impl<ElementaryOp::Tanh, TypeBits, bfloat16, float>
+{
+    __aie_inline
+    static bfloat16 run(const float &a, int shift = 0)
+    {
+        return ::_tanh(a);
+    }
+};
+#else
+// Older core models lack the scalar intrinsic: fall back to the vector broadcast path
+template <unsigned TypeBits>
+struct elementary_bits_impl<ElementaryOp::Tanh, TypeBits, bfloat16, float>    : elementary_bits_common_impl<ElementaryOp::Tanh, TypeBits, bfloat16, float> {};
+#endif
+
+#if __AIE_ARCH__ == 21 && __AIE_API_SCALAR_TANH_EXP2_SUPPORT__
+// AIE2P has scalar _exp2 intrinsic in core model (float -> bfloat16)
+template <unsigned TypeBits>
+struct elementary_bits_impl<ElementaryOp::Exp2, TypeBits, bfloat16, float>
+{
+    __aie_inline
+    static bfloat16 run(const float &a, int shift = 0)
+    {
+        return ::_exp2(a);
+    }
+};
+#else
+// AIE2PS, AIE4, and older AIE2P models: use vector broadcast path for bfloat16 output
+template <unsigned TypeBits>
+struct elementary_bits_impl<ElementaryOp::Exp2, TypeBits, bfloat16, float>    : elementary_bits_common_impl<ElementaryOp::Exp2, TypeBits, bfloat16, float> {};
+#endif
+
+#if (__AIE_ARCH__ == 22 && __AIE_API_FP32_EMULATION__) || __AIE_API_FP32_SUPPORT__
+#if __AIE_API_SCALAR_TANH_EXP2_SUPPORT__
+// AIE2PS and AIE4 have scalar _exp2_bf20 intrinsic in core model
+template <unsigned TypeBits>
+struct elementary_bits_impl<ElementaryOp::Exp2, TypeBits, float, float>
+{
+    __aie_inline
+    static float run(const float &a, int shift = 0)
+    {
+        return ::_exp2_bf20(a);
+    }
+};
+#else
+// Older core models lack the scalar intrinsic: fall back to the vector broadcast path
+template <unsigned TypeBits>
+struct elementary_bits_impl<ElementaryOp::Exp2, TypeBits, float, float>    : elementary_bits_common_impl<ElementaryOp::Exp2, TypeBits, float, float> {};
+#endif
+#endif
+#endif // !AIE_API_NATIVE
 
 }
 

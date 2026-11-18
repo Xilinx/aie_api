@@ -27,13 +27,22 @@ struct native_vector_length
 
 struct max_intrinsic_vector_bits
 {
+#if __AIE_API_1024B_VECTOR_BACKEND__
+    static constexpr unsigned value = 1024;
+#else
     static constexpr unsigned value = 512;
+#endif
 };
 
 template <typename T, unsigned Elems = max_intrinsic_vector_bits::value / type_bits_v<T>>
 struct max_intrinsic_vector_elems
 {
+#if __AIE_API_1024B_VECTOR_BACKEND__
+    static constexpr unsigned value = (type_bits_v<T> * Elems <= 512) ? 512 / type_bits_v<T>
+                                                                      : max_intrinsic_vector_bits::value / type_bits_v<T>;
+#else
     static constexpr unsigned value = max_intrinsic_vector_bits::value / type_bits_v<T>;
+#endif
 };
 
 template <typename T, unsigned Elems = max_intrinsic_vector_bits::value / type_bits_v<T>>
@@ -121,6 +130,21 @@ template <> inline auto vector_extract<16,  v64float8>(const  v64float8 &v, unsi
 template <> inline auto vector_extract<16,  v32float8>(const  v32float8 &v, unsigned idx) { return ::extract_v16float8(v, idx); };
 #endif
 
+#if __AIE_API_SMALLFP_SUPPORT__
+template <> inline auto vector_extract<128, v256float4>(const v256float4 &v, unsigned idx) { return ::extract_v128float4(v, idx); };
+template <> inline auto vector_extract<64, v128float4>(const v128float4 &v, unsigned idx) { return ::extract_v64float4(v, idx); };
+template <> inline auto vector_extract<64, v256float4>(const v256float4 &v, unsigned idx) { return ::extract_v64float4(v, idx); };
+template <> inline auto vector_extract<32, v256float4>(const v256float4 &v, unsigned idx) { return ::extract_v32float4(::extract_v128float4(v, idx/4), idx%4);};
+template <> inline auto vector_extract<32, v128float4>(const v128float4 &v, unsigned idx) { return ::extract_v32float4(v, idx); };
+template <> inline auto vector_extract<32,  v64float4>(const  v64float4 &v, unsigned idx) { return ::extract_v32float4(v, idx); };
+
+template <> inline auto vector_extract<64, v128float6>(const v128float6 &v, unsigned idx) { return ::extract_v64float6(v, idx); };
+template <> inline auto vector_extract<32, v128float6>(const v128float6 &v, unsigned idx) { return ::extract_v32float6(v, idx); };
+template <> inline auto vector_extract<32,  v64float6>(const  v64float6 &v, unsigned idx) { return ::extract_v32float6(v, idx); };
+template <> inline auto vector_extract<16,  v64float6>(const  v64float6 &v, unsigned idx) { return ::extract_v16float6(v, idx); };
+template <> inline auto vector_extract<16,  v32float6>(const  v32float6 &v, unsigned idx) { return ::extract_v16float6(v, idx); };
+#endif
+
 #if __AIE_API_FP16_SUPPORT__
 template <> inline auto vector_extract<32, v64float16>(const v64float16 &v, unsigned idx) { return ::extract_v32float16(v, idx); };
 template <> inline auto vector_extract<16, v64float16>(const v64float16 &v, unsigned idx) { return ::extract_v16float16(v, idx); };
@@ -151,6 +175,34 @@ template <> inline auto vector_extract<4, v16cfloat>(const v16cfloat &v, unsigne
 template <> inline auto vector_extract<4,  v8cfloat>(const  v8cfloat &v, unsigned idx) { return ::extract_v4cfloat(v, idx); };
 template <> inline auto vector_extract<2,  v8cfloat>(const  v8cfloat &v, unsigned idx) { return ::extract_v2cfloat(v, idx); };
 template <> inline auto vector_extract<2,  v4cfloat>(const  v4cfloat &v, unsigned idx) { return ::extract_v2cfloat(v, idx); };
+#endif
+
+#if __AIE_API_SMALLINT_SUPPORT__
+template <> inline auto vector_extract<512,  v1024int1>(const  v1024int1 &v, unsigned idx) { return ::extract_v512int1(v, idx);  };
+template <> inline auto vector_extract<512, v1024uint1>(const v1024uint1 &v, unsigned idx) { return ::extract_v512uint1(v, idx); };
+template <> inline auto vector_extract<256,  v1024int1>(const  v1024int1 &v, unsigned idx) { return ::extract_v256int1(v, idx);  };
+template <> inline auto vector_extract<256, v1024uint1>(const v1024uint1 &v, unsigned idx) { return ::extract_v256uint1(v, idx); };
+template <> inline auto vector_extract<128,  v1024int1>(const  v1024int1 &v, unsigned idx) { return ::extract_v128int1(::extract_v256int1(v, idx/2), idx%2);   };
+template <> inline auto vector_extract<128, v1024uint1>(const v1024uint1 &v, unsigned idx) { return ::extract_v128uint1(::extract_v256uint1(v, idx/2), idx%2); };
+template <> inline auto vector_extract<256,   v512int1>(const   v512int1 &v, unsigned idx) { return ::extract_v256int1(v, idx);  };
+template <> inline auto vector_extract<256,  v512uint1>(const  v512uint1 &v, unsigned idx) { return ::extract_v256uint1(v, idx); };
+template <> inline auto vector_extract<128,   v512int1>(const   v512int1 &v, unsigned idx) { return ::extract_v128int1(v, idx);  };
+template <> inline auto vector_extract<128,  v512uint1>(const  v512uint1 &v, unsigned idx) { return ::extract_v128uint1(v, idx); };
+template <> inline auto vector_extract<128,   v256int1>(const   v256int1 &v, unsigned idx) { return ::extract_v128int1(v, idx);  };
+template <> inline auto vector_extract<128,  v256uint1>(const  v256uint1 &v, unsigned idx) { return ::extract_v128uint1(v, idx); };
+
+template <> inline auto vector_extract<256,  v512int2>(const  v512int2 &v, unsigned idx) { return ::extract_v256int2(v, idx);  };
+template <> inline auto vector_extract<256, v512uint2>(const v512uint2 &v, unsigned idx) { return ::extract_v256uint2(v, idx); };
+template <> inline auto vector_extract<128,  v512int2>(const  v512int2 &v, unsigned idx) { return ::extract_v128int2(v, idx);  };
+template <> inline auto vector_extract<128, v512uint2>(const v512uint2 &v, unsigned idx) { return ::extract_v128uint2(v, idx); };
+template <> inline auto vector_extract< 64,  v512int2>(const  v512int2 &v, unsigned idx) { return ::extract_v64int2(::extract_v128int2(v, idx/2), idx%2);  };
+template <> inline auto vector_extract< 64, v512uint2>(const v512uint2 &v, unsigned idx) { return ::extract_v64uint2(::extract_v128uint2(v, idx/2), idx%2); };
+template <> inline auto vector_extract<128,  v256int2>(const  v256int2 &v, unsigned idx) { return ::extract_v128int2(v, idx);  };
+template <> inline auto vector_extract<128, v256uint2>(const v256uint2 &v, unsigned idx) { return ::extract_v128uint2(v, idx); };
+template <> inline auto vector_extract< 64,  v256int2>(const  v256int2 &v, unsigned idx) { return ::extract_v64int2(v, idx);   };
+template <> inline auto vector_extract< 64, v256uint2>(const v256uint2 &v, unsigned idx) { return ::extract_v64uint2(v, idx);  };
+template <> inline auto vector_extract< 64,  v128int2>(const  v128int2 &v, unsigned idx) { return ::extract_v64int2(v, idx);   };
+template <> inline auto vector_extract< 64, v128uint2>(const v128uint2 &v, unsigned idx) { return ::extract_v64uint2(v, idx);  };
 #endif
 
 template <typename T, unsigned Elems> struct vector_set;
@@ -215,6 +267,23 @@ template <> struct vector_set<float8,    64> { static v64float8  run(const v16fl
 template <> struct vector_set<float8,    32> { static v32float8  run(const v16float8  &v, unsigned idx) { return ::set_v32float8(idx, v);  } };
 #endif
 
+#if __AIE_API_SMALLFP_SUPPORT__
+template <> struct vector_set<float4,   256> { static v256float4 run(const v32float4  &v, unsigned idx) { return ::set_v256float4(idx%4, ::set_v128float4(idx/4, v)); }
+                                               static v256float4 run(const v64float4  &v, unsigned idx) { return ::set_v256float4(idx, v); }
+                                               static v256float4 run(const v128float4  &v, unsigned idx) { return ::set_v256float4(idx, v); }  };
+
+template <> struct vector_set<float4,   128> { static v128float4 run(const v32float4  &v, unsigned idx) { return ::set_v128float4(idx, v); }
+                                               static v128float4 run(const v64float4  &v, unsigned idx) { return ::set_v128float4(idx, v); } };
+
+template <> struct vector_set<float4,    64> { static v64float4  run(const v32float4  &v, unsigned idx) { return ::set_v64float4(idx, v);  } };
+
+template <> struct vector_set<float6,   128> { static v128float6 run(const v32float6  &v, unsigned idx) { return ::set_v128float6(idx, v); }
+                                               static v128float6 run(const v64float6  &v, unsigned idx) { return ::set_v128float6(idx, v); } };
+template <> struct vector_set<float6,    64> { static v64float6  run(const v16float6  &v, unsigned idx) { return ::set_v64float6(idx, v);  }
+                                               static v64float6  run(const v32float6  &v, unsigned idx) { return ::set_v64float6(idx, v);  } };
+template <> struct vector_set<float6,    32> { static v32float6  run(const v16float6  &v, unsigned idx) { return ::set_v32float6(idx, v);  } };
+#endif
+
 #if __AIE_API_BF8_SUPPORT__
 template <> struct vector_set<bfloat8,  128> { static v128bfloat8 run(const v32bfloat8 &v, unsigned idx) { return ::set_v128bfloat8(idx, v); }
                                                static v128bfloat8 run(const v64bfloat8 &v, unsigned idx) { return ::set_v128bfloat8(idx, v); } };
@@ -268,14 +337,50 @@ template <> struct vector_set<uint4,    128> { static v128uint4   run(const v32u
 template <> struct vector_set<int4,      64> { static v64int4     run(const v32int4     &v, unsigned idx) { return ::set_v64int4(idx, v);     } };
 template <> struct vector_set<uint4,     64> { static v64uint4    run(const v32uint4    &v, unsigned idx) { return ::set_v64uint4(idx, v);    } };
 
+#if __AIE_API_SMALLINT_SUPPORT__
+template <> struct vector_set<int1,    1024> { static v1024int1   run(const v128int1    &v, unsigned idx) { return ::set_v1024int1(idx%2, ::set_v512int1(idx/2, v)); }
+                                               static v1024int1   run(const v256int1    &v, unsigned idx) { return ::set_v1024int1(idx, v);   }
+                                               static v1024int1   run(const v512int1    &v, unsigned idx) { return ::set_v1024int1(idx, v);   } };
+template <> struct vector_set<int1,     512> { static v512int1    run(const v128int1    &v, unsigned idx) { return ::set_v512int1(idx, v);    }
+                                               static v512int1    run(const v256int1    &v, unsigned idx) { return ::set_v512int1(idx, v);    } };
+template <> struct vector_set<int1,     256> { static v256int1    run(const v128int1    &v, unsigned idx) { return ::set_v256int1(idx, v);    } };
+template <> struct vector_set<uint1,   1024> { static v1024uint1  run(const v128uint1   &v, unsigned idx) { return ::set_v1024uint1(idx%2, ::set_v512uint1(idx/2, v)); }
+                                               static v1024uint1  run(const v256uint1   &v, unsigned idx) { return ::set_v1024uint1(idx, v);  }
+                                               static v1024uint1  run(const v512uint1   &v, unsigned idx) { return ::set_v1024uint1(idx, v);  } };
+template <> struct vector_set<uint1,    512> { static v512uint1   run(const v128uint1   &v, unsigned idx) { return ::set_v512uint1(idx, v);   }
+                                               static v512uint1   run(const v256uint1   &v, unsigned idx) { return ::set_v512uint1(idx, v);   } };
+template <> struct vector_set<uint1,    256> { static v256uint1   run(const v128uint1   &v, unsigned idx) { return ::set_v256uint1(idx, v);   } };
+
+template <> struct vector_set<int2,     512> { static v512int2    run(const  v64int2    &v, unsigned idx) { return ::set_v512int2(idx%2, ::set_v256int2(idx/2, v)); }
+                                               static v512int2    run(const v128int2    &v, unsigned idx) { return ::set_v512int2(idx, v);   }
+                                               static v512int2    run(const v256int2    &v, unsigned idx) { return ::set_v512int2(idx, v);   } };
+template <> struct vector_set<int2,     256> { static v256int2    run(const v128int2    &v, unsigned idx) { return ::set_v256int2(idx, v);  }
+                                               static v256int2    run(const  v64int2    &v, unsigned idx) { return ::set_v256int2(idx, v);  } };
+template <> struct vector_set<int2,     128> { static v128int2    run(const  v64int2    &v, unsigned idx) { return ::set_v128int2(idx, v);  } };
+template <> struct vector_set<uint2,    512> { static v512uint2   run(const  v64uint2   &v, unsigned idx) { return ::set_v512uint2(idx%2, ::set_v256uint2(idx/2, v)); }
+                                               static v512uint2   run(const v128uint2   &v, unsigned idx) { return ::set_v512uint2(idx, v); }
+                                               static v512uint2   run(const v256uint2   &v, unsigned idx) { return ::set_v512uint2(idx, v); } };
+template <> struct vector_set<uint2,    256> { static v256uint2   run(const v128uint2   &v, unsigned idx) { return ::set_v256uint2(idx, v); }
+                                               static v256uint2   run(const  v64uint2   &v, unsigned idx) { return ::set_v256uint2(idx, v); } };
+template <> struct vector_set<uint2,    128> { static v128uint2   run(const  v64uint2   &v, unsigned idx) { return ::set_v128uint2(idx, v); } };
+#endif
+
 // For integer vectors, ::insert intrinsic takes a 32bit integer argument as input value regardless of the vector lane width
 // This operator type acts as an adaptor that explicitly performs the conversion
 // Otherwise, an implicit conversion would take place, which can cause ambiguous overload resolution if vector types are
 // convertible (this happens with peano)
 //
 // For Chess, this does not apply to AIE2, but to all later architectures
+// For Peano, this applies to only AIE4
 template <typename T, unsigned Elems>
 struct vector_insert_cast_arg { using type = T; };
+
+#if (__AIECC__ && (__AIE_ARCH__ == 40 || __AIE_ARCH__ == 42)) || (!__AIECC__ && __AIE_ARCH__ != 20)
+template <unsigned Elems> struct vector_insert_cast_arg<int8, Elems>   { using type = int; };
+template <unsigned Elems> struct vector_insert_cast_arg<uint8, Elems>  { using type = unsigned int; };
+template <unsigned Elems> struct vector_insert_cast_arg<int16, Elems>  { using type = int; };
+template <unsigned Elems> struct vector_insert_cast_arg<uint16, Elems> { using type = unsigned int; };
+#endif
 
 template <typename T, unsigned Elems>
 struct vector_elem_insert {
@@ -290,6 +395,7 @@ struct vector_elem_insert {
                         static_cast<insert_t>(elem));
     }
 };
+
 // Forward declaration, used in vector::push
 template <unsigned TypeBits, typename T, unsigned Elems>
 struct shuffle_up_fill_bits_impl;
@@ -316,65 +422,120 @@ static vector_storage_t<DstT, DstElems> vector_cast_helper(T &&from)
     if constexpr (std::is_same_v<DstT, int8> && DstElems ==  16) return  v16int8(from);
     if constexpr (std::is_same_v<DstT, int8> && DstElems ==  32) return  v32int8(from);
     if constexpr (std::is_same_v<DstT, int8> && DstElems ==  64) return  v64int8(from);
+#if __AIE_API_1024B_VECTOR_BACKEND__
+    if constexpr (std::is_same_v<DstT, int8> && DstElems == 128) return v128int8(from);
+#endif
 
     if constexpr (std::is_same_v<DstT, uint8> && DstElems ==  16) return  v16uint8(from);
     if constexpr (std::is_same_v<DstT, uint8> && DstElems ==  32) return  v32uint8(from);
     if constexpr (std::is_same_v<DstT, uint8> && DstElems ==  64) return  v64uint8(from);
+#if __AIE_API_1024B_VECTOR_BACKEND__
+    if constexpr (std::is_same_v<DstT, uint8> && DstElems == 128) return v128uint8(from);
+#endif
 
     if constexpr (std::is_same_v<DstT, int16> && DstElems ==  8) return  v8int16(from);
     if constexpr (std::is_same_v<DstT, int16> && DstElems == 16) return v16int16(from);
     if constexpr (std::is_same_v<DstT, int16> && DstElems == 32) return v32int16(from);
+#if __AIE_API_1024B_VECTOR_BACKEND__
+    if constexpr (std::is_same_v<DstT, int16> && DstElems == 64) return v64int16(from);
+#endif
 
     if constexpr (std::is_same_v<DstT, uint16> && DstElems ==  8) return  v8uint16(from);
     if constexpr (std::is_same_v<DstT, uint16> && DstElems == 16) return v16uint16(from);
     if constexpr (std::is_same_v<DstT, uint16> && DstElems == 32) return v32uint16(from);
+#if __AIE_API_1024B_VECTOR_BACKEND__
+    if constexpr (std::is_same_v<DstT, uint16> && DstElems == 64) return v64uint16(from);
+#endif
 
     if constexpr (std::is_same_v<DstT, int32> && DstElems ==  4) return  v4int32(from);
     if constexpr (std::is_same_v<DstT, int32> && DstElems ==  8) return  v8int32(from);
     if constexpr (std::is_same_v<DstT, int32> && DstElems == 16) return v16int32(from);
+#if __AIE_API_1024B_VECTOR_BACKEND__
+    if constexpr (std::is_same_v<DstT, int32> && DstElems == 32) return v32int32(from);
+#endif
 
     if constexpr (std::is_same_v<DstT, uint32> && DstElems ==  4) return  v4uint32(from);
     if constexpr (std::is_same_v<DstT, uint32> && DstElems ==  8) return  v8uint32(from);
     if constexpr (std::is_same_v<DstT, uint32> && DstElems == 16) return v16uint32(from);
+#if __AIE_API_1024B_VECTOR_BACKEND__
+    if constexpr (std::is_same_v<DstT, uint32> && DstElems == 32) return v32uint32(from);
+#endif
 
 #if __AIE_API_COMPLEX_VECTOR_SUPPORT__
     if constexpr (std::is_same_v<DstT, cint16> && DstElems ==  4) return  v4cint16(from);
     if constexpr (std::is_same_v<DstT, cint16> && DstElems ==  8) return  v8cint16(from);
     if constexpr (std::is_same_v<DstT, cint16> && DstElems == 16) return v16cint16(from);
+#if __AIE_API_1024B_VECTOR_BACKEND__
+    if constexpr (std::is_same_v<DstT, cint16> && DstElems == 32) return v32cint16(from);
+#endif
 
     if constexpr (std::is_same_v<DstT, cint32> && DstElems ==  2) return  v2cint32(from);
     if constexpr (std::is_same_v<DstT, cint32> && DstElems ==  4) return  v4cint32(from);
     if constexpr (std::is_same_v<DstT, cint32> && DstElems ==  8) return  v8cint32(from);
+#if __AIE_API_1024B_VECTOR_BACKEND__
+    if constexpr (std::is_same_v<DstT, cint32> && DstElems == 16) return v16cint32(from);
+#endif
 #endif
 
     if constexpr (std::is_same_v<DstT, int4> && DstElems ==  32) return  v32int4(from);
     if constexpr (std::is_same_v<DstT, int4> && DstElems ==  64) return  v64int4(from);
     if constexpr (std::is_same_v<DstT, int4> && DstElems == 128) return v128int4(from);
+#if __AIE_API_1024B_VECTOR_BACKEND__
+    if constexpr (std::is_same_v<DstT, int4> && DstElems == 256) return v256int4(from);
+#endif
 
     if constexpr (std::is_same_v<DstT, uint4> && DstElems ==  32) return  v32uint4(from);
     if constexpr (std::is_same_v<DstT, uint4> && DstElems ==  64) return  v64uint4(from);
     if constexpr (std::is_same_v<DstT, uint4> && DstElems == 128) return v128uint4(from);
+#if __AIE_API_1024B_VECTOR_BACKEND__
+    if constexpr (std::is_same_v<DstT, uint4> && DstElems == 256) return v256uint4(from);
+#endif
 
     if constexpr (std::is_same_v<DstT, bfloat16> && DstElems ==  8) return  v8bfloat16(from);
     if constexpr (std::is_same_v<DstT, bfloat16> && DstElems == 16) return v16bfloat16(from);
     if constexpr (std::is_same_v<DstT, bfloat16> && DstElems == 32) return v32bfloat16(from);
+#if __AIE_API_1024B_VECTOR_BACKEND__
+    if constexpr (std::is_same_v<DstT, bfloat16> && DstElems == 64) return v64bfloat16(from);
+#endif
 
 #if __AIE_API_FP8_SUPPORT__
     if constexpr (std::is_same_v<DstT, float8 > && DstElems ==  16) return  v16float8(from);
     if constexpr (std::is_same_v<DstT, float8 > && DstElems ==  32) return  v32float8(from);
     if constexpr (std::is_same_v<DstT, float8 > && DstElems ==  64) return  v64float8(from);
+#if __AIE_API_1024B_VECTOR_BACKEND__
+    if constexpr (std::is_same_v<DstT, float8 > && DstElems == 128) return v128float8(from);
+#endif
+#endif
+
+#if __AIE_API_SMALLFP_SUPPORT__
+if constexpr (std::is_same_v<DstT, float4 > && DstElems ==  16) return  v16float4(from);
+if constexpr (std::is_same_v<DstT, float4 > && DstElems ==  32) return  v32float4(from);
+if constexpr (std::is_same_v<DstT, float4 > && DstElems ==  64) return  v64float4(from);
+if constexpr (std::is_same_v<DstT, float4 > && DstElems == 128) return v128float4(from);
+if constexpr (std::is_same_v<DstT, float4 > && DstElems == 256) return v256float4(from);
+
+if constexpr (std::is_same_v<DstT, float6 > && DstElems ==  16) return  v16float6(from);
+if constexpr (std::is_same_v<DstT, float6 > && DstElems ==  32) return  v32float6(from);
+if constexpr (std::is_same_v<DstT, float6 > && DstElems ==  64) return  v64float6(from);
+if constexpr (std::is_same_v<DstT, float6 > && DstElems == 128) return v128float6(from);
 #endif
 
 #if __AIE_API_BF8_SUPPORT__
     if constexpr (std::is_same_v<DstT, bfloat8> && DstElems ==  16) return  v16bfloat8(from);
     if constexpr (std::is_same_v<DstT, bfloat8> && DstElems ==  32) return  v32bfloat8(from);
     if constexpr (std::is_same_v<DstT, bfloat8> && DstElems ==  64) return  v64bfloat8(from);
+#if __AIE_API_1024B_VECTOR_BACKEND__
+    if constexpr (std::is_same_v<DstT, bfloat8> && DstElems == 128) return v128bfloat8(from);
+#endif
 #endif
 
 #if __AIE_API_FP16_SUPPORT__
     if constexpr (std::is_same_v<DstT, float16> && DstElems ==  8) return  v8float16(from);
     if constexpr (std::is_same_v<DstT, float16> && DstElems == 16) return v16float16(from);
     if constexpr (std::is_same_v<DstT, float16> && DstElems == 32) return v32float16(from);
+#if __AIE_API_1024B_VECTOR_BACKEND__
+    if constexpr (std::is_same_v<DstT, float16> && DstElems == 64) return v64float16(from);
+#endif
 #endif
 
 #if __AIE_API_FP32_EMULATION__ || __AIE_API_FP32_SUPPORT__
@@ -386,6 +547,9 @@ static vector_storage_t<DstT, DstElems> vector_cast_helper(T &&from)
     if constexpr (std::is_same_v<DstT, float> && DstElems ==  8) return v8float(from);
 #endif
     if constexpr (std::is_same_v<DstT, float> && DstElems == 16) return v16float(from);
+#if __AIE_API_1024B_VECTOR_BACKEND__
+    if constexpr (std::is_same_v<DstT, float> && DstElems == 32) return v32float(from);
+#endif
 #endif
 
 #if __AIE_API_COMPLEX_FP32_EMULATION__
@@ -393,6 +557,9 @@ static vector_storage_t<DstT, DstElems> vector_cast_helper(T &&from)
     if constexpr (std::is_same_v<DstT, cbfloat16> && DstElems ==  4) return  v4cbfloat16(from);
     if constexpr (std::is_same_v<DstT, cbfloat16> && DstElems ==  8) return  v8cbfloat16(from);
     if constexpr (std::is_same_v<DstT, cbfloat16> && DstElems == 16) return v16cbfloat16(from);
+#if __AIE_API_1024B_VECTOR_BACKEND__
+    if constexpr (std::is_same_v<DstT, cbfloat16> && DstElems == 32) return v32cbfloat16(from);
+#endif
 #endif
 
 #if !__AIE_API_CFP_TO_FP_CONVERSIONS__
@@ -403,8 +570,30 @@ static vector_storage_t<DstT, DstElems> vector_cast_helper(T &&from)
     if constexpr (std::is_same_v<DstT, cfloat> && DstElems ==  4) return v4cfloat(from);
 #endif
     if constexpr (std::is_same_v<DstT, cfloat> && DstElems ==  8) return v8cfloat(from);
+#if __AIE_API_1024B_VECTOR_BACKEND__
+    if constexpr (std::is_same_v<DstT, cfloat> && DstElems == 16) return v16cfloat(from);
+#endif
 #endif
 
+#if __AIE_API_SMALLINT_SUPPORT__
+    if constexpr (std::is_same_v<DstT,  int1> && DstElems ==  128) return  v128int1(from);
+    if constexpr (std::is_same_v<DstT,  int1> && DstElems ==  256) return  v256int1(from);
+    if constexpr (std::is_same_v<DstT,  int1> && DstElems ==  512) return  v512int1(from);
+    if constexpr (std::is_same_v<DstT,  int1> && DstElems == 1024) return v1024int1(from);
+    if constexpr (std::is_same_v<DstT, uint1> && DstElems ==  128) return  v128uint1(from);
+    if constexpr (std::is_same_v<DstT, uint1> && DstElems ==  256) return  v256uint1(from);
+    if constexpr (std::is_same_v<DstT, uint1> && DstElems ==  512) return  v512uint1(from);
+    if constexpr (std::is_same_v<DstT, uint1> && DstElems == 1024) return v1024uint1(from);
+
+    if constexpr (std::is_same_v<DstT,  int2> && DstElems ==  64) return v64int2(from);
+    if constexpr (std::is_same_v<DstT,  int2> && DstElems == 128) return v128int2(from);
+    if constexpr (std::is_same_v<DstT,  int2> && DstElems == 256) return v256int2(from);
+    if constexpr (std::is_same_v<DstT,  int2> && DstElems == 512) return v512int2(from);
+    if constexpr (std::is_same_v<DstT, uint2> && DstElems ==  64) return v64uint2(from);
+    if constexpr (std::is_same_v<DstT, uint2> && DstElems == 128) return v128uint2(from);
+    if constexpr (std::is_same_v<DstT, uint2> && DstElems == 256) return v256uint2(from);
+    if constexpr (std::is_same_v<DstT, uint2> && DstElems == 512) return v512uint2(from);
+#endif
     }
 }
 
@@ -668,6 +857,13 @@ public:
         if constexpr (growth_ratio == 1) {
             ret = data;
         }
+        #if __AIE_API_1024B_VECTOR_BACKEND__
+        //no 128->1024b vector_set intrinsic, step through 256b first
+        else if constexpr (bits() == 128 && output_bits >= 1024){
+            vector_base<T, Elems*2> tmp = vector_set<value_type, Elems*2>::run(data, idx % 2);
+            ret = tmp.template grow<ElemsOut>(idx / 2);
+        }
+        #endif
         else if constexpr (in_chunks == 1 && out_chunks == 1) {
             ret = vector_set<value_type, ElemsOut>::run(data, idx);
         }
@@ -724,7 +920,7 @@ public:
 
                 return tmp.template grow_replicate<ElemsOut>();
             }
-#elif __AIE_ARCH__ == 21 || __AIE_ARCH__ == 22
+#elif __AIE_ARCH__ == 21 || __AIE_ARCH__ == 22 || __AIE_ARCH__ == 40 || __AIE_ARCH__ == 41 || __AIE_ARCH__ == 42
             vector_base<T, native_vector_length<T>::value> tmp;
             tmp = (typename decltype(tmp)::native_type)::broadcast_elem_128(this->cast_to<int32>().template grow<16>(), 0);
 
@@ -762,6 +958,24 @@ public:
     {
         REQUIRES_MSG(idx < Elems, "idx needs to be a valid element index");
 
+#if __AIE_API_SMALLINT_SUPPORT__
+        if constexpr (utils::is_one_of_v<T, int1, uint1, int2, uint2>) {
+            constexpr unsigned subbyte_elems = 8u / type_bits_v<T>;
+            const unsigned subvec_idx = idx / elems_per_chunk;
+            const unsigned local_idx  = idx % elems_per_chunk;
+
+            auto tmp_vec = extract<elems_per_chunk>(subvec_idx).template cast_to<uint8>();
+
+            //FIXME: Extract single vector here to work with
+            constexpr uint8 mask = type_bits_v<T> == 2 ? 3u : 1u;
+            uint8 tmp  = tmp_vec.get(local_idx / subbyte_elems) & ~(mask << ((local_idx % subbyte_elems) * type_bits_v<T>));
+                  tmp |= ((uint8(v) & mask) << ((local_idx % subbyte_elems) * type_bits_v<T>));
+            tmp_vec.set(tmp, local_idx / subbyte_elems);
+
+            insert(subvec_idx, tmp_vec.template cast_to<T>());
+        }
+        else
+#endif
         if constexpr (utils::is_one_of_v<T, int4, uint4>) {
             if constexpr (size() <= 64) {
                 using next_int = utils::get_next_integer_type_t<T>;
@@ -820,8 +1034,11 @@ public:
         REQUIRES_MSG(idx < Elems, "idx needs to be a valid element index");
 
         if constexpr (utils::is_one_of_v<T,
+#if __AIE_API_SMALLINT_SUPPORT__
+                                         int1, uint1, int2, uint2,
+#endif
                                          int4, uint4>) {
-            constexpr unsigned native_unpack_dst_bits = 512;
+            constexpr unsigned native_unpack_dst_bits = (__AIE_ARCH__ == 40 || __AIE_ARCH__ == 42) ? 1024 : 512;
             constexpr unsigned native_unpack_elems    = native_unpack_dst_bits / 8u; // unpack to 8b
 
             if constexpr (size() <= native_unpack_elems) {
@@ -830,6 +1047,12 @@ public:
             else if constexpr (bits() <= 1024) {
                 vector_base<utils::get_next_integer_type_t<T>, native_unpack_elems> tmp_vec;
 
+#if __AIE_API_SMALLINT_SUPPORT__
+                if constexpr  (utils::is_one_of_v<T, int1, uint1, int2, uint2>) {
+                    tmp_vec = this->extract<native_unpack_elems>(idx / native_unpack_elems).unpack();
+                }
+                else
+#endif
                 {
                     // Unpack 256b subvector if index known at compile time. Otherwise use shift to get the right subvector
                     if (chess_const(idx)) {
@@ -1015,23 +1238,53 @@ public:
 
     template <typename T2 = typename unpacked_type<T>::type>
         requires((utils::is_one_of_v<T2, int8, uint8, int16, uint16>
-                   && type_bits_v<T2> / type_bits_v<T> == 2)
-                )
+#if __AIE_ARCH__ == 40 || __AIE_ARCH__ == 42
+                  || utils::is_one_of_v<T2, int32, uint32> // Can unpack using VUPS
+#endif
+#if __AIE_API_SMALLINT_SUPPORT__
+                  || utils::is_one_of_v<int4, uint4>
+#endif
+                 ) && valid_unpack_bits(type_bits(), type_bits_v<T2>))
     __aie_inline
     auto unpack_sign(bool v_sign) const -> vector_base<T2, size()>
     {
-        using next_vector_type = vector_base<T2, size()>;
+        // The unpack intrinsics are selected by the type of their input, so they can only produce a result whose
+        // signedness matches T. Extension is controlled by v_sign rather than by the element type, so a target of the
+        // opposite signedness holds the same bits: unpack into the type the intrinsics provide and relabel it below.
+        using impl_type = std::conditional_t<is_signed(), utils::make_signed_t<T2>, utils::make_unsigned_t<T2>>;
+
+        using next_vector_type = vector_base<impl_type, size()>;
         constexpr unsigned next_chunks = utils::num_elems_v<typename next_vector_type::storage_t>;
 
         next_vector_type ret;
 
         constexpr auto unpack_fn = []() __aie_inline {
+#if __AIE_ARCH__ == 40 || __AIE_ARCH__ == 42
+            if      constexpr (std::is_same_v<impl_type,  int4>  && Elems == 128 && !std::is_same_v<T, int1>)
+                                                                                 return [](auto v, bool sign) __aie_inline { return ::to_v128int4(v, sign);  };
+            else if constexpr (std::is_same_v<impl_type, uint4>  && Elems == 128) return [](auto v, bool sign) __aie_inline { return ::to_v128uint4(v, sign); };
+            else if constexpr (std::is_same_v<impl_type,  int4>  && Elems == 256) return [](auto v, bool sign) __aie_inline { return ::to_v256int4(v, sign);  };
+            else if constexpr (std::is_same_v<impl_type, uint4>  && Elems == 256) return [](auto v, bool sign) __aie_inline { return ::to_v256uint4(v, sign); };
+            else if constexpr (std::is_same_v<impl_type,  int8>  && Elems == 128) return [](auto v, bool sign) __aie_inline { return ::to_v128int8(v, sign);  };
+            else if constexpr (std::is_same_v<impl_type, uint8>  && Elems == 128) return [](auto v, bool sign) __aie_inline { return ::to_v128uint8(v, sign); };
+            else if constexpr (std::is_same_v<impl_type,  int16> && Elems ==  64) return [](auto v, bool sign) __aie_inline { return ::to_v64int16(v, sign);  };
+            else if constexpr (std::is_same_v<impl_type, uint16> && Elems ==  64) return [](auto v, bool sign) __aie_inline { return ::to_v64uint16(v, sign); };
+            else if constexpr (std::is_same_v<impl_type, int32>  && Elems ==  32) return [](auto v, bool sign) __aie_inline { return (v32int32)::to_v32acc32(v, 0, sign); };
+            else if constexpr (std::is_same_v<impl_type, uint32> && Elems ==  32) return [](auto v, bool sign) __aie_inline { return (v32uint32)::to_v32acc32(v, 0, sign); };
+            else
+                return [](auto v, bool sign) __aie_inline {
+                    return vector_base<T, Elems>(v).template grow<size() * 2>()
+                                                   .template unpack_sign<impl_type>(sign)
+                                                   .template extract<size()>(0);
+                };
+#else
             return [](auto v, bool sign) __aie_inline {
                 if constexpr (bits() == 128)
-                    return vector_base<T2, size() * 2>(::unpack(vector_base<T, Elems>(v).template grow<size() * 2>(), sign)).template extract<size()>(0);
+                    return vector_base<impl_type, size() * 2>(::unpack(vector_base<T, Elems>(v).template grow<size() * 2>(), sign)).template extract<size()>(0);
                 else
                     return ::unpack(v, sign);
             };
+#endif
         }();
 
         if constexpr (next_chunks == 1) {
@@ -1039,11 +1292,12 @@ public:
         }
         else if constexpr (next_chunks > 1) {
             utils::unroll_times<next_chunks>([&](unsigned idx) __aie_inline {
-                ret.insert(idx, this->template extract<Elems / next_chunks>(idx).template unpack_sign<T2>(v_sign));
+                ret.insert(idx, this->template extract<Elems / next_chunks>(idx).template unpack_sign<impl_type>(v_sign));
             });
         }
 
-        return ret;
+        // No-op when the requested signedness is the one the intrinsics produce
+        return ret.template cast_to<T2>();
     }
 
     template <typename T2 = typename unpacked_type<T>::type>
@@ -1058,23 +1312,29 @@ public:
     __aie_inline
     auto pack_sign(bool v_sign) const -> vector_base<T2, size()>
     {
-        using prev_vector_type = vector_base<T2, size()>;
+        // As in unpack_sign: the pack intrinsics are selected by the type of their input, so they can only produce a
+        // result whose signedness matches T. Saturation is controlled by v_sign rather than by the element type, so
+        // pack into the type the intrinsics provide and relabel it below.
+        using impl_type = std::conditional_t<is_signed(), utils::make_signed_t<T2>, utils::make_unsigned_t<T2>>;
+
+        using prev_vector_type = vector_base<impl_type, size()>;
 
         prev_vector_type ret;
 
         if constexpr (bits() == 256) {
-            ret = this->template grow<size() * 2>().template pack_sign<T2>(v_sign).template extract<size()>(0);
+            ret = this->template grow<size() * 2>().template pack_sign<impl_type>(v_sign).template extract<size()>(0);
         }
         else if constexpr (num_chunks == 1) {
             ret = ::pack(data, v_sign);
         }
         else if constexpr (num_chunks > 1) {
             utils::unroll_times<num_chunks>([&](unsigned idx) __aie_inline {
-                ret.insert(idx, this->template extract<Elems / num_chunks>(idx).template pack_sign<T2>(v_sign));
+                ret.insert(idx, this->template extract<Elems / num_chunks>(idx).template pack_sign<impl_type>(v_sign));
             });
         }
 
-        return ret;
+        // No-op when the requested signedness is the one the intrinsics produce
+        return ret.template cast_to<T2>();
     }
 
     template <typename T2 = typename packed_type<T>::type>
@@ -1273,6 +1533,7 @@ public:
         if (chess_manifest(aligned_bits >= required_alignment)) {
             store<Resource>(ptr);
         }
+#if __AIE_ARCH__ == 20 || __AIE_ARCH__ == 21 || __AIE_ARCH__ == 22
         else if constexpr (bits() == 128 || bits() == 256) {
             constexpr unsigned vector_native_bytes = bits() / 8;
             constexpr unsigned    mem_native_bytes = 256 / 8;
@@ -1307,6 +1568,19 @@ public:
                      .template store_unaligned<Resource, T2>(ptr + idx * elems_per_store / subbyte_elems, aligned_elems);
             });
         }
+#else
+#if __AIE_API_CINT_SUPPORT__
+        //FIXME CRVO-11785: Workaround for AIE4
+        else if (type_bits() >= 64 || chess_manifest(aligned_bits >= 64))
+            store_unaligned_scalar<cint32, Resource>(ptr);
+#endif
+        else if (type_bits() >= 32 || chess_manifest(aligned_bits >= 32))
+            store_unaligned_scalar<int32, Resource>(ptr);
+        else if (type_bits() >= 16 || chess_manifest(aligned_bits >= 16))
+            store_unaligned_scalar<int16, Resource>(ptr);
+        else
+            store_unaligned_scalar<int8, Resource>(ptr);
+#endif
     }
 
     __aie_inline
@@ -1367,6 +1641,25 @@ private:
             data = v.data;
             return;
         }
+#if __AIE_API_1024B_VECTOR_BACKEND__
+        else if constexpr (input_bits == 128) {
+                constexpr unsigned max_chunk_size = 512 / type_bits();
+                constexpr unsigned chunk_lanes = std::min(Elems, max_chunk_size);
+
+                vector_base<int32, 16> v_self, v_in;
+                v_self = cast_to<int32>().template grow_extract<16>(idx / 4);
+                v_in   = v.template cast_to<int32>().template grow<16>();
+
+                constexpr unsigned mask_elems = 4;
+                const     unsigned mask       = 0b1111 << (mask_elems * (idx % 4));
+
+                if (!chess_manifest(idx % 4 == 0)) {
+                    v_in = ::shift_bytes(v_in, v_in, 64 - 16 * (idx % 4));
+                }
+                v_self = ::sel(v_self, v_in, mask);
+                insert(idx / 4, v_self.template cast_to<value_type>().template extract<chunk_lanes>(0));
+        }
+#endif // no 128b insert to 1024b types
         else if constexpr (bits() > max_intrinsic_bits) {
             if constexpr (input_bits > max_intrinsic_bits) {
                 constexpr unsigned chunks = Elems2 / max_intrinsic_elems;
@@ -1452,11 +1745,13 @@ private:
         aliased_type *ptr2 = (aliased_type *)ptr;
 
         if constexpr (type_bits_v<ScalarType> > 8) {
-            for (unsigned i = 0; i < num_elems; ++i) chess_unroll_loop()
+            AIE_LOOP_UNROLL_FULL
+            for (unsigned i = 0; i < num_elems; ++i)
                 ptr2[i] = tmp.get(i);
         }
         else {
-            for (unsigned i = 0; i < num_elems; ++i) chess_prepare_for_pipelining
+            AIE_PREPARE_FOR_PIPELINING
+            for (unsigned i = 0; i < num_elems; ++i)
                 ptr2[i] = tmp.get(i);
         }
     }

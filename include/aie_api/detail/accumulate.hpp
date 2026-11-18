@@ -105,6 +105,11 @@ struct schedule_2
 
 #include "aie2p/accumulate.hpp"
 
+#elif __AIE_ARCH__ == 40 || __AIE_ARCH__ == 41 || __AIE_ARCH__ == 42
+
+//TODO: Missing addmac intrinsics on AIE4
+//#include "aie2p/accumulate.hpp"
+
 #endif
 
 namespace aie::detail {

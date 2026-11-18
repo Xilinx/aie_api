@@ -25,9 +25,14 @@ namespace aie::detail {
                         const Twiddle * __restrict tw0,
                         unsigned n, unsigned shift_tw, unsigned shift, bool inv, Output * __restrict out)
         {
-            constexpr unsigned stage = fft_get_stage<Input, Output, Twiddle>(radix, Vectorization);
+            constexpr unsigned stage_raw = fft_get_stage<Input, Output, Twiddle>(radix, Vectorization);
+            static_assert(stage_raw != fft_unsupported_vectorization,
+                          "aie::fft_dit_r2_stage: this Vectorization is not supported for radix 2 on AIE-ML/XDNA1. Radix 2 accepts any Vectorization on this architecture. The offending Vectorization value and your call site are shown in the instantiation backtrace above.");
+            // Clamp so that a failed static_assert above yields one readable error instead of a
+            // cascade of follow-on errors caused by an invalid 'stage'.
+            constexpr unsigned stage = (stage_raw == fft_unsupported_vectorization)? 0 : stage_raw;
             using FFT = fft_dit<Vectorization, stage, radix, Input, Output, Twiddle>;
-            using iterator = restrict_vector_iterator<Output, FFT::out_vector_size, 1, aie_dm_resource::none>;
+            using iterator = vector_iterator<Output, FFT::out_vector_size, 1, aie_dm_resource::none>;
 
             FFT fft(shift_tw, shift, inv);
 
@@ -37,9 +42,9 @@ namespace aie::detail {
             auto it_out0  = iterator(out);
             auto it_out1  = iterator(out + n / radix);
 
+            AIE_PREPARE_FOR_PIPELINING
+            AIE_LOOP_RANGE(1,)
             for (int j = 0; j < block_size; ++j)
-                chess_prepare_for_pipelining
-                chess_loop_range(1,)
             {
                 const auto out = fft.dit(*it_stage++);
                 *it_out0++ = out[0];
@@ -61,9 +66,14 @@ namespace aie::detail {
                         const Twiddle * __restrict tw1,
                         unsigned n, unsigned shift_tw, unsigned shift, bool inv, Output * __restrict out)
         {
-            constexpr unsigned stage = fft_get_stage<Input, Output, Twiddle>(radix, Vectorization);
+            constexpr unsigned stage_raw = fft_get_stage<Input, Output, Twiddle>(radix, Vectorization);
+            static_assert(stage_raw != fft_unsupported_vectorization,
+                          "aie::fft_dit_r3_stage: this Vectorization is not supported for radix 3 on AIE-ML/XDNA1. Vectorization must be >= 8 (the output vector size). The offending Vectorization value and your call site are shown in the instantiation backtrace above.");
+            // Clamp so that a failed static_assert above yields one readable error instead of a
+            // cascade of follow-on errors caused by an invalid 'stage'.
+            constexpr unsigned stage = (stage_raw == fft_unsupported_vectorization)? 0 : stage_raw;
             using FFT = fft_dit<Vectorization, stage, radix, Input, Output, Twiddle>;
-            using iterator = restrict_vector_iterator<Output, FFT::out_vector_size, 1, aie_dm_resource::none>;
+            using iterator = vector_iterator<Output, FFT::out_vector_size, 1, aie_dm_resource::none>;
 
             FFT fft(shift_tw, shift, inv);
 
@@ -73,9 +83,9 @@ namespace aie::detail {
 #if 1
             auto it_out   = iterator(out);
 
+            AIE_PREPARE_FOR_PIPELINING
+            AIE_LOOP_RANGE(1,)
             for (int j = 0; j < block_size; ++j)
-                chess_prepare_for_pipelining
-                chess_loop_range(1,)
             {
                 const auto out = fft.dit(*it_stage++);
                 *it_out = out[0]; it_out +=    block_size;
@@ -87,9 +97,9 @@ namespace aie::detail {
             auto it_out1  = iterator(out +     n_div_3);
             auto it_out2  = iterator(out + 2 * n_div_3);
 
+            AIE_PREPARE_FOR_PIPELINING
+            AIE_LOOP_RANGE(1,)
             for (int j = 0; j < block_size; ++j)
-                chess_prepare_for_pipelining
-                chess_loop_range(1,)
             {
                 const auto out = fft.dit(*it_stage++);
                 *it_out0++ = out[0];
@@ -112,9 +122,14 @@ namespace aie::detail {
                         const Twiddle * __restrict tw2,
                         unsigned n, unsigned shift_tw, unsigned shift, bool inv, Output * __restrict out)
         {
-            constexpr unsigned stage = fft_get_stage<Input, Output, Twiddle>(radix, Vectorization);
+            constexpr unsigned stage_raw = fft_get_stage<Input, Output, Twiddle>(radix, Vectorization);
+            static_assert(stage_raw != fft_unsupported_vectorization,
+                          "aie::fft_dit_r4_stage: this Vectorization is not supported for radix 4 on AIE-ML/XDNA1. Supported values are 1, 4, or any value >= 8 (the output vector size). The offending Vectorization value and your call site are shown in the instantiation backtrace above.");
+            // Clamp so that a failed static_assert above yields one readable error instead of a
+            // cascade of follow-on errors caused by an invalid 'stage'.
+            constexpr unsigned stage = (stage_raw == fft_unsupported_vectorization)? 0 : stage_raw;
             using FFT = fft_dit<Vectorization, stage, radix, Input, Output, Twiddle>;
-            using iterator = restrict_vector_iterator<Output, FFT::out_vector_size, 1, aie_dm_resource::none>;
+            using iterator = vector_iterator<Output, FFT::out_vector_size, 1, aie_dm_resource::none>;
 
             FFT fft(shift_tw, shift, inv);
 
@@ -123,9 +138,9 @@ namespace aie::detail {
             auto it_stage = fft.begin_stage(x, tw0, tw1, tw2);
             auto it_out   = iterator(out);
 
+            AIE_PREPARE_FOR_PIPELINING
+            AIE_LOOP_RANGE(1,)
             for (int j = 0; j < block_size; ++j)
-                chess_prepare_for_pipelining
-                chess_loop_range(1,)
             {
                 const auto out = fft.dit(*it_stage++);
                 *it_out = out[0]; it_out +=    block_size;
@@ -149,9 +164,14 @@ namespace aie::detail {
                         const Twiddle * __restrict tw3,
                         unsigned n, unsigned shift_tw, unsigned shift, bool inv, Output * __restrict out)
         {
-            constexpr unsigned stage = fft_get_stage<Input, Output, Twiddle>(radix, Vectorization);
+            constexpr unsigned stage_raw = fft_get_stage<Input, Output, Twiddle>(radix, Vectorization);
+            static_assert(stage_raw != fft_unsupported_vectorization,
+                          "aie::fft_dit_r5_stage: this Vectorization is not supported for radix 5 on AIE-ML/XDNA1. Vectorization must be >= 8 (the output vector size). The offending Vectorization value and your call site are shown in the instantiation backtrace above.");
+            // Clamp so that a failed static_assert above yields one readable error instead of a
+            // cascade of follow-on errors caused by an invalid 'stage'.
+            constexpr unsigned stage = (stage_raw == fft_unsupported_vectorization)? 0 : stage_raw;
             using FFT = fft_dit<Vectorization, stage, radix, Input, Output, Twiddle>;
-            using iterator = restrict_vector_iterator<Output, FFT::out_vector_size, 1, aie_dm_resource::none>;
+            using iterator = vector_iterator<Output, FFT::out_vector_size, 1, aie_dm_resource::none>;
 
             FFT fft(shift_tw, shift, inv);
 
@@ -160,9 +180,9 @@ namespace aie::detail {
             auto it_stage = fft.begin_stage(x, tw0, tw1, tw2, tw3);
             auto it_out   = iterator(out);
 
+            AIE_PREPARE_FOR_PIPELINING
+            AIE_LOOP_RANGE(1,)
             for (int j = 0; j < block_size; ++j)
-                chess_prepare_for_pipelining
-                chess_loop_range(1,)
             {
                 const auto out = fft.dit(*it_stage++);
                 *it_out = out[0]; it_out +=    block_size;

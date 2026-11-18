@@ -47,9 +47,14 @@ struct elementary_bits_impl
             return TR(a) << shift;
         else if constexpr (Op == ElementaryOp::Float2FixFloor)
             return TR(std::floor(a)) << shift;
+#if AIE_API_NATIVE
+        else if constexpr (Op == ElementaryOp::Tanh)
+            return TR(std::tanh(float(a)));
+        else if constexpr (Op == ElementaryOp::Exp2)
+            return TR(std::exp2(float(a)));
+#endif
         else
             UNREACHABLE_MSG("Unsupported operation");
-        // TODO: CRVO-7950: add support for tanh/exp2 emulation once support is added to libm.a
     }
 };
 
@@ -167,7 +172,7 @@ using elementary_acc    = elementary_acc_bits<Op, accum<T, N>::accum_bits(), TR,
 
 #include "aie2/elementary.hpp"
 
-#elif __AIE_ARCH__ == 21 || __AIE_ARCH__ == 22
+#elif __AIE_ARCH__ == 21 || __AIE_ARCH__ == 22 || __AIE_ARCH__ == 40 || __AIE_ARCH__ == 41 || __AIE_ARCH__ == 42
 
 #include "aie2p/elementary.hpp"
 

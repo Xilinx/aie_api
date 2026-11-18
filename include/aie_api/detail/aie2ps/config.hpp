@@ -23,6 +23,9 @@
 
 #define __AIE_API_FP32_SUPPORT__              0
 
+// Scalar _tanh / _exp2_bf20 NLF intrinsics were added to the AIE2PS core model in r1p6
+#define __AIE_API_SCALAR_TANH_EXP2_SUPPORT__  (__AIE_MODEL_VERSION__ >= 10600)
+
 #define __AIE_API_HAS_EXTRACT_V64BFP16__      0
 
 #define __AIE_API_HAS_32B_MUL__               0
@@ -53,6 +56,10 @@
 
 #define __AIE_API_EMULATED_MX_LOADS__         0
 
+#ifndef __AIE_API_FP16_TO_INT_SUPPORT__
+#define __AIE_API_FP16_TO_INT_SUPPORT__       (__AIE_MODEL_VERSION__ >= 10600)
+#endif
+
 #define __AIE_API_CINT_SUPPORT__              (__AIE_API_COMPLEX_VECTOR_SUPPORT__)
 
 #define __AIE_API_CFP32_SUPPORT__             __AIE_API_COMPLEX_FP32_EMULATION__
@@ -69,5 +76,11 @@
 #define __AIE_API_USE_SRS_TO__                0
 
 #define __AIE_API_USE_MX_UPDATE__             (__AIE_MODEL_VERSION__ <= 10400)
+
+#if __chess__
+#define __AIE_API_WORKAROUND_CRVO_13488__ chess_extra_options("mllvm -chess-disable-code-sinking")
+#else
+#define __AIE_API_WORKAROUND_CRVO_13488__
+#endif
 
 #endif

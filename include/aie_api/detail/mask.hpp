@@ -332,7 +332,8 @@ public:
     {
         bool ret = true;
 
-        for (unsigned i = 0; i < num_words; ++i) chess_unroll_loop()
+        AIE_LOOP_UNROLL_FULL
+        for (unsigned i = 0; i < num_words; ++i)
             ret = ret && (data_[i] == a.data_[i]);
 
         return ret;
@@ -348,7 +349,8 @@ public:
     {
         mask_base ret;
 
-        for (unsigned i = 0; i < num_words; ++i) chess_unroll_loop()
+        AIE_LOOP_UNROLL_FULL
+        for (unsigned i = 0; i < num_words; ++i)
             ret.data_[i] = data_[i] & a.data_[i];
 
         return ret;
@@ -363,7 +365,8 @@ public:
     __aie_inline
     constexpr mask_base &operator&=(const mask_base &a)
     {
-        for (unsigned i = 0; i < num_words; ++i) chess_unroll_loop()
+        AIE_LOOP_UNROLL_FULL
+        for (unsigned i = 0; i < num_words; ++i)
             data_[i] &= a.data_[i];
 
         return *this;
@@ -379,7 +382,8 @@ public:
     {
         mask_base ret;
 
-        for (unsigned i = 0; i < num_words; ++i) chess_unroll_loop()
+        AIE_LOOP_UNROLL_FULL
+        for (unsigned i = 0; i < num_words; ++i)
             ret.data_[i] = data_[i] | a.data_[i];
 
         return ret;
@@ -394,7 +398,8 @@ public:
     __aie_inline
     constexpr mask_base &operator|=(const mask_base &a)
     {
-        for (unsigned i = 0; i < num_words; ++i) chess_unroll_loop()
+        AIE_LOOP_UNROLL_FULL
+        for (unsigned i = 0; i < num_words; ++i)
             data_[i] |= a.data_[i];
 
         return *this;
@@ -408,7 +413,8 @@ public:
     {
         mask_base ret;
 
-        for (unsigned i = 0; i < num_words - 1; ++i) chess_unroll_loop()
+        AIE_LOOP_UNROLL_FULL
+        for (unsigned i = 0; i < num_words - 1; ++i)
             ret.data_[i] = ~data_[i];
 
         ret.data_[num_words - 1] = data_[num_words - 1] ^ last_word_mask;
@@ -649,7 +655,8 @@ public:
         unsigned ret = ::clb(data_[num_words - 1]);
         bool counting = (ret == bits_per_word);
 
-        for (int i = num_words - 2; i >= 0; --i) chess_unroll_loop() {
+        AIE_LOOP_UNROLL_FULL
+        for (int i = num_words - 2; i >= 0; --i) {
             unsigned local = ::clb(data_[i]);
             unsigned inc = counting ? local : 0;
             ret += inc;
@@ -669,7 +676,8 @@ public:
     constexpr bool empty() const
     {
         bool ret = true;
-        for (unsigned i = 0; i < num_words; ++i) chess_unroll_loop()
+        AIE_LOOP_UNROLL_FULL
+        for (unsigned i = 0; i < num_words; ++i)
             ret = ret && (data_[i] == 0);
 
         return ret;
@@ -682,7 +690,8 @@ public:
     constexpr bool full() const
     {
         bool ret = true;
-        for (unsigned i = 0; i < num_words - 1; ++i) chess_unroll_loop()
+        AIE_LOOP_UNROLL_FULL
+        for (unsigned i = 0; i < num_words - 1; ++i)
             ret = ret && (data_[i] == 0xffffffff);
         ret = ret && data_.back() == last_word_mask;
 
@@ -695,4 +704,8 @@ public:
 #if __AIE_ARCH__ != 10
 #include "aie2/mask.hpp"
 #endif
+#if __AIE_ARCH__ == 40 || __AIE_ARCH__ == 42
+#include "aie4/mask.hpp"
+#endif
+
 #endif // __AIE_API_COMMON_MASK__HPP__

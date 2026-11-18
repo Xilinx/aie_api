@@ -46,6 +46,10 @@ using block_vector_storage_t = typename block_vector_storage<T, Elems>::type;
 
 #include "detail/aie2ps/block_vector_native_types.hpp"
 
+#elif __AIE_ARCH__ == 40 || __AIE_ARCH__ == 42
+
+#include "detail/aie4/block_vector_native_types.hpp"
+
 #endif
 
 #include "detail/aie2p/block_vector.hpp"

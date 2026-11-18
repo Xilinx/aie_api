@@ -105,7 +105,12 @@ constexpr auto operator>=(const T1 &a, const T2 &b)
  * Equal to comparison operator. It is equivalent to aie::eq.
  *
  */
+// Vector-vector uses the Vector overloads below. Element-ref vs scalar uses
+// vector_elem_ref's own ==/!=. Keep aie::eq/neq for elem_ref vs vector.
 template <ArithmeticType T1, ArithmeticType T2>
+    requires(!(detail::is_vector_v<T1> && detail::is_vector_v<T2>) &&
+             !(detail::is_vector_elem_ref_v<T1> && !detail::is_vector_v<T2>) &&
+             !(detail::is_vector_elem_ref_v<T2> && !detail::is_vector_v<T1>))
 constexpr auto operator==(const T1 &a, const T2 &b)
 {
     return aie::eq(a, b);
@@ -118,9 +123,54 @@ constexpr auto operator==(const T1 &a, const T2 &b)
  *
  */
 template <ArithmeticType T1, ArithmeticType T2>
+    requires(!(detail::is_vector_v<T1> && detail::is_vector_v<T2>) &&
+             !(detail::is_vector_elem_ref_v<T1> && !detail::is_vector_v<T2>) &&
+             !(detail::is_vector_elem_ref_v<T2> && !detail::is_vector_v<T1>))
 constexpr auto operator!=(const T1 &a, const T2 &b)
 {
     return aie::neq(a, b);
+}
+
+template <Vector Vec1, Vector Vec2>
+    requires(SameVector<Vec1, Vec2> && aie::_escape_deprecated_vector_comparison_v<Vec1>)
+constexpr auto operator==(const Vec1 &a, const Vec2 &b)
+{
+    return aie::eq(a, b);
+}
+
+template <Vector Vec1, Vector Vec2>
+    requires(SameVector<Vec1, Vec2> && aie::_escape_deprecated_vector_comparison_v<Vec1>)
+constexpr auto operator!=(const Vec1 &a, const Vec2 &b)
+{
+    return aie::neq(a, b);
+}
+
+template <RealVector Vec1, RealVector Vec2>
+    requires(SameVector<Vec1, Vec2> && aie::_escape_deprecated_vector_comparison_v<Vec1>)
+constexpr auto operator<(const Vec1 &a, const Vec2 &b)
+{
+    return aie::lt(a, b);
+}
+
+template <RealVector Vec1, RealVector Vec2>
+    requires(SameVector<Vec1, Vec2> && aie::_escape_deprecated_vector_comparison_v<Vec1>)
+constexpr auto operator<=(const Vec1 &a, const Vec2 &b)
+{
+    return aie::le(a, b);
+}
+
+template <RealVector Vec1, RealVector Vec2>
+    requires(SameVector<Vec1, Vec2> && aie::_escape_deprecated_vector_comparison_v<Vec1>)
+constexpr auto operator>(const Vec1 &a, const Vec2 &b)
+{
+    return aie::gt(a, b);
+}
+
+template <RealVector Vec1, RealVector Vec2>
+    requires(SameVector<Vec1, Vec2> && aie::_escape_deprecated_vector_comparison_v<Vec1>)
+constexpr auto operator>=(const Vec1 &a, const Vec2 &b)
+{
+    return aie::ge(a, b);
 }
 
 /**

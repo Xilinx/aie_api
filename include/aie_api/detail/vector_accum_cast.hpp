@@ -54,6 +54,8 @@ using accum_to_vector_cast = accum_to_vector_cast_bits<DstT,
 
 #if __AIE_ARCH__ == 20 || __AIE_ARCH__ == 21 || __AIE_ARCH__ == 22
 #include "aie2/vector_accum_cast.hpp"
+#elif __AIE_ARCH__ == 40 || __AIE_ARCH__ == 41 || __AIE_ARCH__ == 42
+#include "aie2/vector_accum_cast.hpp"
 #endif
 
 #endif //__AIE_API_DETAIL_VECTOR_ACCUM_CAST__HPP__

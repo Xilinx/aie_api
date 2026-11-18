@@ -30,6 +30,8 @@
 #error "C++20 or greater is required to compile AIE API kernels"
 #endif
 
+#include "detail/aiecc_utils.hpp"
+
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -269,6 +271,12 @@ struct is_same_vector<vector<T1, N1>, unaligned_vector_ref<T2, N2, Resource>>
 
 template <Vector Vec1, Vector Vec2>
 static constexpr bool is_same_vector_v = is_same_vector<aie_dm_resource_remove_t<Vec1>, aie_dm_resource_remove_t<Vec2>>::value;
+
+template <typename Vec1, typename Vec2>
+concept SameVector = Vector<Vec1> && Vector<Vec2> && is_same_vector_v<Vec1, Vec2>;
+
+template <Vector Vec>
+static constexpr bool _escape_deprecated_vector_comparison_v = true;
 
 template <Accum Acc1, Accum Acc2>
 static constexpr bool is_same_accum_v = std::is_same_v<aie_dm_resource_remove_t<Acc1>, aie_dm_resource_remove_t<Acc2>>;
@@ -617,7 +625,13 @@ auto load_v(const T *ptr) -> vector<aie_dm_resource_remove_t<T>, native_vector_l
  * @tparam Elems Size of the vector to be read from memory
  *
  * @param ptr Address data is read from
- * @param aligned_elems Number of elements the pointer is aligned to. If unspecified, the default value is 1.
+ * @param aligned_elems Number of elements @c ptr is guaranteed to be aligned to (default 1, a power of two).
+ *
+ * @note @c aligned_elems is a performance hint: the result is identical regardless of its value, but passing the
+ *       largest value the caller can guarantee lets the API pick a faster path. On AIE (AIE1) an insufficient value
+ *       forces a slow scalar load instead of a vectorized one, which can greatly increase the initiation interval (II)
+ *       of pipelined loops; on AIE-ML and later it has little to no effect. Passing a value larger than the pointer's
+ *       actual alignment is undefined behaviour.
  */
 template <unsigned Elems, aie_dm_resource Resource = aie_dm_resource::none, DecoratedElemBaseType T>
 __aie_inline
@@ -645,7 +659,13 @@ auto load_unaligned_v(const T *ptr, unsigned aligned_elems = 1) -> vector<aie_dm
  * @endcode
  *
  * @param ptr Address data is read from
- * @param aligned_elems Number of elements the pointer is aligned to. If unspecified, the default value is 1.
+ * @param aligned_elems Number of elements @c ptr is guaranteed to be aligned to (default 1, a power of two).
+ *
+ * @note @c aligned_elems is a performance hint: the result is identical regardless of its value, but passing the
+ *       largest value the caller can guarantee lets the API pick a faster path. On AIE (AIE1) an insufficient value
+ *       forces a slow scalar load instead of a vectorized one, which can greatly increase the initiation interval (II)
+ *       of pipelined loops; on AIE-ML and later it has little to no effect. Passing a value larger than the pointer's
+ *       actual alignment is undefined behaviour.
  */
 template <aie_dm_resource Resource = aie_dm_resource::none, DecoratedElemBaseType T>
 __aie_inline
@@ -749,7 +769,13 @@ T1 *store_v(T1 *ptr, const vector<T2, Elems> &v)
  *
  * @param ptr Address data is written to
  * @param v Vector to be written to memory
- * @param aligned_elems Number of elements the pointer is aligned to. If unspecified, the default value is 1.
+ * @param aligned_elems Number of elements @c ptr is guaranteed to be aligned to (default 1, a power of two).
+ *
+ * @note @c aligned_elems is a performance hint: the data written is identical regardless of its value, but passing the
+ *       largest value the caller can guarantee lets the API pick a faster path. On AIE (AIE1) an insufficient value
+ *       forces a slow scalar store instead of a vectorized one, which can greatly increase the initiation interval (II)
+ *       of pipelined loops; on AIE-ML and later it has little to no effect. Passing a value larger than the pointer's
+ *       actual alignment is undefined behaviour.
  */
 template <unsigned Elems, aie_dm_resource Resource = aie_dm_resource::none, DecoratedElemBaseType T1, ElemBaseType T2>
 requires(std::is_same_v<T2, aie_dm_resource_remove_t<T1>>)
@@ -847,7 +873,7 @@ auto vector_cast(const Vec &v)
  * @param v Input vector.
  */
 template <AccumElemBaseType DstTag, Vector Vec>
-    requires (arch::is(arch::Gen2))
+    requires (arch::is(arch::Gen2, arch::Gen4))
 auto vector_cast(const Vec &v)
 {
     using T = typename Vec::value_type;
@@ -867,7 +893,7 @@ auto vector_cast(const Vec &v)
  * @param acc Input accumulator.
  */
 template <ElemBaseType DstT, Accum Acc>
-    requires (arch::is(arch::Gen2))
+    requires (arch::is(arch::Gen2, arch::Gen4))
 auto vector_cast(const Acc &acc)
 {
     return detail::accum_to_vector_cast<DstT, typename Acc::value_type, Acc::size()>::run(acc);
@@ -929,6 +955,10 @@ auto pack(const Vec &v) -> vector<T2, Vec::size()>
  * Returns the values of the passed accumulator in a vector of the requested type. The values can be shifted down before rounding and saturation are applied
  * (does not apply to floating point accumulators).
  *
+ * \note On AIE-ML/XDNA1 and later, SRS applies only when the destination type is narrower than the accumulator
+ *       (e.g. acc32 to int16, acc64 to int32). Same-width conversion (acc32 to int32/uint32) is a bit-cast: shift,
+ *       rounding, and saturation are ignored. Use a wider accumulator if SRS is required,
+ *       e.g. mul<acc64>(...).to_vector<int32>(shift).
  * \note On AIE-ML/XDNA1 shift values of -4, -3, and -2 are unsafe, as they will only produce correct result if truncation
  * is selected or saturation against 0 is required.
  *
@@ -1128,7 +1158,7 @@ vector<operand_base_type_t<E>, Elems> broadcast(E a)
  * @param a Set of values. Its elements must meet @ref aie::ElemBaseType.
  */
 template <ElemBaseType T, unsigned Elems = native_vector_length_v<T>, unsigned N>
-     requires(arch::is(arch::Gen2)
+     requires(arch::is(arch::Gen2, arch::Gen4)
              && detail::utils::is_powerof2(N)
              && (detail::type_bits_v<T> * N) <= 64)
 __aie_inline
@@ -1158,7 +1188,7 @@ vector<T, Elems> broadcast(const T (&a)[N])
  * @param index Index of the sequence of N elements to be broadcast
  */
 template <unsigned N, ElemBaseType T, unsigned Elems = native_vector_length_v<T>, unsigned Elems2>
-     requires(arch::is(arch::Gen2)
+     requires(arch::is(arch::Gen2, arch::Gen4)
              && detail::utils::is_powerof2(N)
              && N <= Elems)
 __aie_inline
@@ -1205,6 +1235,26 @@ __aie_inline
 accum<AccumTag, Elems> zeros()
 {
     return detail::zeros_acc<detail::accum_class_for_tag_v<AccumTag>, detail::accum_bits_for_tag_v<AccumTag>, Elems>::run();
+}
+
+/**
+ * @ingroup group_init
+ *
+ * Returns a vector whose elements are initialized to one.
+ *
+ * @code
+ * for (unsigned i = 0; i < Elems; ++i)
+ *     out[i] = 1;
+ * @endcode
+ *
+ * @tparam T     Element type of the returned vector.
+ * @tparam Elems Size of the vector.
+ */
+template <ElemBaseType T, unsigned Elems = native_vector_length_v<T>>
+__aie_inline
+vector<T, Elems> ones()
+{
+    return detail::ones<T, Elems>::run();
 }
 
 /**
@@ -1880,6 +1930,54 @@ bool contains(E a, const Vec &v)
         return detail::contains<T2, Elems>::run(a, v);
 }
 
+template <Vector Vec1, Vector Vec2> requires(SameVector<Vec1, Vec2>)
+__aie_inline
+[[deprecated("operator== on aie::vector outside aie::operators may produce unexpected results; add 'using namespace aie::operators;' or use aie::eq() instead")]]
+auto operator==(const Vec1 &v1, const Vec2 &v2)
+{
+    return v1.to_native() == v2.to_native();
+}
+
+template <Vector Vec1, Vector Vec2> requires(SameVector<Vec1, Vec2>)
+__aie_inline
+[[deprecated("operator!= on aie::vector outside aie::operators may produce unexpected results; add 'using namespace aie::operators;' or use aie::neq() instead")]]
+auto operator!=(const Vec1 &v1, const Vec2 &v2)
+{
+    return v1.to_native() != v2.to_native();
+}
+
+template <RealVector Vec1, RealVector Vec2> requires(SameVector<Vec1, Vec2>)
+__aie_inline
+[[deprecated("operator< on aie::vector outside aie::operators may produce unexpected results; add 'using namespace aie::operators;' or use aie::lt() instead")]]
+auto operator<(const Vec1 &v1, const Vec2 &v2)
+{
+    return v1.to_native() < v2.to_native();
+}
+
+template <RealVector Vec1, RealVector Vec2> requires(SameVector<Vec1, Vec2>)
+__aie_inline
+[[deprecated("operator<= on aie::vector outside aie::operators may produce unexpected results; add 'using namespace aie::operators;' or use aie::le() instead")]]
+auto operator<=(const Vec1 &v1, const Vec2 &v2)
+{
+    return v1.to_native() <= v2.to_native();
+}
+
+template <RealVector Vec1, RealVector Vec2> requires(SameVector<Vec1, Vec2>)
+__aie_inline
+[[deprecated("operator> on aie::vector outside aie::operators may produce unexpected results; add 'using namespace aie::operators;' or use aie::gt() instead")]]
+auto operator>(const Vec1 &v1, const Vec2 &v2)
+{
+    return v1.to_native() > v2.to_native();
+}
+
+template <RealVector Vec1, RealVector Vec2> requires(SameVector<Vec1, Vec2>)
+__aie_inline
+[[deprecated("operator>= on aie::vector outside aie::operators may produce unexpected results; add 'using namespace aie::operators;' or use aie::ge() instead")]]
+auto operator>=(const Vec1 &v1, const Vec2 &v2)
+{
+    return v1.to_native() >= v2.to_native();
+}
+
 /**
  * @ingroup group_reshape
  *
@@ -2086,7 +2184,7 @@ auto max(const Vec &v, E a) -> aie_dm_resource_remove_t<Vec>
  * @param v2   Second input vector. The type must meet @ref aie::RealVector.
  * @param sign Whether the inputs need to be interpreted as signed values.
  */
-template <RealVector Vec1, RealVector Vec2> requires(arch::is(arch::Gen2) &&
+template <RealVector Vec1, RealVector Vec2> requires(arch::is(arch::Gen2, arch::Gen4) &&
                                                      is_same_vector_v<Vec1, Vec2>)
 __aie_inline
 auto max(const Vec1 &v1, const Vec2 &v2, bool sign) -> aie_dm_resource_remove_t<Vec1>
@@ -2110,7 +2208,7 @@ auto max(const Vec1 &v1, const Vec2 &v2, bool sign) -> aie_dm_resource_remove_t<
  * @param v    Input vector. The type must meet @ref aie::RealVector.
  * @param sign Whether the inputs need to be interpreted as signed values.
  */
-template <RealElem E, RealVector Vec> requires(arch::is(arch::Gen2) &&
+template <RealElem E, RealVector Vec> requires(arch::is(arch::Gen2, arch::Gen4) &&
                                                is_valid_elem_op_v<E, typename Vec::value_type>)
 __aie_inline
 auto max(E a, const Vec &v, bool sign) -> aie_dm_resource_remove_t<Vec>
@@ -2134,7 +2232,7 @@ auto max(E a, const Vec &v, bool sign) -> aie_dm_resource_remove_t<Vec>
  * @param a    Value. The type must meet @ref aie::RealElem.
  * @param sign Whether the inputs need to be interpreted as signed values.
  */
-template <RealVector Vec, RealElem E> requires(arch::is(arch::Gen2) &&
+template <RealVector Vec, RealElem E> requires(arch::is(arch::Gen2, arch::Gen4) &&
                                                is_valid_elem_op_v<typename Vec::value_type, E>)
 __aie_inline
 auto max(const Vec &v, E a, bool sign) -> aie_dm_resource_remove_t<Vec>
@@ -2165,6 +2263,14 @@ typename Vec::value_type reduce_max(const Vec &v)
     return detail::max_reduce<T, Elems>::run(v);
 }
 
+/**
+ * @ingroup group_reduce
+ *
+ * Returns the largest value between the seed and all elements of the input vector.
+ *
+ * @param max  Initial seed value.
+ * @param v    Input vector. The type must meet @ref aie::RealElem.
+ */
 template <ElemBaseType T, unsigned Elems>
     requires(RealElem<T>)
 __aie_inline
@@ -2266,7 +2372,7 @@ auto min(const Vec &v, E a) -> aie_dm_resource_remove_t<Vec>
  * @param v2   Second input vector. The type must meet @ref aie::RealVector.
  * @param sign Whether the inputs need to be interpreted as signed values.
  */
-template <RealVector Vec1, RealVector Vec2> requires(arch::is(arch::Gen2) &&
+template <RealVector Vec1, RealVector Vec2> requires(arch::is(arch::Gen2, arch::Gen4) &&
                                                      is_same_vector_v<Vec1, Vec2>)
 __aie_inline
 auto min(const Vec1 &v1, const Vec2 &v2, bool sign) -> aie_dm_resource_remove_t<Vec1>
@@ -2290,7 +2396,7 @@ auto min(const Vec1 &v1, const Vec2 &v2, bool sign) -> aie_dm_resource_remove_t<
  * @param v    Input vector. The type must meet @ref aie::RealVector.
  * @param sign Whether the inputs need to be interpreted as signed values.
  */
-template <RealElem E, RealVector Vec> requires(arch::is(arch::Gen2) &&
+template <RealElem E, RealVector Vec> requires(arch::is(arch::Gen2, arch::Gen4) &&
                                                is_valid_elem_op_v<E, typename Vec::value_type>)
 __aie_inline
 auto min(E a, const Vec &v, bool sign) -> aie_dm_resource_remove_t<Vec>
@@ -2314,7 +2420,7 @@ auto min(E a, const Vec &v, bool sign) -> aie_dm_resource_remove_t<Vec>
  * @param a    Value. The type must meet @ref aie::RealElem.
  * @param sign Whether the inputs need to be interpreted as signed values.
  */
-template <RealVector Vec, RealElem E> requires(arch::is(arch::Gen2) &&
+template <RealVector Vec, RealElem E> requires(arch::is(arch::Gen2, arch::Gen4) &&
                                                is_valid_elem_op_v<typename Vec::value_type, E>)
 __aie_inline
 auto min(const Vec &v, E a, bool sign) -> aie_dm_resource_remove_t<Vec>
@@ -2345,6 +2451,14 @@ typename Vec::value_type reduce_min(const Vec &v)
     return detail::min_reduce<T, Elems>::run(v);
 }
 
+/**
+ * @ingroup group_reduce
+ *
+ * Returns the smallest value between the seed and all elements of the input vector.
+ *
+ * @param min  Initial seed value.
+ * @param v    Input vector. The type must meet @ref aie::RealElem.
+ */
 template <ElemBaseType T, unsigned Elems>
     requires(RealElem<T>)
 __aie_inline
@@ -2382,6 +2496,11 @@ auto min_cmp(const Vec1 &v1, const Vec2 &v2) -> std::tuple<aie_dm_resource_remov
  *     out[i] = v1[i] > v2[i]? v1[i] - v2[i] : 0;
  * @endcode
  *
+ * @note For integer types the subtraction wraps around on overflow and is not affected by the saturation mode set
+ *       with @ref aie::set_saturation, because the operation maps to a vector ALU instruction that has no saturation
+ *       control. For a saturating difference, use @c max(saturating_sub(v1,v2),zeros<T,Elems>()) with the saturation
+ *       mode set to @c saturation_mode::saturate.
+ *
  * @param v1 First input vector. The type must meet @ref aie::RealVector.
  * @param v2 Second input vector. The type must meet @ref aie::RealVector.
  */
@@ -2408,6 +2527,10 @@ auto maxdiff(const Vec1 &v1, const Vec2 &v2) -> aie_dm_resource_remove_t<Vec1>
  * for (unsigned i = 0; i < Elems; ++i)
  *     out[i] = a > v[i]? a - v[i] : 0;
  * @endcode
+ *
+ * @note For integer types the subtraction wraps around on overflow and is not affected by the saturation mode set
+ *       with @ref aie::set_saturation. For a saturating difference, use
+ *       @c max(saturating_sub(a,v),zeros<T,Elems>()).
  *
  * @param a Value. The type must meet @ref aie::Elem.
  * @param v Input vector. The type must meet @ref aie::Vector.
@@ -2436,6 +2559,10 @@ auto maxdiff(E a, const Vec &v) -> aie_dm_resource_remove_t<Vec>
  *     out[i] = v[i] > a? v[i] - a : 0;
  * @endcode
  *
+ * @note For integer types the subtraction wraps around on overflow and is not affected by the saturation mode set
+ *       with @ref aie::set_saturation. For a saturating difference, use
+ *       @c max(saturating_sub(v,a),zeros<T,Elems>()).
+ *
  * @param v Input vector. The type must meet @ref aie::Vector.
  * @param a Value. The type must meet @ref aie::Elem.
  */
@@ -2463,11 +2590,16 @@ auto maxdiff(const Vec &v, E a) -> aie_dm_resource_remove_t<Vec>
  *     out[i] = v1[i] > v2[i]? v1[i] - v2[i] : 0;
  * @endcode
  *
+ * @note For integer types the subtraction wraps around on overflow and is not affected by the saturation mode set
+ *       with @ref aie::set_saturation, because the operation maps to a vector ALU instruction that has no saturation
+ *       control. For a saturating difference, use @c max(saturating_sub(v1,v2),zeros<T,Elems>()) with the saturation
+ *       mode set to @c saturation_mode::saturate.
+ *
  * @param v1   First input vector. The type must meet @ref aie::RealVector.
  * @param v2   Second input vector. The type must meet @ref aie::RealVector.
  * @param sign Whether the inputs need to be interpreted as signed values.
  */
-template <RealVector Vec1, RealVector Vec2> requires(arch::is(arch::Gen2) &&
+template <RealVector Vec1, RealVector Vec2> requires(arch::is(arch::Gen2, arch::Gen4) &&
                                                      is_same_vector_v<Vec1, Vec2>)
 __aie_inline
 auto maxdiff(const Vec1 &v1, const Vec2 &v2, bool sign) -> aie_dm_resource_remove_t<Vec1>
@@ -2492,11 +2624,15 @@ auto maxdiff(const Vec1 &v1, const Vec2 &v2, bool sign) -> aie_dm_resource_remov
  *     out[i] = a > v[i]? a - v[i] : 0;
  * @endcode
  *
+ * @note The subtraction wraps around on overflow and is not affected by the saturation mode set with
+ *       @ref aie::set_saturation. For a saturating difference, use
+ *       @c max(saturating_sub(a,v),zeros<T,Elems>()).
+ *
  * @param a    Value. The type must meet @ref aie::Elem.
  * @param v    Input vector. The type must meet @ref aie::Vector.
  * @param sign Whether the inputs need to be interpreted as signed values.
  */
-template <RealElem E, RealVector Vec> requires(arch::is(arch::Gen2) &&
+template <RealElem E, RealVector Vec> requires(arch::is(arch::Gen2, arch::Gen4) &&
                                                is_valid_elem_op_v<E, typename Vec::value_type>)
 __aie_inline
 auto maxdiff(E a, const Vec &v, bool sign) -> aie_dm_resource_remove_t<Vec>
@@ -2521,11 +2657,15 @@ auto maxdiff(E a, const Vec &v, bool sign) -> aie_dm_resource_remove_t<Vec>
  *     out[i] = v[i] > a? v[i] - a : 0;
  * @endcode
  *
+ * @note The subtraction wraps around on overflow and is not affected by the saturation mode set with
+ *       @ref aie::set_saturation. For a saturating difference, use
+ *       @c max(saturating_sub(v,a),zeros<T,Elems>()).
+ *
  * @param v    Input vector. The type must meet @ref aie::Vector.
  * @param a    Value. The type must meet @ref aie::Elem.
  * @param sign Whether the inputs need to be interpreted as signed values.
  */
-template <RealVector Vec, RealElem E> requires(arch::is(arch::Gen2) &&
+template <RealVector Vec, RealElem E> requires(arch::is(arch::Gen2, arch::Gen4) &&
                                                is_valid_elem_op_v<typename Vec::value_type, E>)
 __aie_inline
 auto maxdiff(const Vec &v, E a, bool sign) -> aie_dm_resource_remove_t<Vec>
@@ -2652,15 +2792,27 @@ auto shuffle_up(const Vec &v, unsigned n) -> aie_dm_resource_remove_t<Vec>
 /**
  * @ingroup group_reshape
  *
- * Returns a vector whose contents are the same as the input vector, but shifted up by n (elements wrap around):
+ * Returns a vector whose contents are the same as the input vector, but shifted up by n. Elements that
+ * shift past the top wrap around to the bottom.
+ *
+ * The rotate (wrap-around) is implemented by reading from an offset within the vector. Because the source
+ * index must fall inside the vector bounds, n is restricted to [0, Elems]. Values of n larger than Elems
+ * would produce source indices outside the vector range, making the wrap-around undefined.
  *
  * @code
- * for (unsigned i = 0; i < Elems; ++i)
- *     out[i] = in[(i - n) % Elems]
+ * for (unsigned i = 0; i < Elems - n; ++i)
+ *     out[i + n] = in[i]
+ *
+ * for (unsigned i = 0; i < n; ++i)
+ *     out[i] = in[i + Elems - n]
+ *
+ * // Example: Elems = 8, n = 3
+ * // in  = { a, b, c, d, e, f, g, h }
+ * // out = { f, g, h, a, b, c, d, e }
  * @endcode
  *
  * @param v Input vector. The type must meet @ref aie::Vector.
- * @param n Distance for the elements to be shifted.
+ * @param n Distance for the elements to be shifted. Must be in the range [0, Elems].
  */
 template <Vector Vec>
 __aie_inline
@@ -2778,15 +2930,27 @@ auto shuffle_down(const Vec &v, unsigned n) -> aie_dm_resource_remove_t<Vec>
 /**
  * @ingroup group_reshape
  *
- * Returns a vector whose contents are the same as the input vector, but shifted down by n (elements wrap around):
+ * Returns a vector whose contents are the same as the input vector, but shifted down by n. Elements that
+ * shift past the bottom wrap around to the top.
+ *
+ * The rotate (wrap-around) is implemented by reading from an offset within the vector. Because the source
+ * index must fall inside the vector bounds, n is restricted to [0, Elems]. Values of n larger than Elems
+ * would produce source indices outside the vector range, making the wrap-around undefined.
  *
  * @code
- * for (unsigned i = 0; i < Elems; ++i)
- *     out[i] = in[(i + n) % Elems]
+ * for (unsigned i = 0; i < Elems - n; ++i)
+ *     out[i] = in[i + n]
+ *
+ * for (unsigned i = 0; i < n; ++i)
+ *     out[i + Elems - n] = in[i]
+ *
+ * // Example: Elems = 8, n = 3
+ * // in  = { a, b, c, d, e, f, g, h }
+ * // out = { d, e, f, g, h, a, b, c }
  * @endcode
  *
  * @param v Input vector. The type must meet @ref aie::Vector.
- * @param n Distance for the elements to be shifted.
+ * @param n Distance for the elements to be shifted. Must be in the range [0, Elems].
  */
 template <Vector Vec>
 __aie_inline
@@ -3167,7 +3331,7 @@ auto interleave_custom_static(const Vec1 &v1, const Vec2 &v2) -> std::pair<aie_d
 }
 
 template <Vector Vec1, Vector Vec2, typename... Select> requires(is_same_vector_v<Vec1, Vec2> &&
-                                                                         sizeof...(Select) == Vec1::size())
+                                                                         sizeof...(Select) == Vec1::size() * 2)
 __aie_inline
 auto interleave_custom(const Vec1 &v1, const Vec2 &v2, Select... select) -> std::pair<aie_dm_resource_remove_t<Vec1>, aie_dm_resource_remove_t<Vec1>>
 {
@@ -3835,7 +3999,7 @@ auto saturating_add(const Vec &v, E a) -> aie_dm_resource_remove_t<Vec>
  * @param acc1 First input accumulator. The type must meet @ref aie::AccumOrOp.
  * @param acc2 Second input accumulator. The type must meet @ref aie::AccumOrOp.
  */
-template <AccumOrOp Acc1, AccumOrOp Acc2> requires(arch::is(arch::Gen2) &&
+template <AccumOrOp Acc1, AccumOrOp Acc2> requires(arch::is(arch::Gen2, arch::Gen4) &&
                                                    is_same_accum_v<result_type_t<Acc1>, result_type_t<Acc2>>)
 __aie_inline
 auto add(const Acc1 &acc1, const Acc2 &acc2) -> result_type_t<Acc1>
@@ -4002,12 +4166,38 @@ constexpr auto abs_square(const Vec &v, int shift = 0)
  * @param v     Input complex vector
  */
 template <typename TR = float, ComplexFloatVector Vec>
-    requires (arch::is(arch::AIE) || (arch::is(arch::AIE_ML, arch::AIE_MLv2) && __AIE_API_COMPLEX_FP32_EMULATION__ == 1))
+    requires ((arch::is(arch::AIE) || (arch::is(arch::AIE_ML, arch::AIE_MLv2) && __AIE_API_COMPLEX_FP32_EMULATION__ == 1))
+              && !Utils::is_one_of_v<typename Vec::value_type, cbfloat16>)
 __aie_inline
 constexpr auto abs_square(const Vec &v)
 {
     return detail::abs_square<typename Vec::value_type, TR, Vec::size()>::run(v, 0);
 }
+
+#if __AIE_API_CBF16_SUPPORT__
+/**
+ * @ingroup group_arithmetic
+ *
+ * Compute the absolute square of each element in the given complex bfloat16 vector.
+ *
+ * For a vector of N complex bfloat16 elements, returns a vector of N bfloat16 values
+ * @code
+ * for (unsigned i = 0; i < Elems; ++i)
+ *     out[i] = v[i].real² + v[i].imag²;
+ * @endcode
+ *
+ * @param v     Input complex bfloat16 vector
+ *
+ * @tparam TR Type of returned vector, defaults to bfloat16
+ */
+template <typename TR = bfloat16, ComplexFloatVector Vec>
+    requires (Utils::is_one_of_v<typename Vec::value_type, cbfloat16>)
+__aie_inline
+constexpr auto abs_square(const Vec &v)
+{
+    return detail::abs_square<typename Vec::value_type, TR, Vec::size()>::run(v, 0);
+}
+#endif
 
 /**
  * @ingroup group_elementary
@@ -4032,9 +4222,15 @@ constexpr auto abs_square(const E &v) -> detail::remove_complex_t<operand_base_t
  *
  * Compute the absolute value for each element in the given vector.
  *
- * @param v Input vector
+ * @note For signed integer types the result wraps around on overflow and is not affected by the saturation mode set
+ *       with @ref aie::set_saturation, because the operation maps to a vector ALU instruction that has no saturation
+ *       control. For a saturating absolute value, use @c max(v,saturating_sub(zeros<T,Elems>(),v)) with the saturation
+ *       mode set to @c saturation_mode::saturate.
+ *
+ * @param v Input vector. The type must meet @ref aie::RealVector. Complex types are not supported;
+ *          use @ref aie::abs_square for the squared magnitude of a complex vector.
  */
-template <Vector Vec>
+template <RealVector Vec>
 __aie_inline
 constexpr auto abs(const Vec &v) -> aie_dm_resource_remove_t<Vec>
 {
@@ -4052,9 +4248,14 @@ constexpr auto abs(const Vec &v) -> aie_dm_resource_remove_t<Vec>
  *
  * Compute the absolute value of a value.
  *
- * @param a Input value
+ * @note For signed integer types the result wraps around on overflow: the absolute value of the most negative value
+ *       is not representable, so @c abs(INT32_MIN) returns @c INT32_MIN. The saturation mode set with
+ *       @ref aie::set_saturation does not apply to this operation.
+ *
+ * @param a Input value. The type must meet @ref aie::RealElem. Complex types are not supported;
+ *          use @ref aie::abs_square for the squared magnitude of a complex value.
  */
-template <Elem E>
+template <RealElem E>
 __aie_inline
 constexpr auto abs(const E &a) -> operand_base_type_t<E>
 {
@@ -4157,6 +4358,11 @@ auto logical_downshift(const Vec &v, unsigned shift) -> aie_dm_resource_remove_t
  * For vectors with signed types, return a vector whose elements are the same as in the given vector but with the sign
  * flipped. If the input type is unsigned, the input vector is returned.
  *
+ * @note For signed integer types the negation wraps around on overflow and is not affected by the saturation mode set
+ *       with @ref aie::set_saturation, because the operation maps to a vector ALU instruction that has no saturation
+ *       control. For a saturating negation, use @c saturating_sub(zeros<T,Elems>(),v) with the saturation mode set to
+ *       @c saturation_mode::saturate.
+ *
  * @param v Input vector
  */
 template <Vector Vec>
@@ -4177,6 +4383,10 @@ constexpr auto neg(const Vec &v) -> aie_dm_resource_remove_t<Vec>
  *
  * For values with signed types, return the input value with the sign flipped. If the input type is unsigned, the input
  * value is returned.
+ *
+ * @note For signed integer types the negation wraps around on overflow: the negation of the most negative value is not
+ *       representable, so @c neg(INT32_MIN) returns @c INT32_MIN. The saturation mode set with
+ *       @ref aie::set_saturation does not apply to this operation.
  *
  * @param a Input value
  */
@@ -4202,7 +4412,7 @@ constexpr auto neg(const E &a) -> operand_base_type_t<E>
  * @param acc Input accumulator
  */
 template <Accum Acc>
-    requires (arch::is(arch::Gen2))
+    requires (arch::is(arch::Gen2, arch::Gen4))
 __aie_inline
 constexpr auto neg(const Acc &acc) -> aie_dm_resource_remove_t<Acc>
 {
@@ -4516,7 +4726,7 @@ auto saturating_sub(const Vec &v, E a) -> aie_dm_resource_remove_t<Vec>
  * @param acc1 First input accumulator. The type must meet @ref aie::AccumOrOp.
  * @param acc2 Second input accumulator. The type must meet @ref aie::AccumOrOp.
  */
-template <AccumOrOp Acc1, AccumOrOp Acc2> requires(arch::is(arch::Gen2) &&
+template <AccumOrOp Acc1, AccumOrOp Acc2> requires(arch::is(arch::Gen2, arch::Gen4) &&
                                                    is_same_accum_v<result_type_t<Acc1>, result_type_t<Acc2>>)
 __aie_inline
 auto sub(const Acc1 &acc1, const Acc2 &acc2) -> result_type_t<Acc1>
@@ -4687,7 +4897,7 @@ constexpr auto mul(const Vec1 &v1, const Vec2 &v2) -> accum<AccumTag, Vec1::size
             return mul<AccumTag>(v1(), v2);
         else if constexpr (Vec2::is_operation_not(Operation::Conj))
             return mul<AccumTag>(v1, v2());
-#elif __AIE_ARCH__ == 20 || __AIE_ARCH__ == 21 || __AIE_ARCH__ == 22
+#elif __AIE_ARCH__ == 20 || __AIE_ARCH__ == 21 || __AIE_ARCH__ == 22 || __AIE_ARCH__ == 40 || __AIE_ARCH__ == 42
         if      constexpr (detail::is_floating_point_v<T1> && Vec1::is_operation_not(Operation::Neg))
             return mul<AccumTag>(v1(), v2);
         else if constexpr (detail::is_floating_point_v<T2> && Vec2::is_operation_not(Operation::Neg))
@@ -4716,7 +4926,106 @@ constexpr auto mul(const Vec1 &v1, const Vec2 &v2) -> accum<AccumTag, Vec1::size
     }
 }
 
+template <ElemBaseType R, VectorOrOp Vec1, VectorOrOp Vec2>
+    requires(arch::is(arch::Gen4)
+             && detail::utils::is_one_of_v<R, float16, bfloat16>
+             && std::is_same_v<R, typename Vec1::value_type>
+             && std::is_same_v<R, typename Vec2::value_type>
+             && is_valid_size_v<Vec1, Vec2>)
+__aie_inline
+constexpr auto mul(const Vec1 &v1, const Vec2 &v2) -> vector<R, Vec1::size()>
+{
+    using T1 = typename Vec1::value_type;
+    using T2 = typename Vec2::value_type;
+    using detail::utils::is_one_of_v;
+    static_assert(is_one_of_v<T1, float16, bfloat16>
+               && is_one_of_v<T2, float16, bfloat16>
+               && is_one_of_v<R, float16, bfloat16>);
 
+    if      constexpr (!is_op_v<Vec1>) {
+        return mul<R>(op_none(v1), v2);
+    }
+    else if constexpr (!is_op_v<Vec2>) {
+        return mul<R>(v1, op_none(v2));
+    }
+    else if constexpr (!Vec1::is_operation_none()) {
+        return mul<R>(v1(), v2);
+    }
+    else if constexpr (!Vec2::is_operation_none()) {
+        return mul<R>(v1, v2());
+    }
+    else {
+        static_assert(Vec1::is_operation_none() && Vec2::is_operation_none());
+
+        constexpr Operation Op1 = detail::evaluate_mul_operation<Vec1>();
+        constexpr Operation Op2 = detail::evaluate_mul_operation<Vec2>();
+
+        constexpr unsigned result_bits = detail::type_bits_v<R>;
+        constexpr auto op = detail::to_mul_macro_op<Op1, Op2>();
+
+        constexpr bool sub_mul = false;
+
+        return detail::mul<op, result_bits, T1, T2>::run(v1.parent1(), detail::get_mul_sign(v1),
+                                                         v2.parent1(), detail::get_mul_sign(v2),
+                                                         sub_mul);
+    }
+}
+
+template <ElemBaseType R, VectorOrOp Vec1, ElemOrOp E>
+    requires(arch::is(arch::Gen4)
+             && detail::utils::is_one_of_v<R, float16, bfloat16>
+             && std::is_same_v<R, typename Vec1::value_type>
+             && std::is_same_v<R, typename decltype(op_or_none(std::declval<E>()))::value_type>)
+__aie_inline
+constexpr auto mul(const Vec1 &v, E a) -> vector<R, Vec1::size()>
+{
+    if      constexpr (!is_op_v<Vec1>) {
+        return mul<R>(op_none(v), a);
+    }
+    else if constexpr (!is_op_v<E>) {
+        return mul<R>(v, op_none(a));
+    }
+    else if constexpr (!Vec1::is_operation_none()) {
+        return mul<R>(v(), a);
+    }
+    else if constexpr (!E::is_operation_none()) {
+        return mul<R>(v, a());
+    }
+    else {
+        using T1 = typename Vec1::value_type;
+        using T2 = typename E::value_type;
+
+        constexpr Operation Op1 = detail::evaluate_mul_operation<Vec1>();
+        constexpr Operation Op2 = detail::evaluate_mul_operation<E>();
+
+        constexpr unsigned result_bits = detail::type_bits_v<R>;
+        constexpr auto op = detail::to_mul_macro_op<Op1, Op2>();
+
+        constexpr bool sub_mul = false;
+
+        using mul_op = detail::mul<op, result_bits, T1, T2>;
+
+        if constexpr (detail::is_vector_elem_ref_v<typename E::parent1_type>)
+            return mul_op::run(v.parent1(),                        detail::get_mul_sign(v),
+                               vector_elem_const_ref(a.parent1()), detail::get_mul_sign(a),
+                               sub_mul);
+        else
+            return mul_op::run(v.parent1(), detail::get_mul_sign(v),
+                               a.parent1(), detail::get_mul_sign(a),
+                               sub_mul);
+    }
+}
+
+template <ElemBaseType R, ElemOrOp E, VectorOrOp Vec1>
+    requires(arch::is(arch::Gen4)
+             && detail::utils::is_one_of_v<R, float16, bfloat16>
+             && std::is_same_v<R, typename decltype(op_or_none(std::declval<E>()))::value_type>
+             && std::is_same_v<R, typename Vec1::value_type>)
+__aie_inline
+constexpr auto mul(E a, const Vec1 &v) -> vector<R, Vec1::size()>
+{
+    return mul<R>(v, a);
+}
 /**
  * @ingroup group_arithmetic
  *
@@ -4759,7 +5068,7 @@ constexpr auto mul(E a, const Vec &v) -> accum<AccumTag, Vec::size()>
             return mul<AccumTag>(a(), v);
         else if constexpr (Vec::is_operation_not(Operation::Conj))
             return mul<AccumTag>(a, v());
-#elif __AIE_ARCH__ == 20 || __AIE_ARCH__ == 21 || __AIE_ARCH__ == 22
+#elif __AIE_ARCH__ == 20 || __AIE_ARCH__ == 21 || __AIE_ARCH__ == 22 || __AIE_ARCH__ == 40 || __AIE_ARCH__ == 42
         if      constexpr (detail::is_floating_point_v<T1> && E::is_operation_not(Operation::Neg))
             return mul<AccumTag>(a(), v);
         else if constexpr (detail::is_floating_point_v<T2> && Vec::is_operation_not(Operation::Neg))
@@ -4832,7 +5141,7 @@ constexpr auto mul(const Vec &v, E a) -> accum<AccumTag, Vec::size()>
             return mul<AccumTag>(v(), a);
         else if constexpr (E::is_operation_not(Operation::Conj))
             return mul<AccumTag>(v, a());
-#elif __AIE_ARCH__ == 20 || __AIE_ARCH__ == 21 || __AIE_ARCH__ == 22
+#elif __AIE_ARCH__ == 20 || __AIE_ARCH__ == 21 || __AIE_ARCH__ == 22 || __AIE_ARCH__ == 40 || __AIE_ARCH__ == 42
         if      constexpr (detail::is_floating_point_v<T1> && Vec::is_operation_not(Operation::Neg))
             return mul<AccumTag>(v(), a);
         else if constexpr (detail::is_floating_point_v<T2> && E::is_operation_not(Operation::Neg))
@@ -4995,7 +5304,7 @@ constexpr auto mac(const Acc &acc, const Vec1 &v1, const Vec2 &v2) -> operand_ba
             return mac(acc, v1, v2());
         else if constexpr (Acc::is_operation(Operation::Zero, Operation::Neg))
             return mac(acc(), v1, v2);
-#elif __AIE_ARCH__ == 20 || __AIE_ARCH__ == 21 || __AIE_ARCH__ == 22
+#elif __AIE_ARCH__ == 20 || __AIE_ARCH__ == 21 || __AIE_ARCH__ == 22 || __AIE_ARCH__ == 40 || __AIE_ARCH__ == 42
         if      constexpr (detail::is_floating_point_v<T1> && Vec1::is_operation_not(Operation::Neg))
             return mac(acc, v1(), v2);
         else if constexpr (detail::is_floating_point_v<T2> && Vec2::is_operation_not(Operation::Neg))
@@ -5091,7 +5400,7 @@ constexpr auto mac(const Acc &acc, E a, const Vec &v) -> operand_base_type_t<Acc
             return mac(acc, a, v());
         else if constexpr (Acc::is_operation(Operation::Zero, Operation::Neg))
             return mac(acc(), a, v);
-#elif __AIE_ARCH__ == 20 || __AIE_ARCH__ == 21 || __AIE_ARCH__ == 22
+#elif __AIE_ARCH__ == 20 || __AIE_ARCH__ == 21 || __AIE_ARCH__ == 22 || __AIE_ARCH__ == 40 || __AIE_ARCH__ == 42
         if      constexpr (detail::is_floating_point_v<T1> && E::is_operation_not(Operation::Neg))
             return mac(acc, a(), v);
         else if constexpr (detail::is_floating_point_v<T2> && Vec::is_operation_not(Operation::Neg))
@@ -5183,7 +5492,7 @@ constexpr auto mac(const Acc &acc, const Vec &v, E a) -> operand_base_type_t<Acc
             return mac(acc, v, a());
         else if constexpr (Acc::is_operation(Operation::Zero, Operation::Neg))
             return mac(acc(), v, a);
-#elif __AIE_ARCH__ == 20 || __AIE_ARCH__ == 21 || __AIE_ARCH__ == 22
+#elif __AIE_ARCH__ == 20 || __AIE_ARCH__ == 21 || __AIE_ARCH__ == 22 || __AIE_ARCH__ == 40 || __AIE_ARCH__ == 41 || __AIE_ARCH__ == 42
         if      constexpr (detail::is_floating_point_v<T1> && Vec::is_operation_not(Operation::Neg))
             return mac(acc, v(), a);
         else if constexpr (detail::is_floating_point_v<T2> && E::is_operation_not(Operation::Neg))
@@ -5275,7 +5584,7 @@ constexpr auto msc(const Acc &acc, const Vec1 &v1, const Vec2 &v2) -> operand_ba
             return msc(acc, v1, v2());
         else if constexpr (Acc::is_operation(Operation::Zero, Operation::Neg))
             return msc(acc(), v1, v2);
-#elif __AIE_ARCH__ == 20 || __AIE_ARCH__ == 21 || __AIE_ARCH__ == 22
+#elif __AIE_ARCH__ == 20 || __AIE_ARCH__ == 21 || __AIE_ARCH__ == 22 || __AIE_ARCH__ == 40 || __AIE_ARCH__ == 42
         if      constexpr (detail::is_floating_point_v<T1> && Vec1::is_operation_not(Operation::Neg))
             return msc(acc, v1(), v2);
         else if constexpr (detail::is_floating_point_v<T2> && Vec2::is_operation_not(Operation::Neg))
@@ -5373,7 +5682,7 @@ constexpr auto msc(const Acc &acc, E a, const Vec &v) -> operand_base_type_t<Acc
             return msc(acc, a, v());
         else if constexpr (Acc::is_operation(Operation::Zero, Operation::Neg))
             return msc(acc(), a, v);
-#elif __AIE_ARCH__ == 20 || __AIE_ARCH__ == 21 || __AIE_ARCH__ == 22
+#elif __AIE_ARCH__ == 20 || __AIE_ARCH__ == 21 || __AIE_ARCH__ == 22 || __AIE_ARCH__ == 40 || __AIE_ARCH__ == 42
         if      constexpr (detail::is_floating_point_v<T1> && E::is_operation_not(Operation::Neg))
             return msc(acc, a(), v);
         else if constexpr (detail::is_floating_point_v<T2> && Vec::is_operation_not(Operation::Neg))
@@ -5467,7 +5776,7 @@ constexpr auto msc(const Acc &acc, const Vec &v, E a) -> operand_base_type_t<Acc
             return msc(acc, v, a());
         else if constexpr (Acc::is_operation(Operation::Zero, Operation::Neg))
             return msc(acc(), v, a);
-#elif __AIE_ARCH__ == 20 || __AIE_ARCH__ == 21 || __AIE_ARCH__ == 22
+#elif __AIE_ARCH__ == 20 || __AIE_ARCH__ == 21 || __AIE_ARCH__ == 22 || __AIE_ARCH__ == 40 || __AIE_ARCH__ == 42
         if      constexpr (detail::is_floating_point_v<T1> && Vec::is_operation_not(Operation::Neg))
             return msc(acc, v(), a);
         else if constexpr (detail::is_floating_point_v<T2> && E::is_operation_not(Operation::Neg))
@@ -5553,7 +5862,7 @@ constexpr auto negmul(const Vec1 &v1, const Vec2 &v2) -> accum<AccumTag, Vec1::s
             return negmul<AccumTag>(v1(), v2);
         else if constexpr (Vec2::is_operation_not(Operation::Conj))
             return negmul<AccumTag>(v1, v2());
-#elif __AIE_ARCH__ == 20 || __AIE_ARCH__ == 21 || __AIE_ARCH__ == 22
+#elif __AIE_ARCH__ == 20 || __AIE_ARCH__ == 21 || __AIE_ARCH__ == 22 || __AIE_ARCH__ == 40 || __AIE_ARCH__ == 42
         if      constexpr (detail::is_floating_point_v<T1> && Vec1::is_operation_not(Operation::Neg))
             return negmul<AccumTag>(v1(), v2);
         else if constexpr (detail::is_floating_point_v<T2> && Vec2::is_operation_not(Operation::Neg))
@@ -6364,6 +6673,78 @@ struct mmul : public detail::mmul<M_Elems, K_Elems, N_Elems, TypeA, TypeB,
 
     using accum_type = typename mmul_impl::accum_type;
 
+#if __AIE_ARCH__ == 40 || __AIE_ARCH__ == 42
+    /**
+     * \brief Indicates if the accumulator is indexed.
+     */
+    static constexpr bool is_indexed_accum = std::is_base_of_v<detail::C_block_mmac<TypeA, TypeB, accum_bits, N_Elems, 32>, mmul_impl> ||
+                                             std::is_base_of_v<detail::C_block_mmac<TypeA, TypeB, accum_bits, N_Elems, 64>, mmul_impl>;
+
+    // Helper to conditionally define internal_accum_block_type
+    template <typename T, bool HasType>
+    struct indexed_accum_block_type_helper;
+
+    template <typename T>
+    struct indexed_accum_block_type_helper<T, true> {
+        using type = typename T::indexed_accum_block_type;
+    };
+
+    template <typename T>
+    struct indexed_accum_block_type_helper<T, false> {
+        template <typename U = T, typename = void>
+        struct get_type {
+            using type = accum_type;
+        };
+
+        template <typename U>
+        struct get_type<U, std::void_t<typename U::indexed_accum_block_type>> {
+            using type = typename U::indexed_accum_block_type;
+        };
+
+        using type = typename get_type<>::type;
+    };
+
+    // Only expose internal_accum_block_type if the underlying implementation has it
+    using indexed_accum_block_type = typename indexed_accum_block_type_helper<mmul_impl, is_indexed_accum>::type;
+
+    /**
+     * \brief Indicates if this is a oneshot MMAC (mmac_oneshot).
+     */
+    static constexpr bool is_oneshot = std::is_base_of_v<detail::mmac_oneshot<M_Elems, K_Elems, N_Elems, TypeA, TypeB, accum_bits, Ownership>, mmul_impl>;
+
+    /**
+     * \brief Indicates if this is a oneshot MMAC with reference-based accumulator (Ownership == accum_ownership::ref).
+     */
+    static constexpr bool is_oneshot_ref = std::is_base_of_v<detail::mmac_oneshot<M_Elems, K_Elems, N_Elems, TypeA, TypeB, accum_bits, accum_ownership::ref>, mmul_impl>;
+
+    // Helper to conditionally define indexed_accum_ref_type
+    template <typename T, bool HasType>
+    struct indexed_accum_ref_type_helper;
+
+    template <typename T>
+    struct indexed_accum_ref_type_helper<T, true> {
+        using type = typename T::indexed_accum_ref_type;
+    };
+
+    template <typename T>
+    struct indexed_accum_ref_type_helper<T, false> {
+        template <typename U = T, typename = void>
+        struct get_type {
+            using type = accum_type;
+        };
+
+        template <typename U>
+        struct get_type<U, std::void_t<typename U::indexed_accum_ref_type>> {
+            using type = typename U::indexed_accum_ref_type;
+        };
+
+        using type = typename get_type<>::type;
+    };
+
+    // Only expose indexed_accum_ref_type if the underlying implementation has it
+    using indexed_accum_ref_type = typename indexed_accum_ref_type_helper<mmul_impl, is_oneshot_ref>::type;
+#endif
+
     /**
      * \brief Default constructor. Data will qualify as zero initialised for the first operation.
      *
@@ -6391,6 +6772,19 @@ struct mmul : public detail::mmul<M_Elems, K_Elems, N_Elems, TypeA, TypeB,
     mmul(const accum_type &acc) requires (Ownership == accum_ownership::owned) : mmul_impl(acc)
     {}
 
+#if __AIE_ARCH__ == 40 || __AIE_ARCH__ == 42 || DOXYGEN
+    /**
+     * \brief Constructor. Wraps an existing indexed accumulator proxy.
+     *
+     * @param data Indexed accumulator proxy (e.g., from block[idx])
+     * @param to_zero Indicates whether to zero initialize the accumulator data.
+     * @note This constructor is only available when is_oneshot_ref is true.
+     */
+    __aie_inline
+    mmul(indexed_accum_ref_type data, bool to_zero) requires (is_oneshot_ref) : mmul_impl(data, to_zero)
+    {}
+#endif
+
     /**
      * \brief Constructor. Data is initialized from the given operation modifier.
      *
@@ -6414,6 +6808,19 @@ struct mmul : public detail::mmul<M_Elems, K_Elems, N_Elems, TypeA, TypeB,
     __aie_inline
     mmul(const binary_op<accum_type, bool, Operation::Zero> &op) requires (Ownership == accum_ownership::owned) : mmul_impl(op.parent1(), op.parent2())
     {}
+
+#if __AIE_ARCH__ == 40 || __AIE_ARCH__ == 42 || DOXYGEN
+    /**
+     * \brief Clear the mmac object's accumulation state. Data will qualify as zero/non zero initialised for the following operation.
+     *
+     * @param to_zero Indicates whether to zeroize the accumulator data.
+     */
+    __aie_inline
+    void clear(bool to_zero = true) requires (is_indexed_accum)
+    {
+        return mmul_impl::clear(to_zero);
+    }
+#endif
 
     /**
      * \brief Reinitialize the mmul object using the given accumulator.
@@ -6441,6 +6848,39 @@ struct mmul : public detail::mmul<M_Elems, K_Elems, N_Elems, TypeA, TypeB,
     mmul(const vector<T, size_C> &v, int shift = 0) requires (Ownership == accum_ownership::owned) : mmul_impl(v, shift)
     {}
 
+#if __AIE_ARCH__ == 40 || __AIE_ARCH__ == 42
+    /**
+     * \brief Return the result of the multiplication as an accumulator.
+     */
+    __aie_inline
+    accum_type to_accum() const requires (!is_indexed_accum)
+    {
+        return mmul_impl::to_accum();
+    }
+
+    /**
+     * \brief Return the result of the multiplication as an accumulator.
+     *
+     * @param idx Absolute accumulator index
+    */
+    __aie_inline
+    accum_type to_accum(unsigned idx = 0) const requires (is_indexed_accum)
+    {
+        return mmul_impl::to_accum(idx);
+    }
+
+    /**
+     * \brief Return the result of the multiplication as an accumulator.
+     *
+     * @param block Accumulator block
+     * @param idx Accumulator index within the block
+    */
+    __aie_inline
+    accum_type to_accum(unsigned block, unsigned idx) const requires (is_indexed_accum)
+    {
+        return mmul_impl::to_accum(block, idx);
+    }
+#else
     /**
      * \brief Return the result of the multiplication as an accumulator.
      */
@@ -6449,6 +6889,7 @@ struct mmul : public detail::mmul<M_Elems, K_Elems, N_Elems, TypeA, TypeB,
     {
         return mmul_impl::to_accum();
     }
+#endif
 
     /**
      * \brief Conversion operator to accumulator.
@@ -6459,6 +6900,32 @@ struct mmul : public detail::mmul<M_Elems, K_Elems, N_Elems, TypeA, TypeB,
         return mmul_impl::to_accum();
     }
 
+#if __AIE_ARCH__ == 40 || __AIE_ARCH__ == 42
+    /**
+     * \brief Return the result of the multiplication as a vector of the requested type.
+     *
+     * @param shift Downshift in bits to be applied to output data. This parameter is ignored for floating-point types.
+     */
+    template <typename T>
+    __aie_inline
+    vector<T, size_C> to_vector(int shift = 0) const requires (!is_indexed_accum)
+    {
+        return mmul_impl::template to_vector<T>(shift);
+    }
+
+    /**
+     * \brief Return the result of the multiplication as a vector of the requested type.
+     *
+     * @param shift Downshift in bits to be applied to output data. This parameter is ignored for floating-point types.
+     * @param idx Absolute accumulator index
+    */
+    template <typename T>
+    __aie_inline
+    vector<T, size_C> to_vector(int shift,  unsigned idx) const requires (is_indexed_accum)
+    {
+        return mmul_impl::template to_vector<T>(shift, idx);
+    }
+#else
     /**
      * \brief Return the result of the multiplication as a vector of the requested type.
      *
@@ -6470,6 +6937,15 @@ struct mmul : public detail::mmul<M_Elems, K_Elems, N_Elems, TypeA, TypeB,
     {
         return mmul_impl::template to_vector<T>(shift);
     }
+#endif
+
+#if __AIE_ARCH__ == 40 || __AIE_ARCH__ == 42 || DOXYGEN
+    __aie_inline
+    indexed_accum_block_type& get_accum_block(unsigned block) requires (is_indexed_accum)
+    {
+        return mmul_impl::get_accum_block(block);
+    }
+#endif
 
     //TODO: implement dynamic sign support
     /**
@@ -6493,8 +6969,329 @@ struct mmul : public detail::mmul<M_Elems, K_Elems, N_Elems, TypeA, TypeB,
             return mul(op_none(a), b);
         else if constexpr (!is_op_v<VecB>)
             return mul(a, op_none(b));
-        else
+        else {
+            // CR-1274203: mmul cannot propagate conjugation to the underlying hardware intrinsics.
+            // Reject op_conj at compile time — use aie::conj() to conjugate the vector explicitly.
+            static_assert(!VecA::is_operation(Operation::Conj),
+                          "op_conj is not supported with mmul::mul(). Use aie::conj() to conjugate the vector explicitly.");
+            static_assert(!VecB::is_operation(Operation::Conj),
+                          "op_conj is not supported with mmul::mul(). Use aie::conj() to conjugate the vector explicitly.");
             mmul_impl::mul(a.parent1(), detail::get_mul_sign(a), b.parent1(), detail::get_mul_sign(b));
+        }
+        return *this;
+    }
+
+#if __AIE_ARCH__ == 40 || __AIE_ARCH__ == 42
+    /**
+     * \brief Number of lanes read from `a` on each internal read
+     */
+    static constexpr unsigned read_size_A = mmul_impl::read_size_A;
+
+    /**
+     * \brief Number of lanes read from `b` on each internal read
+     */
+    static constexpr unsigned read_size_B = mmul_impl::read_size_B;
+
+    /**
+     * \brief Size of the accumulator passed to the user callback
+     */
+    static constexpr unsigned write_size_C = mmul_impl::write_size_C;
+#endif
+
+#if __AIE_ARCH__ == 40 || __AIE_ARCH__ == 42 || DOXYGEN
+    /**
+     * \brief Prime the mmac object with the B input matrix. The matrix B is loaded internally and kept
+              for subsequent mul/mac operations.
+     *
+     * @param b Tensor buffer stream for the B input matrix with column-major data layout.
+     */
+    template <TensorBufferStreamOrOp<TypeB> Bsource>
+    __aie_inline
+    void prime(Bsource &b) requires (is_indexed_accum)
+    {
+        auto b_op = op_or_none(b);
+        return mmul_impl::prime(b_op.parent1(), detail::get_mul_sign(b_op));
+    }
+
+    /**
+     * \brief Prime the mmac object with the B input matrix. The matrix B is loaded internally and kept
+              for subsequent mul/mac operations.
+     *
+     * @param b Tensor buffer stream for the B input matrix with column-major data layout.
+     * @param opts Options for the MMAC prime operation.
+     * @param callback Callback function to be called while priming the B matrix.
+     */
+    template <TensorBufferStreamOrOp<TypeB> Bsource>
+    __aie_inline
+    void prime(Bsource &b, const mmac_prime_opts& opts, auto callback = []() {}) requires (is_indexed_accum)
+    {
+        auto b_op = op_or_none(b);
+        return mmul_impl::prime(b_op.parent1(), detail::get_mul_sign(b_op), opts, callback);
+    }
+#endif
+
+#if __AIE_ARCH__ == 40 || __AIE_ARCH__ == 42 || DOXYGEN
+    /**
+     * \brief Move the contents of the staging register to the matrix register
+     */
+    template <mmac_mode Mode = mmac_mode::default_mode>
+        requires(arch::is(arch::Gen4) && is_oneshot)
+    __aie_inline
+    void commit_b(void)
+    {
+        mmul_impl::template commit_b<Mode>();
+    }
+
+    /**
+     * \brief Size of vector that can be staged
+     */
+    static constexpr unsigned staging_elems = mmul_impl::staging_elems;
+
+    /**
+     * \brief Insert the input vector into the staging matrix at the given index.
+     *        This operation will not update the matrix register and the move needs to be
+     *        carried out explicitly.
+     *
+     * @param  b Vector to insert into the staging register.
+     * @param  idx Index in the staging register to insert into.
+     */
+    template <RegularOrBlockVector VecB>
+        requires(arch::is(arch::Gen4) &&
+                    is_oneshot        &&
+                    VecB::size() == staging_elems)
+    __aie_inline
+    void load_b(const VecB &b, uint5_t idx)
+    {
+        return mmul_impl::load_b(b, idx);
+    }
+
+    /**
+     * \brief Insert the input vector into the staging matrix applying a transformation dictated by the Mode.
+     *        This operation includes an implicit commit and will update the matrix register.
+     *
+     * @param  b1 Vector to broadcast into the staging register, reshaping to facilitate emulated convolution mode.
+     * @param  b2 Optional second vector. Only required for convolution mode.
+     * @tparam Mode The mode in which to carry out the operation. See \ref mmac_mode.
+     */
+    template <mmac_mode Mode, Vector VecB1, Vector... VecB2>
+        requires(arch::is(arch::Gen4) &&
+                 is_oneshot           &&
+                 Mode != mmac_mode::default_mode)
+    __aie_inline
+    void set_b(const VecB1 &b1, const VecB2&... b2)
+    {
+        return mmul_impl::template set_b<Mode>(b1, b2...);
+    }
+
+    /**
+     * \brief Fill the staging register with data from the given tensor buffer stream.
+     *        This operation includes an implicit commit and will update the matrix register.
+     *
+     * @param b Tensor buffer stream for the B input matrix with column-major data layout.
+     */
+    template <TensorBufferStreamOrOp<TypeB> Bsource>
+        requires(arch::is(arch::Gen4) && is_oneshot)
+    __aie_inline
+    void set_b(Bsource &b)
+    {
+        auto b_op = op_or_none(b);
+        return mmul_impl::template set_b<mmac_mode::default_mode>(b_op.parent1(), detail::get_mul_sign(b_op));
+    }
+
+    /**
+     * \brief Initialize the result value with the multiplication of the given vector and the
+     *        contents of the matrix register using the MMAC.
+     *
+     * @param a      Input vector for the vector * matrix calculation.
+     * @param b_sign Flag controlling whether the data in the matrix register should be treated as signed.
+     * @tparam Mode  The mode in which to carry out the operation. See \ref mmac_mode.
+     */
+    template <mmac_mode Mode = mmac_mode::default_mode, RegularOrBlockVectorOrOp VecA>
+        requires(arch::is(arch::Gen4)      &&
+                    is_oneshot             &&
+                    std::is_same_v<typename VecA::value_type, TypeA>)
+    __aie_inline
+    mmul& mul(const VecA &a, bool b_sign = detail::is_signed_v<TypeB>)
+    {
+        if      constexpr (!is_op_v<VecA>)
+            return mul<Mode>(op_none(a), b_sign);
+        else
+            mmul_impl::template mul<Mode>(a.parent1(), detail::get_mul_sign(a), b_sign);
+        return *this;
+    }
+
+    /**
+     * \brief Multiply the input vector with the contents of the matrix register and add it to the result.
+     *
+     * @param a      Input vector for the vector * matrix calculation.
+     * @param b_sign Flag controlling whether the data in the matrix register should be treated as signed.
+     * @tparam Mode  The mode in which to carry out the operation. See \ref mmac_mode.
+     */
+    template <mmac_mode Mode = mmac_mode::default_mode, RegularOrBlockVectorOrOp VecA>
+        requires(arch::is(arch::Gen4)  &&
+                is_oneshot             &&
+                std::is_same_v<typename VecA::value_type, TypeA>)
+    __aie_inline
+    mmul& mac(const VecA &a, bool b_sign = detail::is_signed_v<TypeB>)
+    {
+        if      constexpr (!is_op_v<VecA>)
+            return mac<Mode>(op_none(a), b_sign);
+        else
+            mmul_impl::template mac<Mode>(a.parent1(), detail::get_mul_sign(a), b_sign);
+        return *this;
+    }
+#endif
+
+    /**
+     * \brief Initialize the result value with the multiplication of the two given matrices using the MMAC.
+     *
+     * Data is overwritten regardless how it was initialised.
+     *
+     * @param a Tensor buffer stream for the A input matrix with row-major data layout.
+     * @param b Tensor buffer stream for the B input matrix with column-major data layout.
+     * @param opts Options for the MMAC.
+     * @param callback Callback function to be called at the end of the operation.
+     */
+    template <TensorBufferStreamOrOp<TypeA> Asource, TensorBufferStreamOrOp<TypeB> Bsource>
+    __aie_inline
+    mmul& mul(Asource &a, Bsource &b, const mmac_opts& opts = {}, auto callback = []() {})
+    {
+        auto a_op = op_or_none(a);
+        auto b_op = op_or_none(b);
+        mmul_impl::mul(
+            a_op.parent1(),
+            b_op.parent1(),
+            detail::get_mul_sign(a_op),
+            detail::get_mul_sign(b_op),
+            opts,
+            mmac_callbacks{[]() {}, callback}
+        );
+        return *this;
+    }
+
+    /**
+    * \brief Initialize the result value with the multiplication of the two given matrices using the MMAC.
+    *
+    * Data is overwritten regardless how it was initialised.
+    *
+    * @param a Tensor buffer stream for the A input matrix with row-major data layout.
+    * @param b Tensor buffer stream for the B input matrix with column-major data layout.
+    * @param opts Options for the MMAC.
+    * @param callbacks structure with callback functions to be called before and after the operation.
+    */
+    template <TensorBufferStreamOrOp<TypeA> Asource, TensorBufferStreamOrOp<TypeB> Bsource, typename Fn1, typename Fn2>
+    __aie_inline
+    mmul& mul(Asource &a, Bsource &b, const mmac_opts& opts = {}, const mmac_callbacks<Fn1, Fn2>& callbacks = {[]() {}, []() {}})
+    {
+        auto a_op = op_or_none(a);
+        auto b_op = op_or_none(b);
+        mmul_impl::mul(
+            a_op.parent1(),
+            b_op.parent1(),
+            detail::get_mul_sign(a_op),
+            detail::get_mul_sign(b_op),
+            opts,
+            callbacks
+        );
+        return *this;
+    }
+
+    /**
+     * \brief Initialize the result value with the multiplication of the two given matrices using the MMAC.
+     *
+     * Data is overwritten regardless how it was initialised.
+     *
+     * @param a Tensor buffer stream for the A input matrix with row-major data layout.
+     * @param b Tensor buffer stream for the B input matrix with column-major data layout.
+     * @param opts Options for the MMAC.
+     */
+    template <TensorBufferStreamOrOp<TypeA> Asource, TensorBufferStreamOrOp<TypeB> Bsource>
+    __aie_inline
+    mmul& mul(Asource &a, Bsource &b, const mmac_opts& opts = {})
+    {
+        auto a_op = op_or_none(a);
+        auto b_op = op_or_none(b);
+        mmul_impl::mul(
+            a_op.parent1(),
+            b_op.parent1(),
+            detail::get_mul_sign(a_op),
+            detail::get_mul_sign(b_op),
+            opts,
+            mmac_callbacks{[]() {}, []() {}}
+        );
+        return *this;
+    }
+
+    /**
+     * \brief Multiply the two given matrices and add it to the result using the MMAC.
+     *
+     * @param a Tensor buffer stream for the A input matrix with row-major data layout.
+     * @param b Tensor buffer stream for the B input matrix with column-major data layout.
+     * @param opts Options for the MMAC.
+     * @param callback Callback function to be called at the end of the operation.
+     */
+    template <TensorBufferStreamOrOp<TypeA> Asource, TensorBufferStreamOrOp<TypeB> Bsource>
+    __aie_inline
+    mmul& mac(Asource &a, Bsource &b, const mmac_opts& opts = {}, auto callback = []() {})
+    {
+        auto a_op = op_or_none(a);
+        auto b_op = op_or_none(b);
+        mmul_impl::mac(
+            a_op.parent1(),
+            b_op.parent1(),
+            detail::get_mul_sign(a_op),
+            detail::get_mul_sign(b_op),
+            opts,
+            mmac_callbacks{[]() {}, callback}
+        );
+        return *this;
+    }
+
+    /**
+     * \brief Multiply the two given matrices and add it to the result using the MMAC.
+     *
+     * @param a Tensor buffer stream for the A input matrix with row-major data layout.
+     * @param b Tensor buffer stream for the B input matrix with column-major data layout.
+     * @param opts Options for the MMAC.
+     * @param callbacks structure with callback functions to be called before and after the operation.
+     */
+    template <TensorBufferStreamOrOp<TypeA> Asource, TensorBufferStreamOrOp<TypeB> Bsource, typename Fn1, typename Fn2>
+    __aie_inline
+    mmul& mac(Asource &a, Bsource &b, const mmac_opts& opts, const mmac_callbacks<Fn1, Fn2>& callbacks = {[]() {}, []() {}}) {
+        auto a_op = op_or_none(a);
+        auto b_op = op_or_none(b);
+        mmul_impl::mac(
+            a_op.parent1(),
+            b_op.parent1(),
+            detail::get_mul_sign(a_op),
+            detail::get_mul_sign(b_op),
+            opts,
+            callbacks
+        );
+        return *this;
+    }
+
+    /**
+     * \brief Multiply the two given matrices and add it to the result using the MMAC.
+     *
+     * @param a Tensor buffer stream for the A input matrix with row-major data layout.
+     * @param b Tensor buffer stream for the B input matrix with column-major data layout.
+     * @param opts Options for the MMAC.
+     */
+    template <TensorBufferStreamOrOp<TypeA> Asource, TensorBufferStreamOrOp<TypeB> Bsource>
+    __aie_inline
+    mmul& mac(Asource &a, Bsource &b, const mmac_opts& opts = {})
+    {
+        auto a_op = op_or_none(a);
+        auto b_op = op_or_none(b);
+        mmul_impl::mac(
+            a_op.parent1(),
+            b_op.parent1(),
+            detail::get_mul_sign(a_op),
+            detail::get_mul_sign(b_op),
+            opts,
+            mmac_callbacks{[]() {}, []() {}}
+        );
         return *this;
     }
 
@@ -6517,8 +7314,14 @@ struct mmul : public detail::mmul<M_Elems, K_Elems, N_Elems, TypeA, TypeB,
             return mac(op_none(a), b);
         else if constexpr (!is_op_v<VecB>)
             return mac(a, op_none(b));
-        else
+        else {
+            // CR-1274203: mmul cannot propagate conjugation to the underlying hardware intrinsics.
+            static_assert(!VecA::is_operation(Operation::Conj),
+                          "op_conj is not supported with mmul::mac(). Use aie::conj() to conjugate the vector explicitly.");
+            static_assert(!VecB::is_operation(Operation::Conj),
+                          "op_conj is not supported with mmul::mac(). Use aie::conj() to conjugate the vector explicitly.");
             mmul_impl::mac(a.parent1(), detail::get_mul_sign(a), b.parent1(), detail::get_mul_sign(b));
+        }
         return *this;
     }
 
@@ -6546,8 +7349,14 @@ struct mmul : public detail::mmul<M_Elems, K_Elems, N_Elems, TypeA, TypeB,
             return mul(op_none(a), b);
         else if constexpr (!is_op_v<VecB>)
             return mul(a, op_none(b));
-        else
+        else {
+            // CR-1274203: mmul cannot propagate conjugation to the underlying hardware intrinsics.
+            static_assert(!VecA::is_operation(Operation::Conj),
+                          "op_conj is not supported with mmul::mul(). Use aie::conj() to conjugate the vector explicitly.");
+            static_assert(!VecB::is_operation(Operation::Conj),
+                          "op_conj is not supported with mmul::mul(). Use aie::conj() to conjugate the vector explicitly.");
             mmul_impl::mul(a.parent1(), detail::get_mul_sign(a), b.parent1(), detail::get_mul_sign(b));
+        }
         return *this;
     }
 
@@ -6573,8 +7382,14 @@ struct mmul : public detail::mmul<M_Elems, K_Elems, N_Elems, TypeA, TypeB,
             return mac(op_none(a), b);
         else if constexpr (!is_op_v<VecB>)
             return mac(a, op_none(b));
-        else
+        else {
+            // CR-1274203: mmul cannot propagate conjugation to the underlying hardware intrinsics.
+            static_assert(!VecA::is_operation(Operation::Conj),
+                          "op_conj is not supported with mmul::mac(). Use aie::conj() to conjugate the vector explicitly.");
+            static_assert(!VecB::is_operation(Operation::Conj),
+                          "op_conj is not supported with mmul::mac(). Use aie::conj() to conjugate the vector explicitly.");
             mmul_impl::mac(a.parent1(), detail::get_mul_sign(a), b.parent1(), detail::get_mul_sign(b));
+        }
         return *this;
     }
 
@@ -6712,7 +7527,7 @@ using cfr = detail::cfr<T>;
 using detail::lut_oor_policy;
 
 template <unsigned ParallelAccesses, typename OffsetType, typename SlopeType>
-    requires (arch::is(arch::Gen2))
+    requires (arch::is(arch::Gen2, arch::Gen4))
 struct lut;
 
 template <typename T>
@@ -6759,7 +7574,7 @@ concept ParallelLUT = is_lut_v<T>;
  *
  */
 template <unsigned ParallelAccesses, typename OffsetType, typename SlopeType=OffsetType>
-    requires (arch::is(arch::Gen2))
+    requires (arch::is(arch::Gen2, arch::Gen4))
 struct lut : public detail::lut<ParallelAccesses, OffsetType, SlopeType>
 {
     using offset_type = OffsetType;
@@ -6953,7 +7768,7 @@ private:
  * @tparam oor_policy Defines the "out of range policy" for when index values on the input go beyond the size of the LUT. It can either saturate, taking on the min/max valid index, or truncate, retaining the lower bits for unsigned indicies or wrapping in the interval [-bias,lut_size-bias) for signed indices. Saturating is the default behaviour, but for certain non-linear functions which repeat after an interval truncation may be required.
  */
 template <typename T, ParallelLUT MyLUT, lut_oor_policy oor_policy = lut_oor_policy::saturate>
-    requires (arch::is(arch::Gen2))
+    requires (arch::is(arch::Gen2, arch::Gen4))
 struct parallel_lookup
 {
     /**
@@ -7416,8 +8231,8 @@ auto to_fixed(cfloat a, int shift = 0)
  * @tparam TR   Type of the returned fixed-point values.
  */
 template <typename TR = int32, unsigned Elems>
-    requires((arch::is(arch::Gen2) && Utils::is_one_of_v<TR, int4, uint4, int8, uint8, int16, uint16, int32, uint32>) ||
-             (arch::is(arch::Gen1) && Utils::is_one_of_v<TR, int16, int32>))
+    requires((arch::is(arch::Gen2, arch::Gen4) && Utils::is_one_of_v<TR, int4, uint4, int8, uint8, int16, uint16, int32, uint32>) ||
+             (arch::is(arch::Gen1)             && Utils::is_one_of_v<TR, int16, int32>))
 __aie_inline
 auto to_fixed(const vector<float, Elems> &v, int shift = 0) -> vector<TR, Elems>
 {
@@ -7453,7 +8268,8 @@ auto to_fixed(const vector<cfloat, Elems> &v, int shift = 0) -> vector<TR, Elems
  * @tparam TR   Type of the returned fixed-point values.
  */
 template <typename TR = int32, typename T, unsigned Elems>
-    requires (arch::is(arch::Gen2) && std::is_same_v<T, bfloat16>)
+    requires ((arch::is(arch::Gen2) && std::is_same_v<T, bfloat16>)
+              || (arch::is(arch::Gen4) && detail::utils::is_one_of_v<T, bfloat16, float16>))
 __aie_inline
 auto to_fixed(const vector<T, Elems> &v, int shift = 0) -> vector<TR, Elems>
 {
@@ -7471,7 +8287,7 @@ auto to_fixed(const vector<T, Elems> &v, int shift = 0) -> vector<TR, Elems>
  * @tparam TR   Type of the returned fixed-point values.
  */
 template <typename TR = int32, unsigned Elems>
-    requires(arch::is(arch::Gen2) && Utils::is_one_of_v<TR, int4, uint4, int8, uint8, int16, uint16, int32, uint32>)
+    requires(arch::is(arch::Gen2, arch::Gen4) && Utils::is_one_of_v<TR, int4, uint4, int8, uint8, int16, uint16, int32, uint32>)
 __aie_inline
 auto to_fixed(const accum<accfloat, Elems> &v, int shift = 0) -> vector<TR, Elems>
 {
@@ -7493,7 +8309,7 @@ template <typename TR = int32, typename T, unsigned Elems>
               && detail::is_signed_v<TR>
               && detail::is_floating_point_v<T>
               && detail::type_bits_v<TR> <= detail::type_bits_v<T>
-              && arch::is(arch::Gen2))
+              && arch::is(arch::Gen2, arch::Gen4))
 __aie_inline
 auto to_fixed_sign(const vector<T, Elems> &v, bool v_sign, int shift = 0) -> vector<TR, Elems>
 {
@@ -7512,7 +8328,7 @@ auto to_fixed_sign(const vector<T, Elems> &v, bool v_sign, int shift = 0) -> vec
  * @tparam TR   Type of the returned fixed-point values.
  */
 template <typename TR = int32, unsigned Elems>
-    requires(arch::is(arch::Gen2) && Utils::is_one_of_v<TR, int4, int8, int16, int32>)
+    requires(arch::is(arch::Gen2, arch::Gen4) && Utils::is_one_of_v<TR, int4, int8, int16, int32>)
 __aie_inline
 auto to_fixed_sign(const accum<accfloat, Elems> &v, bool v_sign, int shift = 0) -> vector<TR, Elems>
 {
@@ -7522,7 +8338,13 @@ auto to_fixed_sign(const accum<accfloat, Elems> &v, bool v_sign, int shift = 0) 
 /**
  * @ingroup group_fp_conversion
  *
- * Convert the elements in a bfloat16 vector into floored fixed-point values.
+ * Convert the elements in a bfloat16 or float16 vector into floored fixed-point values.
+ *
+ * For float16 inputs on AIE-MLv2, the default path uses the full-precision lossless
+ * scalar float32-to-int hardware conversion. To use the faster but lossy vectorized path
+ * (which converts through an intermediate bfloat16 representation, truncating the mantissa
+ * from 10 bits to 7 bits), define AIE_FP32_EMULATION_ACCURACY_FAST or
+ * AIE_FP32_EMULATION_ACCURACY_LOW at compile time.
  *
  * @param v     Input vector.
  * @param shift Position of the point in the output values.
@@ -7530,9 +8352,14 @@ auto to_fixed_sign(const accum<accfloat, Elems> &v, bool v_sign, int shift = 0) 
  * @tparam TR   Type of the returned fixed-point values.
  */
 template <typename TR = int32, typename T, unsigned Elems>
-    requires (arch::is(arch::Gen2)
+    requires (arch::is(arch::Gen2, arch::Gen4)
               && Utils::is_one_of_v<TR, int16, int32>
-              && (arch::is(arch::Gen2) && std::is_same_v<T, bfloat16>))
+              && ((arch::is(arch::Gen2) && (std::is_same_v<T, bfloat16>
+#if __AIE_API_FP16_TO_INT_SUPPORT__
+                                            || std::is_same_v<T, float16>
+#endif
+                                           )) ||
+                  (arch::is(arch::Gen4) && Utils::is_one_of_v<T, bfloat16, float16>)))
 __aie_inline
 auto to_fixed_floor(const vector<T, Elems> &v, int shift = 0) -> vector<TR, Elems>
 {
@@ -7546,6 +8373,10 @@ auto to_fixed_floor(const vector<T, Elems> &v, int shift = 0) -> vector<TR, Elem
  *
  * @param a     Input value.
  * @param shift Position of the point in the input value.
+ *
+ * \note Global settings, such as rounding and saturation modes, do not affect this API.
+ *       The conversion relies on a hardware @c fix2float() implementation that applies a
+ *       fixed round-to-nearest-even behavior (e.g. @ref aie::set_rounding "aie::set_rounding(aie::rounding_mode::floor)" has no effect here).
  */
 template <typename TR = float>
 __aie_inline
@@ -7561,6 +8392,10 @@ auto to_float(int a, int shift = 0)
  *
  * @param a     Input value.
  * @param shift Position of the point in the input value.
+ *
+ * \note Global settings, such as rounding and saturation modes, do not affect this API.
+ *       The conversion relies on a hardware @c fix2float() implementation that applies a
+ *       fixed round-to-nearest-even behavior (e.g. @ref aie::set_rounding "aie::set_rounding(aie::rounding_mode::floor)" has no effect here).
  */
 template <typename TR = cfloat, typename T> requires(Utils::is_one_of_v<T, cint16, cint32>)
 __aie_inline
@@ -7577,10 +8412,14 @@ auto to_float(T a, int shift = 0)
  *
  * @param v     Input vector.
  * @param shift Position of the point in the input values.
+ *
+ * \note Global settings, such as rounding and saturation modes, do not affect this API.
+ *       The conversion relies on a hardware @c fix2float() implementation that applies a
+ *       fixed round-to-nearest-even behavior (e.g. @ref aie::set_rounding "aie::set_rounding(aie::rounding_mode::floor)" has no effect here).
  */
 template <typename TR = float, VectorOrOp Vec>
-    requires((arch::is(arch::Gen2) && Utils::is_one_of_v<typename Vec::value_type, int4, uint4, int8, uint8, int16, uint16, int32, uint32>) ||
-             (arch::is(arch::Gen1) && Utils::is_one_of_v<typename Vec::value_type, int16, int32>))
+    requires((arch::is(arch::Gen2, arch::Gen4) && Utils::is_one_of_v<typename Vec::value_type, int4, uint4, int8, uint8, int16, uint16, int32, uint32>) ||
+             (arch::is(arch::Gen1)             && Utils::is_one_of_v<typename Vec::value_type, int16, int32>))
 __aie_inline
 auto to_float(const Vec &v, int shift = 0) -> vector<TR, Vec::size()>
 {
@@ -7611,9 +8450,13 @@ auto to_float(const Vec &v, int shift = 0) -> vector<TR, Vec::size()>
  *
  * @param acc   Input accumulator.
  * @param shift Position of the point in the input values.
+ *
+ * \note Global settings, such as rounding and saturation modes, do not affect this API.
+ *       The conversion relies on a hardware @c fix2float() implementation that applies a
+ *       fixed round-to-nearest-even behavior (e.g. @ref aie::set_rounding "aie::set_rounding(aie::rounding_mode::floor)" has no effect here).
  */
 template <typename TR = float, Accum Acc>
-    requires(std::is_same_v<TR, float> && arch::is(arch::Gen2))
+    requires(std::is_same_v<TR, float> && arch::is(arch::Gen2, arch::Gen4))
 __aie_inline
 auto to_float(const Acc &acc, int shift = 0) -> vector<TR, Acc::size()>
 {
@@ -7630,12 +8473,59 @@ auto to_float(const Acc &acc, int shift = 0) -> vector<TR, Acc::size()>
  *
  * @param v     Input vector.
  * @param shift Position of the point in the input values.
+ *
+ * \note Global settings, such as rounding and saturation modes, do not affect this API.
+ *       The conversion relies on a hardware @c fix2float() implementation that applies a
+ *       fixed round-to-nearest-even behavior (e.g. @ref aie::set_rounding "aie::set_rounding(aie::rounding_mode::floor)" has no effect here).
  */
 template <typename TR = cfloat, typename T, unsigned Elems> requires(Utils::is_one_of_v<T, cint16, cint32>)
 __aie_inline
 auto to_float(const vector<T, Elems> &v, int shift = 0) -> vector<TR, Elems>
 {
     return to_float<decltype(TR::real)>(v.template cast_to<decltype(T::real)>(), shift).template cast_to<TR>();
+}
+
+/**
+ * @ingroup group_init
+ *
+ * Returns a vector initialized to a linear sequence starting at @p start and
+ * increasing by @p step for each element.
+ *
+ * @code
+ * for (unsigned i = 0; i < Elems; ++i)
+ *     out[i] = start + i * step;
+ * @endcode
+ *
+ * @tparam T     Element type of the returned vector. Must not be a complex type.
+ * @tparam Elems Size of the vector.
+ *
+ * @param start Value of the first element.
+ * @param step  Increment added for each successive element. Defaults to one.
+ */
+// Defined here, rather than next to the other @ref group_init functions, because
+// the floating-point path below needs aie::mul and aie::add to be declared.
+template <ElemBaseType T, unsigned Elems = native_vector_length_v<T>>
+    requires (!detail::is_complex_v<T>)
+__aie_inline
+vector<T, Elems> iota(T start, T step = T(1))
+{
+#if __AIE_ARCH__ != 10
+    if constexpr (detail::is_floating_point_v<T>) {
+        // Architectures after AIE1 have no scalar floating-point unit, so
+        // evaluating start + i * step one element at a time expands into a chain
+        // of emulated scalar float calls. Compute the sequence on the vector unit
+        // instead: the index ramp is loaded from read-only memory, and the
+        // products are accumulated natively so that only the final result is
+        // rounded to T.
+        const vector<T, Elems> index = detail::iota_ramp<T, Elems>::run();
+
+        return add(mul(index, step), start).template to_vector<T>();
+    }
+    else
+#endif
+    {
+        return detail::iota<T, Elems>::run(start, step);
+    }
 }
 
 // Namespace scalar fp overloads
@@ -7655,7 +8545,7 @@ bool lt(T a, T b) requires(detail::is_floating_point_v<T> && !detail::is_complex
     const vector<T, 256 / (sizeof(T) * 8)> v_b(b);
 
     return detail::lt<T, 256 / (sizeof(T) * 8)>::run(v_a, v_b).test(0);
-#elif __AIE_ARCH__ == 20 || __AIE_ARCH__ == 21 || __AIE_ARCH__ == 22
+#elif __AIE_ARCH__ == 20 || __AIE_ARCH__ == 21 || __AIE_ARCH__ == 22 || __AIE_ARCH__ == 40 || __AIE_ARCH__ == 41 || __AIE_ARCH__ == 42
     // Implement with accumulator addition
     return a < b;
 #endif
@@ -7677,7 +8567,7 @@ bool gt(T a, T b) requires(detail::is_floating_point_v<T> && !detail::is_complex
     const vector<T, 256 / (sizeof(T) * 8)> v_b(b);
 
     return detail::lt<T, 256 / (sizeof(T) * 8)>::run(v_b, v_a).test(0);
-#elif __AIE_ARCH__ == 20 || __AIE_ARCH__ == 21 || __AIE_ARCH__ == 22
+#elif __AIE_ARCH__ == 20 || __AIE_ARCH__ == 21 || __AIE_ARCH__ == 22 || __AIE_ARCH__ == 40 || __AIE_ARCH__ == 41 || __AIE_ARCH__ == 42
     // Implement with accumulator addition
     return a > b;
 #endif
@@ -7699,7 +8589,7 @@ bool le(T a, T b) requires(detail::is_floating_point_v<T> && !detail::is_complex
     const vector<T, 256 / (sizeof(T) * 8)> v_b(b);
 
     return !gt(a, b);
-#elif __AIE_ARCH__ == 20 || __AIE_ARCH__ == 21 || __AIE_ARCH__ == 22
+#elif __AIE_ARCH__ == 20 || __AIE_ARCH__ == 21 || __AIE_ARCH__ == 22 || __AIE_ARCH__ == 40 || __AIE_ARCH__ == 41 || __AIE_ARCH__ == 42
     // Implement with accumulator addition
     return a <= b;
 #endif
@@ -7721,7 +8611,7 @@ bool ge(T a, T b) requires(detail::is_floating_point_v<T> && !detail::is_complex
     const vector<T, 256 / (sizeof(T) * 8)> v_b(b);
 
     return detail::ge<T, 256 / (sizeof(T) * 8)>::run(v_a, v_b).test(0);
-#elif __AIE_ARCH__ == 20 || __AIE_ARCH__ == 21 || __AIE_ARCH__ == 22
+#elif __AIE_ARCH__ == 20 || __AIE_ARCH__ == 21 || __AIE_ARCH__ == 22 || __AIE_ARCH__ == 40 || __AIE_ARCH__ == 41 || __AIE_ARCH__ == 42
     // Implement with accumulator addition
     return a >= b;
 #endif
@@ -7743,7 +8633,7 @@ bool neq(T a, T b) requires(detail::is_floating_point_v<T>)
     const vector<T, 256 / (sizeof(T) * 8)> v_b(b);
 
     return detail::neq<T, 256 / (sizeof(T) * 8)>::run(v_a, v_b).test(0);
-#elif __AIE_ARCH__ == 20 || __AIE_ARCH__ == 21 || __AIE_ARCH__ == 22
+#elif __AIE_ARCH__ == 20 || __AIE_ARCH__ == 21 || __AIE_ARCH__ == 22 || __AIE_ARCH__ == 40 || __AIE_ARCH__ == 41 || __AIE_ARCH__ == 42
     // Implement with accumulator addition
     return a != b;
 #endif
@@ -7765,7 +8655,7 @@ bool eq(T a, T b) requires(detail::is_floating_point_v<T>)
     const vector<T, 256 / (sizeof(T) * 8)> v_b(b);
 
     return !detail::neq<T, 256 / (sizeof(T) * 8)>::run(v_a, v_b).test(0);
-#elif __AIE_ARCH__ == 20 || __AIE_ARCH__ == 21 || __AIE_ARCH__ == 22
+#elif __AIE_ARCH__ == 20 || __AIE_ARCH__ == 21 || __AIE_ARCH__ == 22 || __AIE_ARCH__ == 40 || __AIE_ARCH__ == 41 || __AIE_ARCH__ == 42
     // Implement with accumulator addition
     return a == b;
 #endif
@@ -7813,6 +8703,8 @@ T add(T a, T b) requires(detail::is_floating_point_v<T>)
 #elif __AIE_ARCH__ == 20 || __AIE_ARCH__ == 21 || __AIE_ARCH__ == 22
     // Implement with accumulator addition
     return a + b;
+#elif  __AIE_ARCH__ == 40 || __AIE_ARCH__ == 42
+    return ::add(a, b);
 #endif
 }
 
@@ -7828,6 +8720,8 @@ T sub(T a, T b) requires(detail::is_floating_point_v<T>)
 #elif __AIE_ARCH__ == 20 || __AIE_ARCH__ == 21 || __AIE_ARCH__ == 22
     // Implement with accumulator subtraction
     return a - b;
+#elif __AIE_ARCH__ == 40 || __AIE_ARCH__ == 42
+    return ::sub(a, b);
 #endif
 }
 
@@ -7845,6 +8739,8 @@ auto mul(T1 a, T2 b) requires(detail::is_floating_point_v<T1> &&
     return detail::mul<detail::MulMacroOp::Mul, 32, T1, T2>::run(v_a, detail::is_signed_v<T1>, v_b, detail::is_signed_v<T2>, false).to_vector().get(0);
 #elif __AIE_ARCH__ == 20 || __AIE_ARCH__ == 21 || __AIE_ARCH__ == 22
     return a * b;
+#elif __AIE_ARCH__ == 40 || __AIE_ARCH__ == 42
+    return ::mul(a, b);
 #endif
 }
 
@@ -7867,6 +8763,8 @@ TR mac(TR c, T1 a, T2 b) requires(detail::is_floating_point_v<T1> &&
     return detail::mul<detail::MulMacroOp::Add_Mul, 32, T1, T2>::run(v_a, detail::is_signed_v<T1>, v_b, detail::is_signed_v<T2>, false, acc).to_vector()[0];
 #elif __AIE_ARCH__ == 20 || __AIE_ARCH__ == 21 || __AIE_ARCH__ == 22
     return c + a * b;
+#elif __AIE_ARCH__ == 40 || __AIE_ARCH__ == 42
+    return ::mac(a, b, c);
 #endif
 }
 
@@ -7889,6 +8787,8 @@ TR msc(TR c, T1 a, T2 b) requires(detail::is_floating_point_v<T1> &&
     return detail::mul<detail::MulMacroOp::Sub_Mul, 32, T1, T2>::run(v_a, detail::is_signed_v<T1>, v_b, detail::is_signed_v<T2>, false, acc).to_vector()[0];
 #elif __AIE_ARCH__ == 20 || __AIE_ARCH__ == 21 || __AIE_ARCH__ == 22
     return c - a * b;
+#elif __AIE_ARCH__ == 40 || __AIE_ARCH__ == 42
+    return ::msc(a, b, c);
 #endif
 }
 
@@ -7900,7 +8800,7 @@ inline float div(float a, float b)
     const vector<float, 8>  v_b(inv(b));
 
     return mul(v_a, v_b).to_vector()[0];
-#elif __AIE_ARCH__ == 20 || __AIE_ARCH__ == 21 || __AIE_ARCH__ == 22
+#elif __AIE_ARCH__ == 20 || __AIE_ARCH__ == 21 || __AIE_ARCH__ == 22 || __AIE_ARCH__ == 40 || __AIE_ARCH__ == 41 || __AIE_ARCH__ == 42
     return a / b;
 #endif
 }
@@ -7984,10 +8884,31 @@ auto div(const Vec &a, const Vec &b) -> accum<detail::accum_tag_for_mul_types<
                                               Vec::size()>
 {
     using T = typename Vec::value_type;
+    using R = detail::remove_complex_t<T>;
+    constexpr unsigned Elems = Vec::size();
 
-    auto den = inv(abs_square(b));
     auto num = mul(aie::op_conj(b), a).template to_vector<T>();
-    return mul(num, den);
+
+    if constexpr (detail::is_floating_point_v<R>) {
+        auto den = inv(abs_square(b));
+        return mul(num, den);
+    }
+    else {
+        // CR-1279431: For integer complex types, inv(abs_square(b)) truncates to 0
+        // for any |b|^2 > 1 because inv() returns the same integer type.
+        // Fix: perform element-wise integer division directly.
+        auto abs_sq = abs_square(b);
+
+        aie::vector<T, Elems> result;
+        Utils::unroll_times<Elems>([&](unsigned i) __aie_inline {
+            T   n = num[i];
+            int32 d = abs_sq[i];
+            result[i] = (d != 0) ? T{R(int32(n.real) / d), R(int32(n.imag) / d)}
+                                 : T{R(0), R(0)};
+        });
+        using ret_tag = detail::accum_tag_for_mul_types<T, R>;
+        return aie::accum<ret_tag, Elems>(result);
+    }
 }
 
 /**
@@ -8011,13 +8932,29 @@ auto div(const Vec &a, const E &b)
         Vec::size()>
 {
     using T = typename Vec::value_type;
+    using R = detail::remove_complex_t<E>;
     constexpr unsigned Elems = Vec::size();
 
     auto vb = broadcast<T, Elems>(b);
-    auto den = inv(abs_square(vb)[0]);
     auto num = mul(op_conj(vb), a).template to_vector<T>();
 
-    return mul(num, broadcast<decltype(den), Elems>(den));
+    if constexpr (detail::is_floating_point_v<R>) {
+        auto den = inv(abs_square(vb)[0]);
+        return mul(num, broadcast<decltype(den), Elems>(den));
+    }
+    else {
+        // CR-1279431: same fix as vec-vec overload
+        int32 d = abs_square(vb)[0];
+
+        aie::vector<T, Elems> result;
+        Utils::unroll_times<Elems>([&](unsigned i) __aie_inline {
+            T n = num[i];
+            result[i] = (d != 0) ? T{R(int32(n.real) / d), R(int32(n.imag) / d)}
+                                 : T{R(0), R(0)};
+        });
+        using ret_tag = detail::accum_tag_for_mul_types<T, R>;
+        return aie::accum<ret_tag, Elems>(result);
+    }
 }
 
 /**
@@ -8087,11 +9024,26 @@ accum<accfloat, Elems> invsqrt(const accum<accfloat, Elems> &v)
  * @param v     Input vector.
  */
 template <typename TR = bfloat16, unsigned Elems>
-    requires (arch::is(arch::XDNA2, arch::AIE_MLv2))
+    requires (arch::is(arch::XDNA2, arch::AIE_MLv2, arch::AIE_4A, arch::XDNA3))
 __aie_inline
 auto tanh(const vector<float, Elems> &v) -> vector<TR, Elems>
 {
     return detail::elementary_vector<detail::ElementaryOp::Tanh, TR, float, Elems>::run(v);
+}
+
+/**
+ * @ingroup group_elementary
+ *
+ * Compute the hyperbolic tangent function on a scalar float value.
+ *
+ * @param a Input value.
+ */
+template <typename TR = bfloat16>
+    requires (arch::is(arch::XDNA2, arch::AIE_MLv2, arch::AIE_4A, arch::XDNA3))
+__aie_inline
+auto tanh(float a) -> TR
+{
+    return detail::elementary<detail::ElementaryOp::Tanh, TR, float>::run(a);
 }
 
 /**
@@ -8105,11 +9057,29 @@ auto tanh(const vector<float, Elems> &v) -> vector<TR, Elems>
  */
 template <typename TR = bfloat16, unsigned Elems>
     requires((arch::is(arch::XDNA2) && Utils::is_one_of_v<TR, bfloat16>) ||
-             (arch::is(arch::AIE_MLv2) && Utils::is_one_of_v<TR, bfloat16, float>))
+             (arch::is(arch::AIE_MLv2, arch::AIE_4A, arch::XDNA3) && Utils::is_one_of_v<TR, bfloat16, float>))
 __aie_inline
 auto exp2(const vector<float, Elems> &v) -> vector<TR, Elems>
 {
     return detail::elementary_vector<detail::ElementaryOp::Exp2, TR, float, Elems>::run(v);
+}
+
+/**
+ * @ingroup group_elementary
+ *
+ * Compute 2 raised to the power of a scalar float value.
+ *
+ * \f$ f(a) = 2^{a} \f$
+ *
+ * @param a Input value.
+ */
+template <typename TR = bfloat16>
+    requires((arch::is(arch::XDNA2) && Utils::is_one_of_v<TR, bfloat16>) ||
+             (arch::is(arch::AIE_MLv2, arch::AIE_4A, arch::XDNA3) && Utils::is_one_of_v<TR, bfloat16, float>))
+__aie_inline
+auto exp2(float a) -> TR
+{
+    return detail::elementary<detail::ElementaryOp::Exp2, TR, float>::run(a);
 }
 
 /**
@@ -8131,6 +9101,8 @@ constexpr T zero()
  * @ingroup group_config
  *
  * Set the saturation mode.
+ *
+ * Applies to narrowing accumulator-to-vector conversions only, not to integer accum add/mul or same-width to_vector.
  *
  * @param m Saturation mode to be set
  */
@@ -8171,7 +9143,7 @@ static inline saturation_mode swap_saturation(saturation_mode m)
 /**
  * @ingroup group_config
  *
- * Set the rounding mode used in accumulator to vector conversions.
+ * Set the rounding mode used in narrowing accumulator-to-vector conversions.
  *
  * @param m Rounding mode to be set
  */
@@ -8184,7 +9156,7 @@ static inline void set_rounding(rounding_mode m)
 /**
  * @ingroup group_config
  *
- * Get the current rounding mode used in accumulator to vector conversions.
+ * Get the current rounding mode used in narrowing accumulator-to-vector conversions.
  */
 __aie_inline
 static inline rounding_mode get_rounding()
@@ -8195,7 +9167,7 @@ static inline rounding_mode get_rounding()
 /**
  * @ingroup group_config
  *
- * Set the rounding mode used in accumulator to vector conversions and return the previously set mode.
+ * Set the rounding mode used in narrowing accumulator-to-vector conversions and return the previously set mode.
  *
  * @param m Rounding mode to be set
  */
@@ -8208,6 +9180,26 @@ static inline rounding_mode swap_rounding(rounding_mode m)
 
     return ret;
 }
+
+/**
+ * @ingroup group_config
+ *
+ * Set the rounding seeds used in accumulator to vector conversions when stochastic rounding is set.
+ *
+ * \sa aie::rounding_mode::stochastic
+ *
+ * @param seed Set of random seeds
+ */
+template <Vector SeedVec>
+    requires(arch::is(arch::XDNA3) && SeedVec::bits() == 256u)
+__aie_inline
+static inline void set_rounding_seeds(SeedVec seeds)
+{
+#if __AIE_ARCH__ == 42
+    aie::tile::current().set_rounding_seeds(seeds.template cast_to<uint32>());
+#endif
+}
+
 
 UNARY_OP_IMPL(Abs)
 {

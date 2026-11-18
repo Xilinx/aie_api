@@ -36,7 +36,7 @@ private:
 #else
     // CRVO-11006: Legacy fallback — assumes a fixed layout per architecture.
     // Will be removed once aiecompiler injects __AIE_DEVICE_MEM_TILE_ROWS__ and __AIE_DEVICE_SHIM_ROWS__.
-    static constexpr uint16_t compute_row_offset = arch::is(arch::XDNA2) ? 2 : 3;
+    static constexpr uint16_t compute_row_offset = arch::is(arch::XDNA2, arch::AIE_4A, arch::XDNA3) ? 2 : 3;
 #endif
 
     __aie_inline
@@ -97,6 +97,19 @@ public:
         return (rounding_mode)::get_rnd();
     }
 
+#if __AIE_ARCH__ == 42
+    __aie_inline
+    void set_rounding_seeds(vector<uint32, 8> seeds)
+    {
+#if !__AIECC__ //FIXME: do nothing for peano at the moment
+#   if __AIE_API_ROUNDING_SEED__
+        ::st_rnd_set_seed(seeds);
+#   else
+        ::me_primitive::st_rnd_set_seed(seeds);
+#   endif
+#endif
+    }
+#endif
 };
 
 }

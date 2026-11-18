@@ -36,6 +36,7 @@
  * <tr><td>AIE-ML<br/>XDNA1 <td>32/64/128/256 <td>32/64/128/256 <td>16/32/64/128 <td>16/32/64/128 <td>8/16/32/64 <td>8/16/32/64 <td>4/8/16/32 <td>4/8/16/32 <td>8/16/32/64 <td>           <td>4/8/16/32 <td>4/8/16/32 <td>2/4/8/16 <td>4/8/16/32  <td>2/4/8/16
  * <tr><td>XDNA2            <td>32/64/128/256 <td>32/64/128/256 <td>16/32/64/128 <td>16/32/64/128 <td>8/16/32/64 <td>8/16/32/64 <td>4/8/16/32 <td>4/8/16/32 <td>8/16/32/64 <td>           <td>4/8/16/32 <td>4/8/16/32 <td>2/4/8/16 <td>           <td>
  * <tr><td>AIE-MLv2         <td>32/64/128/256 <td>32/64/128/256 <td>16/32/64/128 <td>16/32/64/128 <td>8/16/32/64 <td>8/16/32/64 <td>4/8/16/32 <td>4/8/16/32 <td>8/16/32/64 <td>8/16/32/64 <td>4/8/16/32 <td>4/8/16/32 <td>2/4/8/16 <td>4/8/16/32  <td>2/4/8/16
+ * <tr><td>AIE4a<br/>XDNA3  <td>32/64/128/256 <td>32/64/128/256 <td>16/32/64/128 <td>16/32/64/128 <td>8/16/32/64 <td>8/16/32/64 <td>4/8/16/32 <td>4/8/16/32 <td>8/16/32/64 <td>8/16/32/64 <td>4/8/16/32 <td>          <td>         <td>           <td>
  * </table>
  *
  * To declare a vector, specify the desired template parameters following the
@@ -204,6 +205,41 @@
  *     <td>
  *     <td>
  *     <td>32b
+ * <tr><td rowspan=2 style="white-space: nowrap">AIE4a/XDNA3
+ *     <td>Lanes
+ *     <td>8/16/32/64/128
+ *     <td>4/8/16/32/64
+ *     <td>4/8/16/32/64
+ *     <td>4/8/16/32/64
+ *     <td>4/8/16/32/64
+ *     <td>
+ *     <td>
+ *     <td>4/8/16/32/64/128
+ *     <td>
+ *     <td>
+ *     <td>
+ *     <td>
+ *     <td>
+ *     <td>
+ *     <td>
+ *     <td>
+ * <tr><td>Native accumulation
+ *     <td>32b
+ *     <td>64b
+ *     <td>64b
+ *     <td>64b
+ *     <td>64b
+ *     <td>
+ *     <td>
+ *     <td>32b
+ *     <td>
+ *     <td>
+ *     <td>
+ *     <td>
+ *     <td>
+ *     <td>
+ *     <td>
+ *     <td>
  * </table>
  *
  * Like vectors, declaring an accumulator consists of specifying all its template parameters, following the
@@ -228,13 +264,21 @@
  * @anchor block_vector_params
  * <table>
  * <caption>Parameters describing the valid block_vector types</caption>
- * <tr><th>Type       <th>Block size <th>Mantissa bits <th>Sub-tile shifts <th>Sub-tile shift bits <th>Exponent bits <th>Total block bytes
- * <tr><td>bfp16ebs8  <td>8          <td>8             <td>0               <td>n/a                 <td>8             <td>9
- * <tr><td>bfp16ebs16 <td>16         <td>8             <td>0               <td>n/a                 <td>8             <td>17
- * <tr><td>mx4        <td>16         <td>3             <td>8               <td>1                   <td>8             <td>8
- * <tr><td>mx6        <td>16         <td>5             <td>8               <td>1                   <td>8             <td>12
- * <tr><td>mx9        <td>16         <td>8             <td>8               <td>1                   <td>8             <td>18
+ * <tr><th>Type         <th>Block size <th>Mantissa bits <th>Sub-tile shifts <th>Sub-tile shift bits <th>Exponent bits <th>Total block bytes
+ * <tr><td>bfp16ebs8    <td>8          <td>8             <td>0               <td>n/a                 <td>8             <td>9
+ * <tr><td>bfp16ebs16   <td>16         <td>8             <td>0               <td>n/a                 <td>8             <td>17
+ * <tr><td>mx4          <td>16         <td>3             <td>8               <td>1                   <td>8             <td>8
+ * <tr><td>mx6          <td>16         <td>5             <td>8               <td>1                   <td>8             <td>12
+ * <tr><td>mx9          <td>16         <td>8             <td>8               <td>1                   <td>8             <td>18
+ * <tr><td>mx6b         <td>32         <td>5             <td>8               <td>1                   <td>8             <td>24
+ * <tr><td>mxint8_ebs8  <td>8          <td>8             <td>8               <td>0                   <td>8             <td>9
+ * <tr><td>mxint8_ebs16 <td>16         <td>8             <td>8               <td>0                   <td>8             <td>17
+ * <tr><td>mxint8_ebs32 <td>32         <td>8             <td>8               <td>0                   <td>8             <td>33
+ * <tr><td>mxfp4        <td>32         <td>4             <td>8               <td>0                   <td>8             <td>17
+ * <tr><td>mxfp6        <td>32         <td>6             <td>8               <td>0                   <td>8             <td>25
+ * <tr><td>mxfp8        <td>32         <td>8             <td>8               <td>0                   <td>8             <td>33
  * </table>
+ *
  *
  * For cases where the number of sub-tile shifts, M, is non-zero (i.e. there are sub-tile shifts) and is less than the block size, N, then each sub-tile
  * shift will apply to N/M consecutive mantissas.
@@ -246,14 +290,16 @@
  * @anchor block_vector_valid_parameters
  * <table>
  * <caption>Supported block vector types and native sizes</caption>
- * <tr><th>Arch.    <th>%bfp16ebs8    <th>%bfp16ebs16   <th>%mx4                   <th>%mx6                   <th>%mx9
- * <tr><td>XDNA2    <td>32/64/128/256 <td>32/64/128/256 <td>                       <td>                       <td>
- * <tr><td>AIE-MLv2 <td>              <td>              <td>64<sup>1</sup>/128/256 <td>64<sup>1</sup>/128/256 <td>64/128/256
+ * <tr><th>Arch.    <th>%bfp16ebs8    <th>%bfp16ebs16   <th>%mx4                   <th>%mx6                   <th>%mx9       <th> mx6/mx6b                           <th> mxint8_ebs{8,16,32} <th> mxfp{4,6,8}
+ * <tr><td>XDNA2    <td>32/64/128/256 <td>32/64/128/256 <td>                       <td>                       <td>           <td>                                    <td>                     <td>
+ * <tr><td>AIE-MLv2 <td>              <td>              <td>64<sup>1</sup>/128/256 <td>64<sup>1</sup>/128/256 <td>64/128/256 <td>                                    <td>                     <td>
+ * <tr><td>AIE4a    <td>              <td>              <td>                       <td>                       <td>           <td> 64<sup>1</sup>/128<sup>1</sup>/256 <td>                     <td>
+ * <tr><td>XDNA3    <td>              <td>              <td>                       <td>                       <td>           <td>                                    <td> 64<sup>1</sup>/128  <td> 64<sup>1</sup>/128
  * </table>
  *
  * \note
  * <dl class="footnote">
- * <dt>1</dt><dd>64 element vectors cannot be loaded from memory; they can only be extracted from larger vectors.</dd>
+ * <dt>1</dt><dd>Cannot be loaded from memory; they can only be extracted from larger vectors.</dd>
  * </dl>
  *
  * To declare a block vector, specify the desired template parameters following the
@@ -460,6 +506,10 @@
  *
  * @endcode
  *
+ * Same-width integer conversions (e.g. acc32 to int32) are bit-casts and do not shift, round, or saturate.
+ * set_saturation also does not apply to integer accum add/mul. Default int16 x int16 on AIE-ML is acc32
+ * (see \ref DefaultAccumTag); sums that overflow signed 32-bit wrap before to_vector.
+ *
  * @defgroup group_basic_types_concepts Concepts for Basic Types
  * @ingroup group_basic_types
  *
@@ -595,11 +645,12 @@
  * @anchor vector_alignment_requirements
  * <table>
  * <caption>Required pointer alignment for a given memory access size</caption>
- * <tr><th>Arch.            <th> 128b access  <th> 256b access  <th> 512b access
- * <tr><td>AIE              <td> 128b         <td>              <td>
- * <tr><td>AIE-ML<br/>XDNA1 <td> 128b         <td> 256b         <td>
- * <tr><td>XDNA2            <td> 128b         <td> 256b         <td> 512b
- * <tr><td>AIE-MLv2         <td> 128b         <td> 256b         <td> 512b
+ * <tr><th>Arch.            <th> 128b access  <th> 256b access  <th> 512b access <th> 1024b access
+ * <tr><td>AIE              <td> 128b         <td>              <td>             <td>
+ * <tr><td>AIE-ML<br/>XDNA1 <td> 128b         <td> 256b         <td>             <td>
+ * <tr><td>XDNA2            <td> 128b         <td> 256b         <td> 512b        <td>
+ * <tr><td>AIE-MLv2         <td> 128b         <td> 256b         <td> 512b        <td>
+ * <tr><td>AIE4a<br/>XDNA3  <td> 128b         <td> 256b         <td> 512b        <td> 1024b
  * </table>
  *
  * Therefore, functions are provided for both aligned and unaligned accesses. Aligned accesses are done using the aie::load_v and aie::store_v functions.
@@ -614,6 +665,14 @@
  * @snippet aligned_memcpy.cpp Unaligned memcpy
  *
  * Unaligned accesses may incur additional overhead depending on the amount of misalignment.
+ *
+ * The unaligned access functions accept an optional @c aligned_elems argument (default 1, a power of two) that tells
+ * the API the number of elements the pointer is guaranteed to be aligned to. This is purely a performance hint: the
+ * data accessed is unchanged, but supplying the largest value that can be guaranteed lets the API pick a faster path.
+ * It matters most on AIE (AIE1), which lacks a hardware realignment instruction: an insufficient value forces a slow
+ * scalar access instead of a vectorized one, which can greatly increase the initiation interval (II) of pipelined
+ * loops. On AIE-ML and later it has little to no effect. Passing a value larger than the pointer's actual alignment is
+ * undefined behaviour.
  *
  * Users can ensure that buffers are aligned using standard C/C++ facilities such as alignas. The API provides a global
  * constant value (aie::vector_decl_align) that can be used to align the buffer to a boundary that works for any vector
@@ -876,16 +935,33 @@
  * The supported sparse data layout requires a minimum of 50% sparsity. Specifically, two zero values within
  * each group of four consecutive values. This 50% is a lower bound on the sparsity, meaning that further compression
  * is possible if more zeroes are present.
- * Loading sparse data from memory will interpret the first 64 bits as a mask. If a mask bit is not set, then 8 bits
- * will be initialised to zero at its corresponding position. If the bit is set, then the 8 bits will be loading from
- * the incompressible data that follows the mask. Hence, masks describe the layout of 512 bit after decompression.
+ * Sparse data is stored in memory as a sequence of groups, each one comprised of a mask followed by the
+ * incompressible data that the mask describes. A mask holds one bit per byte of decompressed data: if a mask bit is
+ * not set, then 8 bits will be initialised to zero at its corresponding position. If the bit is set, then the 8 bits
+ * will be loading from the incompressible data that follows the mask.
  *
- * Each mask must be aligned to a 32b boundary. Failure to meet this requirement will result in the sparse data
- * being parsed incorrectly.
+ * The size of these groups is architecture dependent, as described in the following table.
  *
- * When loading sparse data, a partial decompression is carried out to reconstruct the data such that a 64b mask
- * is paired with 256b partially decompressed data. This partial decompression is carried out as described in the
- * following table. Note that 4 bits of the mask are used to represent two elements of the partially decompressed data.
+ * <table>
+ * <caption>Sparse group layout in memory</caption>
+ * <tr> <th>Arch. <th>Mask <th>Decompressed data described by the mask <th>Incompressible data at 50% sparsity
+ * <tr> <td>AIE-ML/XDNA1    <td style="text-align:center">64b <td style="text-align:center">512b <td style="text-align:center">256b
+ * <tr> <td>XDNA2, AIE-MLv2 <td style="text-align:center">16b <td style="text-align:center">128b <td style="text-align:center">64b
+ * </table>
+ *
+ * \warning The total size of a sparse vector in memory, @ref aie::sparse_vector::memory_bytes, is the same on every
+ *          architecture. Data laid out with the group size of a different architecture is therefore decoded silently
+ *          into the wrong values rather than being rejected. Use @ref aie::sparse_vector::mask_group_bits,
+ *          @ref aie::sparse_vector::mask_group_elems and @ref aie::sparse_vector::mask_groups to write data
+ *          preparation code that is portable across architectures.
+ *
+ * On AIE-ML/XDNA1 each mask must be aligned to a 32b boundary. Failure to meet this requirement will result in the
+ * sparse data being parsed incorrectly.
+ *
+ * When loading sparse data, a partial decompression is carried out to reconstruct the data such that each mask is
+ * paired with partially decompressed data of half the size the mask describes: 256b on AIE-ML/XDNA1 and 64b on XDNA2
+ * and AIE-MLv2. This partial decompression is carried out as described in the following table. Note that 4 bits of
+ * the mask are used to represent two elements of the partially decompressed data.
  *
  * <table>
  * <caption>Sparse partial decompression</caption>
@@ -903,8 +979,9 @@
  * <tr> <td>1 <td>1 <td>0 <td>0 <td style="text-align:center">D <td style="text-align:center">C
  * </table>
  *
- * The following example demonstrates how a 128 element sparse vector is read from memory. It requires two sets of sparse
- * data, each comprised of a 64b mask and the associated data.
+ * The following example demonstrates how a 128 element sparse vector is read from memory on AIE-ML/XDNA1. It requires
+ * two sets of sparse data, each comprised of a 64b mask and the associated data. The same vector on XDNA2 or AIE-MLv2
+ * instead requires eight sets of sparse data, each comprised of a 16b mask and the associated data.
  *
  * @code
  *
@@ -1017,6 +1094,7 @@
  * <tr>	<th>AIE-ML<br/>XDNA1 <td>%acc32 <td>%acc32 <td>%acc32 <td>%acc32 <td>%acc64 <td>%acc64<sup>a</sup> <td>%cacc64 <td>%cacc64 <td>%cacc64 <td>%cacc64 <td>%cacc64 <td>%cacc64 <sup>a</sup><td>%cacc64<sup>a</sup>
  * <tr>	<th>XDNA2            <td>%acc32 <td>%acc32 <td>%acc32 <td>%acc32 <td>%acc64 <td>%acc64<sup>a</sup> <td>%cacc64 <td>%cacc64 <td>%cacc64 <td>%cacc64 <td>%cacc64 <td>%cacc64 <sup>a</sup><td>%cacc64<sup>a</sup>
  * <tr>	<th>AIE-MLv2         <td>%acc32 <td>%acc32 <td>%acc32 <td>%acc32 <td>%acc64 <td>%acc64<sup>a</sup> <td>%cacc64 <td>%cacc64 <td>%cacc64 <td>%cacc64 <td>%cacc64 <td>%cacc64 <sup>a</sup><td>%cacc64<sup>a</sup>
+ * <tr>	<th>AIE4a<br/>XDNA3  <td>%acc32 <td>%acc32 <td>%acc32 <td>%acc32 <td>%acc64 <td>%acc64             <td>        <td>        <td>        <td>        <td>        <td>                    <td>
  * </table>
  *
  * \note
@@ -1026,12 +1104,13 @@
  *
  * <table>
  * <caption>Default accumulator tag for different floating point factor types</caption>
- * <tr>	<th>Type1            <td>%float8   <td>%bfloat8  <td>%float16  <td>%bfloat16 <td>%bfloat16  <td>%cbfloat16 <td>float                 <td>float                  <td>cfloat                 <td>bfp16ebs8 <td>bfp16ebs16 <td>%mx4      <td>%mx6      <td>%mx9 
- * <tr>	<th>Type2            <td>%float8   <td>%bfloat8  <td>%float16  <td>%bfloat16 <td>%cbfloat16 <td>%cbfloat16 <td>float                 <td>cfloat                 <td>cfloat                 <td>bfp16ebs8 <td>bfp16ebs16 <td>%mx4      <td>%mx6      <td>%mx9 
- * <tr>	<th>AIE              <td>          <td>          <td>          <td>          <td>           <td>           <td>%accfloat             <td>%caccfloat             <td>%caccfloat             <td>          <td>           <td>          <td>          <td>           
- * <tr>	<th>AIE-ML<br/>XDNA1 <td>          <td>          <td>          <td>%accfloat <td>%caccfloat <td>%caccfloat <td>%accfloat<sup>a</sup> <td>%caccfloat<sup>a</sup> <td>%caccfloat<sup>a</sup> <td>          <td>           <td>          <td>          <td>           
- * <tr>	<th>XDNA2            <td>          <td>          <td>          <td>%accfloat <td>%caccfloat <td>%caccfloat <td>%accfloat<sup>a</sup> <td>%caccfloat<sup>a</sup> <td>%caccfloat<sup>a</sup> <td>%accfloat <td>%accfloat  <td>          <td>          <td>
- * <tr>	<th>AIE-MLv2         <td>%accfloat <td>%accfloat <td>%accfloat <td>%accfloat <td>%caccfloat <td>%caccfloat <td>%accfloat<sup>a</sup> <td>%caccfloat<sup>a</sup> <td>%caccfloat<sup>a</sup> <td>          <td>           <td>%accfloat <td>%accfloat <td>%accfloat
+ * <tr>	<th>Type1            <td>%float8   <td>%bfloat8  <td>%float16  <td>%bfloat16 <td>%bfloat16  <td>%cbfloat16 <td>float                 <td>float                  <td>cfloat                 <td>bfp16ebs{8,16} <td>%mx{4,6,9} <td>%mx6{,b}  <td>%mxint8_ebs{8,16,32} <td>%mxfp{4,6,8}
+ * <tr>	<th>Type2            <td>%float8   <td>%bfloat8  <td>%float16  <td>%bfloat16 <td>%cbfloat16 <td>%cbfloat16 <td>float                 <td>cfloat                 <td>cfloat                 <td>bfp16ebs{8,16} <td>%mx{4,6,9} <td>%mx6{,b}  <td>%mxint8_ebs{8,16,32} <td>%mxfp{4,6,8}
+ * <tr>	<th>AIE              <td>          <td>          <td>          <td>          <td>           <td>           <td>%accfloat             <td>%caccfloat             <td>%caccfloat             <td>               <td>           <td>          <td>                     <td>
+ * <tr>	<th>AIE-ML<br/>XDNA1 <td>          <td>          <td>          <td>%accfloat <td>%caccfloat <td>%caccfloat <td>%accfloat<sup>a</sup> <td>%caccfloat<sup>a</sup> <td>%caccfloat<sup>a</sup> <td>               <td>           <td>          <td>                     <td>
+ * <tr>	<th>XDNA2            <td>          <td>          <td>          <td>%accfloat <td>%caccfloat <td>%caccfloat <td>%accfloat<sup>a</sup> <td>%caccfloat<sup>a</sup> <td>%caccfloat<sup>a</sup> <td>%accfloat      <td>           <td>          <td>                     <td>
+ * <tr>	<th>AIE-MLv2         <td>%accfloat <td>%accfloat <td>%accfloat <td>%accfloat <td>%caccfloat <td>%caccfloat <td>%accfloat<sup>a</sup> <td>%caccfloat<sup>a</sup> <td>%caccfloat<sup>a</sup> <td>               <td>%accfloat  <td>          <td>                     <td>
+ * <tr>	<th>AIE4a<br/>XDNA3  <td>%accfloat <td>          <td>%accfloat <td>%accfloat <td>           <td>           <td>%accfloat             <td>                       <td>                       <td>               <td>           <td>%accfloat <td>%accfloat            <td>%accfloat
  * </table>
  *
  * \note

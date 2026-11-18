@@ -29,6 +29,10 @@
  
 #include "detail/aie2p/accum.hpp"
  
+#elif __AIE_ARCH__ == 40 || __AIE_ARCH__ == 41 || __AIE_ARCH__ == 42
+ 
+#include "detail/aie2p/accum.hpp"
+ 
 #endif
 
 namespace aie {
@@ -382,6 +386,10 @@ public:
      * \brief Applies shift-round-saturate to the elements of the accumulator and stores the result into a vector of the
      * requested type, keeping the original values unchanged.
      *
+     * \note On AIE-ML/XDNA1 and later, SRS applies only when the destination type is narrower than the accumulator
+     *       (e.g. acc32 to int16, acc64 to int32). Same-width conversion (acc32 to int32/uint32) is a bit-cast: shift,
+     *       rounding, and saturation are ignored. Use a wider accumulator if SRS is required,
+     *       e.g. mul<acc64>(...).to_vector<int32>(shift).
      * \note On AIE-ML/XDNA1 shift values of -4, -3, and -2 are unsafe, as they will only produce correct result if truncation
      * is selected or saturation against 0 is required.
      *
@@ -410,6 +418,10 @@ public:
      * The original values are left unchanged.
      *
      * \note Currently functional on AIE-ML/XDNA1 or later architectures only.
+     * \note On AIE-ML/XDNA1 and later, SRS applies only when the destination type is narrower than the accumulator
+     *       (e.g. acc32 to int16, acc64 to int32). Same-width conversion (acc32 to int32/uint32) is a bit-cast: shift,
+     *       rounding, and saturation are ignored. Use a wider accumulator if SRS is required,
+     *       e.g. mul<acc64>(...).to_vector_sign<int32>(v_sign, shift).
      * \note On AIE-ML/XDNA1 shift values of -4, -3, and -2 are unsafe, as they will only produce correct result if truncation
      * is selected or saturation against 0 is required.
      *
@@ -520,7 +532,7 @@ public:
     __aie_inline
     accum &operator=(const vector<T, Elems> &v)
     {
-        base_type::operator=(v);
+        base_type::from_vector(v);
         return *this;
     }
 

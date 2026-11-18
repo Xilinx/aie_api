@@ -75,6 +75,12 @@
 
 namespace aie::detail {
 
+// Returned by fft_get_stage() when the requested Vectorization has no implementation for the
+// given radix/type combination on this architecture. fft_dit_stage<>::run turns this into a
+// single, readable static_assert instead of letting an invalid 'stage' cascade into a pile of
+// follow-on errors. Never use it as a stage index.
+static constexpr unsigned fft_unsupported_vectorization = ~0u;
+
 #if __AIE_ARCH__ == 10
 
 template <typename Input, typename Output, typename Twiddle>
@@ -97,12 +103,12 @@ static constexpr unsigned fft_get_stage(unsigned Radix, unsigned Vectorization)
             else if (Radix == 4) {
                 if      (Vectorization == 1) { return 1; }
                 else if (Vectorization >= 4) { return 0; }
-                else                         { UNREACHABLE_MSG("Requested vectorization not supported for Radix 4\n"); }
+                else                         { return fft_unsupported_vectorization; }
             }
             //Only plans to support stage 0 for odd radix at this time
             else if (Radix == 3 || Radix == 5) {
                 if   (Vectorization >= 4) { return 0; }
-                else                      { UNREACHABLE_MSG("Only vectorization of 4 or greater is supported in Radix 3 and 5\n"); }
+                else                      { return fft_unsupported_vectorization; }
             }
         }
         else {
@@ -117,7 +123,7 @@ static constexpr unsigned fft_get_stage(unsigned Radix, unsigned Vectorization)
         if constexpr (std::is_same_v<Input, Output>) {
             if (Radix == 2 && std::is_same_v<Input, cint16>) {
                 if   (Vectorization == 1) { return 2; }
-                else                      { UNREACHABLE_MSG("Requested vectorization not supported for Radix 2\n"); }
+                else                      { return fft_unsupported_vectorization; }
             }
             else if (Radix == 2 && std::is_same_v<Input, cint32>) {
                 if   (Vectorization == 1) { return 1; }
@@ -126,11 +132,11 @@ static constexpr unsigned fft_get_stage(unsigned Radix, unsigned Vectorization)
             else if (Radix == 4 && std::is_same_v<Input, cint32>) {
                 if      (Vectorization == 1) { return 1; }
                 else if (Vectorization >= 4) { return 0; }
-                else                         { UNREACHABLE_MSG("Requested vectorization not supported for Radix 4\n"); }
+                else                         { return fft_unsupported_vectorization; }
             }
             else if (Radix == 3 || Radix == 5) {
                 if   (Vectorization >= 2) { return 0; }
-                else                      { UNREACHABLE_MSG("Only vectorization of 2 or greater is supported in Radix 3 and 5\n"); }
+                else                      { return fft_unsupported_vectorization; }
             }
         }
         else {
@@ -150,7 +156,7 @@ static constexpr unsigned fft_get_stage(unsigned Radix, unsigned Vectorization)
             }
             else if (Radix == 3 || Radix == 5) {
                 if   (Vectorization >= 4) { return 0; }
-                else                      { UNREACHABLE_MSG("Only vectorization of 4 or greater is supported in Radix 3 and 5\n"); }
+                else                      { return fft_unsupported_vectorization; }
             }
         }
     }
@@ -190,13 +196,14 @@ static constexpr unsigned fft_get_stage(unsigned Radix, unsigned Vectorization)
             else                         { return 0; }
         }
         else if (Radix == 4) {
-            if      (Vectorization == 1) { return 2; }
-            else if (Vectorization == 4) { return 1; }
-            else                         { return 0; }
+            if      (Vectorization == 1)  { return 2; }
+            else if (Vectorization == 4)  { return 1; }
+            else if (Vectorization >= 8)  { return 0; }
+            else                          { return fft_unsupported_vectorization; }
         }
         else if (Radix == 3 || Radix == 5) {
             if   (Vectorization >= 8) { return 0; }
-            else                      { UNREACHABLE_MSG("Only vectorization of 8 or greater is supported in Radix 3 and 5\n"); }
+            else                      { return fft_unsupported_vectorization; }
         }
     }
     else if constexpr (utils::is_one_of_v<Twiddle, cbfloat16, cfloat>) {
@@ -207,13 +214,14 @@ static constexpr unsigned fft_get_stage(unsigned Radix, unsigned Vectorization)
             else                         { return 0; }
         }
         else if (Radix == 4) {
-            if      (Vectorization == 1) { return 2; }
-            else if (Vectorization == 4) { return 1; }
-            else                         { return 0; }
+            if      (Vectorization == 1)  { return 2; }
+            else if (Vectorization == 4)  { return 1; }
+            else if (Vectorization >= 8)  { return 0; }
+            else                          { return fft_unsupported_vectorization; }
         }
         else if (Radix == 3 || Radix == 5) {
             if   (Vectorization >= 8) { return 0; }
-            else                      { UNREACHABLE_MSG("Only vectorization of 16 or greater is supported in Radix 3 and 5\n"); }
+            else                      { return fft_unsupported_vectorization; }
         }
     }
 
@@ -241,13 +249,14 @@ static constexpr unsigned fft_get_stage(unsigned Radix, unsigned Vectorization)
                 else                         { return 0; }
             }
             else if (Radix == 4) {
-                if      (Vectorization == 1) { return 2; }
-                else if (Vectorization == 4) { return 1; }
-                else                         { return 0; }
+                if      (Vectorization == 1)  { return 2; }
+                else if (Vectorization == 4)  { return 1; }
+                else if (Vectorization >= 16) { return 0; }
+                else                          { return fft_unsupported_vectorization; }
             }
             else if (Radix == 3 || Radix == 5) {
                 if   (Vectorization >= 16) { return 0; }
-                else                       { UNREACHABLE_MSG("Only vectorization of 16 or greater is supported in Radix 3 and 5\n"); }
+                else                       { return fft_unsupported_vectorization; }
             }
     }
     else if constexpr (utils::is_one_of_v<Twiddle, cbfloat16, cfloat>) {
@@ -259,13 +268,14 @@ static constexpr unsigned fft_get_stage(unsigned Radix, unsigned Vectorization)
             else                         { return 0; }
         }
         else if (Radix == 4) {
-            if      (Vectorization == 1) { return 2; }
-            else if (Vectorization == 4) { return 1; }
-            else                         { return 0; }
+            if      (Vectorization == 1)  { return 2; }
+            else if (Vectorization == 4)  { return 1; }
+            else if (Vectorization >= 16) { return 0; }
+            else                          { return fft_unsupported_vectorization; }
         }
         else if (Radix == 3 || Radix == 5) {
             if   (Vectorization >= 16) { return 0; }
-            else                       { UNREACHABLE_MSG("Only vectorization of 16 or greater is supported in Radix 3 and 5\n"); }
+            else                       { return fft_unsupported_vectorization; }
         }
     }
 

@@ -232,6 +232,14 @@ template <unsigned Elems, AddSubOperation Op>
 struct add_sub_accum_vector_bits_impl<32,  8,  float8, Elems, Op> : public add_sub_accum_vector_bits_impl_float_common< float8, Elems, Op> {};
 #endif
 
+#if __AIE_API_SMALLFP_SUPPORT__
+template <unsigned Elems, AddSubOperation Op>
+struct add_sub_accum_vector_bits_impl<32,  4,  float4, Elems, Op> : public add_sub_accum_vector_bits_impl_float_common< float4, Elems, Op> {};
+
+template <unsigned Elems, AddSubOperation Op>
+struct add_sub_accum_vector_bits_impl<32,  6,  float6, Elems, Op> : public add_sub_accum_vector_bits_impl_float_common< float6, Elems, Op> {};
+#endif
+
 #if __AIE_API_FP16_SUPPORT__
 template <unsigned Elems, AddSubOperation Op>
 struct add_sub_accum_vector_bits_impl<32, 16,  float16, Elems, Op> : public add_sub_accum_vector_bits_impl_float_common< float16, Elems, Op> {};

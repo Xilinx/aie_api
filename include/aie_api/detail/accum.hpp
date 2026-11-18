@@ -190,6 +190,8 @@ struct is_valid_accum_type
                                   || utils::is_one_of_v<T, caccfloat>
 #endif
                                   ;
+#elif __AIE_ARCH__ == 40 || __AIE_ARCH__ == 42
+    static constexpr bool value = utils::is_one_of_v<T,  acc16,  acc24,  acc32,  acc40,  acc48,  acc56,  acc64, accfloat>;
 #endif
 };
 
@@ -274,8 +276,14 @@ struct is_accum<accum<Tag, Elems>>
 
 template <typename A, typename B>
     requires(
+#if __AIE_ARCH__ == 40 || __AIE_ARCH__ == 42
+        (is_floating_point_v<A> == is_floating_point_v<B>)                 ||
+        (std::is_same_v<A, float> && utils::is_one_of_v<B, int32, uint32>) ||
+        (std::is_same_v<B, float> && utils::is_one_of_v<A, int32, uint32>)
+#else
         // Either both or neither types are floating point
         is_floating_point_v<A> == is_floating_point_v<B>
+#endif
     )
 static constexpr unsigned default_accum_bits()
 {
@@ -331,6 +339,12 @@ static constexpr unsigned default_accum_bits()
 #if AIE_API_PLATFORM_VERSION >= 200
         else if constexpr (type_bits_v<A> ==  4 && type_bits_v<B> ==  4) return 32;
         else if constexpr (type_bits_v<A> ==  8 && type_bits_v<B> ==  4) return 32;
+#if __AIE_API_SMALLINT_SUPPORT__
+        else if constexpr (type_bits_v<A> ==  4 && type_bits_v<B> ==  1) return 32;
+        else if constexpr (type_bits_v<A> ==  4 && type_bits_v<B> ==  2) return 32;
+        else if constexpr (type_bits_v<A> ==  8 && type_bits_v<B> ==  1) return 32;
+        else if constexpr (type_bits_v<A> ==  8 && type_bits_v<B> ==  2) return 32;
+#endif
 #endif
     }
 }

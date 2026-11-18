@@ -177,6 +177,7 @@ struct interleave_bits_butterfly
 
     static std::pair<vector_type, vector_type> run(const vector_type &a, const vector_type &b, unsigned radix)
     {
+      if constexpr (Elems == 16) {
         std::pair<vector_type, vector_type> ret;
 
         if (radix == 16) {
@@ -201,6 +202,31 @@ struct interleave_bits_butterfly
         }
 
         return ret;
+      }
+      else {
+        vector_type ret1, ret2;
+
+        if (radix >= Elems) {
+            ret1 = a;
+            ret2 = b;
+        }
+        else {
+            utils::unroll_times<Elems>([&](auto idx) __aie_inline {
+                constexpr unsigned i = idx;
+                const unsigned group      = i / radix;
+                const unsigned pair       = group / 2;
+                const unsigned is_odd     = group & 1;
+                const unsigned j          = i % radix;
+                const unsigned even_start = pair * 2 * radix;
+                const unsigned odd_start  = even_start + radix;
+
+                ret1[i] = is_odd ? b[even_start + j] : a[even_start + j];
+                ret2[i] = is_odd ? b[odd_start  + j] : a[odd_start  + j];
+            });
+        }
+
+        return std::make_pair(ret1, ret2);
+      }
     }
 #endif
 };
@@ -213,6 +239,7 @@ struct interleave_bits_butterfly_half
 
     static std::pair<vector_type, vector_type> run(const vector_type &a, const vector_type &b, unsigned radix)
     {
+      if constexpr (Elems == 16) {
         std::pair<vector_type, vector_type> ret;
 
         if (radix == 16) {
@@ -237,6 +264,31 @@ struct interleave_bits_butterfly_half
         }
 
         return ret;
+      }
+      else {
+        vector_type ret1, ret2;
+
+        if (radix >= Elems) {
+            ret1 = a;
+            ret2 = reverse<T, Elems>::run(b);
+        }
+        else {
+            utils::unroll_times<Elems>([&](auto idx) __aie_inline {
+                constexpr unsigned i = idx;
+                const unsigned group      = i / radix;
+                const unsigned pair       = group / 2;
+                const unsigned is_odd     = group & 1;
+                const unsigned j          = i % radix;
+                const unsigned even_start = pair * 2 * radix;
+                const unsigned odd_start  = even_start + radix;
+
+                ret1[i] = is_odd ? b[odd_start  + radix - 1 - j] : a[even_start + j];
+                ret2[i] = is_odd ? b[even_start + radix - 1 - j] : a[odd_start  + j];
+            });
+        }
+
+        return std::make_pair(ret1, ret2);
+      }
     }
 #endif
 };
@@ -307,7 +359,7 @@ using interleave_custom_static = interleave_bits_custom_static<type_bits_v<T>, T
 
 #include "aie1/interleave.hpp"
 
-#elif __AIE_ARCH__ == 20 || __AIE_ARCH__ == 21 || __AIE_ARCH__ == 22
+#elif __AIE_ARCH__ == 20 || __AIE_ARCH__ == 21 || __AIE_ARCH__ == 22 || __AIE_ARCH__ == 40 || __AIE_ARCH__ == 41 || __AIE_ARCH__ == 42
 
 #include "aie2/interleave.hpp"
 

@@ -74,6 +74,13 @@ template <> struct get_integer_type<true,  4>  { using type = int4_t;   };
 template <> struct get_integer_type<false, 4>  { using type = uint4_t;  };
 #endif
 
+#if __AIE_API_SMALLINT_SUPPORT__
+template <> struct get_integer_type<true,  1>  { using type = int1;   };
+template <> struct get_integer_type<false, 1>  { using type = uint1;  };
+template <> struct get_integer_type<true,  2>  { using type = int2;   };
+template <> struct get_integer_type<false, 2>  { using type = uint2;  };
+#endif
+
 template <bool Signed, typename T>
 struct apply_dynamic_sign
 {
@@ -113,6 +120,14 @@ template <> struct get_next_integer_type<cint16>   { using type = cint32;   };
 #if AIE_API_ML_VERSION >= 200
 template <> struct get_next_integer_type<int4_t>   { using type = int8_t;   };
 template <> struct get_next_integer_type<uint4_t>  { using type = uint8_t;  };
+#endif
+
+#if __AIE_API_SMALLINT_SUPPORT__
+template <> struct get_next_integer_type<int1>     { using type = int8;     };
+template <> struct get_next_integer_type<uint1>    { using type = uint8;    };
+
+template <> struct get_next_integer_type<int2>     { using type = int8;     };
+template <> struct get_next_integer_type<uint2>    { using type = uint8;    };
 #endif
 
 /*
@@ -379,7 +394,7 @@ public:
     {
 #if __AIE_ARCH__ == 10
         idx_ = (unsigned)uintptr_t(::cyclic_add((char *)uintptr_t(idx_), 1, (char *)uintptr_t(0), max_));
-#elif __AIE_ARCH__ == 20 || __AIE_ARCH__ == 21 || __AIE_ARCH__ == 22
+#elif __AIE_ARCH__ == 20 || __AIE_ARCH__ == 21 || __AIE_ARCH__ == 22 || __AIE_ARCH__ == 40 || __AIE_ARCH__ == 41 || __AIE_ARCH__ == 42
         ::add_2d_ptr((char *)uintptr_t(0), -int(max_ - 1), max_ - 1, idx_, 1);
 #endif
         return *this;
@@ -396,7 +411,7 @@ public:
 private:
 #if __AIE_ARCH__ == 10
     unsigned idx_;
-#elif __AIE_ARCH__ == 20 || __AIE_ARCH__ == 21 || __AIE_ARCH__ == 22
+#elif __AIE_ARCH__ == 20 || __AIE_ARCH__ == 21 || __AIE_ARCH__ == 22 || __AIE_ARCH__ == 40 || __AIE_ARCH__ == 41 || __AIE_ARCH__ == 42
     addr_t idx_;
 #endif
     const unsigned max_;
@@ -447,7 +462,7 @@ public:
 private:
 #if __AIE_ARCH__ == 10
     unsigned idx_;
-#elif __AIE_ARCH__ == 20 || __AIE_ARCH__ == 21 || __AIE_ARCH__ == 22
+#elif __AIE_ARCH__ == 20 || __AIE_ARCH__ == 21 || __AIE_ARCH__ == 22 || __AIE_ARCH__ == 40 || __AIE_ARCH__ == 41 || __AIE_ARCH__ == 42
     addr_t idx_;
 #endif
 };
@@ -766,6 +781,8 @@ auto apply_tuple(Function &&f, TupleLike &&t)
 #include "aie1/utils.hpp"
 #elif __AIE_ARCH__ == 20 || __AIE_ARCH__ == 21 || __AIE_ARCH__ == 22
 #include "aie2/utils.hpp"
+#elif __AIE_ARCH__ == 40 || __AIE_ARCH__ == 42
+#include "aie4/utils.hpp"
 #endif
 
 namespace aie::detail::utils

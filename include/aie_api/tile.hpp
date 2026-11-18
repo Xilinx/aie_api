@@ -13,7 +13,7 @@
 
 #include "detail/aie1/tile.hpp"
 
-#elif __AIE_ARCH__ == 20 || __AIE_ARCH__ == 21 || __AIE_ARCH__ == 22
+#elif __AIE_ARCH__ == 20 || __AIE_ARCH__ == 21 || __AIE_ARCH__ == 22 || __AIE_ARCH__ == 40 || __AIE_ARCH__ == 41 || __AIE_ARCH__ == 42
 
 #include "detail/aie2/tile.hpp"
 
@@ -64,6 +64,12 @@ public:
     /** \brief Returns current rounding mode */
     __aie_inline
     rounding_mode get_rounding() const { return base_type::get_rounding(); }
+
+#if __AIE_ARCH__ == 42
+    /** \brief Sets the rounding seed used in stochastic rounding */
+    __aie_inline
+    void set_rounding_seeds(vector<uint32, 8> seeds) { return base_type::set_rounding_seeds(seeds); }
+#endif
 };
 
 /**

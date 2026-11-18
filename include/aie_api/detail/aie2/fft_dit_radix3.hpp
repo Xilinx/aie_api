@@ -40,9 +40,9 @@ struct fft_dit<Vectorization, 0, 3, Input, Output, Twiddle> : public fft_dit_com
         using   difference_type = ptrdiff_t;
 
         __aie_inline
-        SCALAR_TYPES_CONSTEXPR stage_iterator(const input_type * __restrict ptr,
-                                              const twiddle_type * __restrict ptw1,
-                                              const twiddle_type * __restrict ptw2,
+        SCALAR_TYPES_CONSTEXPR stage_iterator(const input_type * ptr,
+                                              const twiddle_type * ptw1,
+                                              const twiddle_type * ptw2,
                                               unsigned r) :
             ptr_begin_((const native_input_type __aie_dm_resource_a *)(ptr)),
             ptw1_(ptw1),
@@ -78,9 +78,9 @@ struct fft_dit<Vectorization, 0, 3, Input, Output, Twiddle> : public fft_dit_com
         }
 
     private:
-        const native_input_type __aie_dm_resource_a * __restrict ptr_begin_; //TODO: this DM_bankA annotation seems to be ignored
-        const twiddle_type * __restrict ptw1_;
-        const twiddle_type * __restrict ptw2_;
+        const native_input_type __aie_dm_resource_a * ptr_begin_; //TODO: this DM_bankA annotation seems to be ignored
+        const twiddle_type * ptw1_;
+        const twiddle_type * ptw2_;
         unsigned r_;
         addr_t cnt_;
         addr_t cnt_tw1_;
@@ -88,9 +88,9 @@ struct fft_dit<Vectorization, 0, 3, Input, Output, Twiddle> : public fft_dit_com
     };
 
     __aie_inline
-    stage_iterator begin_stage(const input_type * __restrict data,
-                               const twiddle_type * __restrict ptw1,
-                               const twiddle_type * __restrict ptw2)
+    stage_iterator begin_stage(const input_type * data,
+                               const twiddle_type * ptw1,
+                               const twiddle_type * ptw2)
     {
         return stage_iterator(data, ptw1, ptw2, Vectorization);
     }
@@ -216,9 +216,9 @@ struct fft_dit<Vectorization, 0, 3, cbfloat16, cbfloat16, cbfloat16> : public ff
         using   difference_type = ptrdiff_t;
 
         __aie_inline
-        SCALAR_TYPES_CONSTEXPR stage_iterator(const input_type * __restrict ptr,
-                                              const twiddle_type * __restrict ptw1,
-                                              const twiddle_type * __restrict ptw2,
+        SCALAR_TYPES_CONSTEXPR stage_iterator(const input_type * ptr,
+                                              const twiddle_type * ptw1,
+                                              const twiddle_type * ptw2,
                                               unsigned r) :
             ptr_begin_((const v8cbfloat16 __aie_dm_resource_a *)(ptr)),
             ptw1_(ptw1),
@@ -254,9 +254,9 @@ struct fft_dit<Vectorization, 0, 3, cbfloat16, cbfloat16, cbfloat16> : public ff
         }
 
     private:
-        const v8cbfloat16 __aie_dm_resource_a * __restrict ptr_begin_; //TODO: this DM_bankA annotation seems to be ignored
-        const twiddle_type * __restrict ptw1_;
-        const twiddle_type * __restrict ptw2_;
+        const v8cbfloat16 __aie_dm_resource_a * ptr_begin_; //TODO: this DM_bankA annotation seems to be ignored
+        const twiddle_type * ptw1_;
+        const twiddle_type * ptw2_;
         unsigned r_;
         addr_t cnt_;
         addr_t cnt_tw1_;
@@ -264,9 +264,9 @@ struct fft_dit<Vectorization, 0, 3, cbfloat16, cbfloat16, cbfloat16> : public ff
     };
 
     __aie_inline
-    stage_iterator begin_stage(const input_type * __restrict data,
-                               const twiddle_type * __restrict ptw1,
-                               const twiddle_type * __restrict ptw2)
+    stage_iterator begin_stage(const input_type * data,
+                               const twiddle_type * ptw1,
+                               const twiddle_type * ptw2)
     {
         return stage_iterator(data, ptw1, ptw2, Vectorization);
     }
@@ -354,9 +354,9 @@ struct fft_dit<Vectorization, 0, 3, cfloat, cfloat, cfloat> : public fft_dit_com
         using   difference_type = ptrdiff_t;
 
         __aie_inline
-        SCALAR_TYPES_CONSTEXPR stage_iterator(const input_type * __restrict ptr,
-                                              const twiddle_type * __restrict ptw1,
-                                              const twiddle_type * __restrict ptw2,
+        SCALAR_TYPES_CONSTEXPR stage_iterator(const input_type * ptr,
+                                              const twiddle_type * ptw1,
+                                              const twiddle_type * ptw2,
                                               unsigned r) :
             ptr_begin_((const v8cfloat __aie_dm_resource_a *)(ptr)),
             ptw1_(ptw1),
@@ -392,9 +392,9 @@ struct fft_dit<Vectorization, 0, 3, cfloat, cfloat, cfloat> : public fft_dit_com
         }
 
     private:
-        const v8cfloat __aie_dm_resource_a * __restrict ptr_begin_; //TODO: this DM_bankA annotation seems to be ignored
-        const twiddle_type * __restrict ptw1_;
-        const twiddle_type * __restrict ptw2_;
+        const v8cfloat __aie_dm_resource_a * ptr_begin_; //TODO: this DM_bankA annotation seems to be ignored
+        const twiddle_type * ptw1_;
+        const twiddle_type * ptw2_;
         unsigned r_;
         addr_t cnt_;
         addr_t cnt_tw1_;
@@ -402,9 +402,9 @@ struct fft_dit<Vectorization, 0, 3, cfloat, cfloat, cfloat> : public fft_dit_com
     };
 
     __aie_inline
-    stage_iterator begin_stage(const input_type * __restrict data,
-                               const twiddle_type * __restrict ptw1,
-                               const twiddle_type * __restrict ptw2)
+    stage_iterator begin_stage(const input_type * data,
+                               const twiddle_type * ptw1,
+                               const twiddle_type * ptw2)
     {
         return stage_iterator(data, ptw1, ptw2, Vectorization);
     }

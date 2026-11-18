@@ -1043,11 +1043,13 @@ private:
         using aliased_type = add_memory_bank_t<Resource, aie_dm_resource_set_t<ScalarType, aie_dm_resource_get_v<T2>>>;
 
         if constexpr (type_bits_v<ScalarType> > 8) {
-            for (unsigned i = 0; i < num_elems; ++i) chess_unroll_loop()
+            AIE_LOOP_UNROLL_FULL
+            for (unsigned i = 0; i < num_elems; ++i)
                 tmp.set(((const aliased_type *)ptr)[i], i);
         }
         else {
-            for (unsigned i = 0; i < num_elems; ++i) chess_prepare_for_pipelining
+            AIE_PREPARE_FOR_PIPELINING
+            for (unsigned i = 0; i < num_elems; ++i)
                 tmp.set(((const aliased_type *)ptr)[i], i);
         }
 
@@ -1065,11 +1067,13 @@ private:
         aliased_type *ptr2 = (aliased_type *)ptr;
 
         if constexpr (type_bits_v<ScalarType> > 8) {
-            for (unsigned i = 0; i < num_elems; ++i) chess_unroll_loop()
+            AIE_LOOP_UNROLL_FULL
+            for (unsigned i = 0; i < num_elems; ++i)
                 ptr2[i] = tmp.get(i);
         }
         else {
-            for (unsigned i = 0; i < num_elems; ++i) chess_prepare_for_pipelining
+            AIE_PREPARE_FOR_PIPELINING
+            for (unsigned i = 0; i < num_elems; ++i)
                 ptr2[i] = tmp.get(i);
         }
     }

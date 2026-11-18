@@ -28,7 +28,7 @@ struct parallel_lookup;
 
 //TODO: Support for parallel_lookup in AIE1?
 
-#if __AIE_ARCH__ == 20 || __AIE_ARCH__ == 21 || __AIE_ARCH__ == 22
+#if __AIE_ARCH__ == 20 || __AIE_ARCH__ == 21 || __AIE_ARCH__ == 22 || __AIE_ARCH__ == 40 || __AIE_ARCH__ == 42
 
 #include "aie2/parallel_lookup.hpp"
 

@@ -39,7 +39,7 @@ struct fft_dit<Vectorization, 0, 2, cint16, Output, cint16> : public fft_dit_com
         using   difference_type = ptrdiff_t;
 
         __aie_inline
-        SCALAR_TYPES_CONSTEXPR stage_iterator(const input_type * __restrict ptr, const twiddle_type * __restrict ptw, unsigned r) :
+        SCALAR_TYPES_CONSTEXPR stage_iterator(const input_type * ptr, const twiddle_type * ptw, unsigned r) :
             ptr_begin_((const v8cint16 __aie_dm_resource_a *)(ptr)),
             ptw_((const cint16 *)ptw),
             r_(r),
@@ -71,15 +71,15 @@ struct fft_dit<Vectorization, 0, 2, cint16, Output, cint16> : public fft_dit_com
         }
 
     private:
-        const v8cint16 __aie_dm_resource_a * __restrict ptr_begin_; //TODO: this DM_bankA annotation seems to be ignored
-        const cint16 * __restrict ptw_;
+        const v8cint16 __aie_dm_resource_a * ptr_begin_; //TODO: this DM_bankA annotation seems to be ignored
+        const cint16 * ptw_;
         unsigned r_;
         addr_t cnt_;
         addr_t cnt_tw_;
     };
 
     __aie_inline
-    stage_iterator begin_stage(const input_type * __restrict data, const twiddle_type * __restrict ptw)
+    stage_iterator begin_stage(const input_type * data, const twiddle_type * ptw)
     {
         return stage_iterator(data, ptw, Vectorization);
     }
@@ -134,7 +134,11 @@ private:
 };
 
 inline v16cint16 broadcast_2c16 (cint16 a, cint16 b) {
+#if __AIE_API_BROADCAST_V2INT32__
+    return (v16cint16) ::broadcast_to_v16int32((mask64)(as_uint32(a) | ((uint64_t)::as_uint32(b)<<32)));
+#else
     return (v16cint16) ::broadcast_to_v16int32((unsigned long long)(as_uint32(a) | ((uint64_t)::as_uint32(b)<<32)));
+#endif
 }
 template<unsigned Vectorization, typename Output>
 struct fft_dit<Vectorization, 1, 2, cint16, Output, cint16> : public fft_dit_common<Vectorization, 1, 2, cint16, Output, cint16>
@@ -161,7 +165,7 @@ struct fft_dit<Vectorization, 1, 2, cint16, Output, cint16> : public fft_dit_com
         using   difference_type = ptrdiff_t;
 
         __aie_inline
-        SCALAR_TYPES_CONSTEXPR stage_iterator(const input_type * __restrict ptr, const twiddle_type * __restrict ptw) :
+        SCALAR_TYPES_CONSTEXPR stage_iterator(const input_type * ptr, const twiddle_type * ptw) :
             ptr_begin_((const v8cint16 *)(ptr)),
             ptw_((const cint16 *)ptw)
         {}
@@ -189,12 +193,12 @@ struct fft_dit<Vectorization, 1, 2, cint16, Output, cint16> : public fft_dit_com
         }
 
     private:
-        const v8cint16 * __restrict ptr_begin_;
-        const cint16 * __restrict ptw_;
+        const v8cint16 * ptr_begin_;
+        const cint16 * ptw_;
     };
 
     __aie_inline
-    stage_iterator begin_stage(const input_type * __restrict data, const twiddle_type * __restrict ptw)
+    stage_iterator begin_stage(const input_type * data, const twiddle_type * ptw)
     {
         return stage_iterator(data, ptw);
     }
@@ -275,7 +279,7 @@ struct fft_dit<Vectorization, 2, 2, cint16, Output, cint16> : public fft_dit_com
         using   difference_type = ptrdiff_t;
 
         __aie_inline
-        SCALAR_TYPES_CONSTEXPR stage_iterator(const input_type * __restrict ptr, const twiddle_type * __restrict ptw) :
+        SCALAR_TYPES_CONSTEXPR stage_iterator(const input_type * ptr, const twiddle_type * ptw) :
             ptr_begin_((const v8cint16 *)(ptr)),
             ptw_((const v4cint16 *)ptw)
         {}
@@ -303,12 +307,12 @@ struct fft_dit<Vectorization, 2, 2, cint16, Output, cint16> : public fft_dit_com
         }
 
     private:
-        const v8cint16 * __restrict ptr_begin_;
-        const v4cint16 * __restrict ptw_;
+        const v8cint16 * ptr_begin_;
+        const v4cint16 * ptw_;
     };
 
     __aie_inline
-    stage_iterator begin_stage(const input_type * __restrict data, const twiddle_type * __restrict ptw)
+    stage_iterator begin_stage(const input_type * data, const twiddle_type * ptw)
     {
         return stage_iterator(data, ptw);
     }
@@ -382,7 +386,7 @@ struct fft_dit<Vectorization, 3, 2, cint16, Output, cint16> : public fft_dit_com
         using   difference_type = ptrdiff_t;
 
         __aie_inline
-        SCALAR_TYPES_CONSTEXPR stage_iterator(const input_type * __restrict ptr, const twiddle_type * __restrict ptw) :
+        SCALAR_TYPES_CONSTEXPR stage_iterator(const input_type * ptr, const twiddle_type * ptw) :
             ptr_begin_((const v8cint16 *)(ptr)),
             ptw_((const v8cint16 *)ptw)
         {}
@@ -411,12 +415,12 @@ struct fft_dit<Vectorization, 3, 2, cint16, Output, cint16> : public fft_dit_com
         }
 
     private:
-        const v8cint16 * __restrict ptr_begin_;
-        const v8cint16 * __restrict ptw_;
+        const v8cint16 * ptr_begin_;
+        const v8cint16 * ptw_;
     };
 
     __aie_inline
-    stage_iterator begin_stage(const input_type * __restrict data, const twiddle_type * __restrict ptw)
+    stage_iterator begin_stage(const input_type * data, const twiddle_type * ptw)
     {
         return stage_iterator(data, ptw);
     }
@@ -488,7 +492,7 @@ struct fft_dit<Vectorization, 0, 2, cint16, Output, cint32> : public fft_dit_com
         using   difference_type = ptrdiff_t;
 
         __aie_inline
-        SCALAR_TYPES_CONSTEXPR stage_iterator(const input_type * __restrict ptr, const twiddle_type * __restrict ptw, unsigned r) :
+        SCALAR_TYPES_CONSTEXPR stage_iterator(const input_type * ptr, const twiddle_type * ptw, unsigned r) :
             ptr_begin_((const v8cint16 __aie_dm_resource_a *)(ptr)),
             ptw_((const cint32 *)ptw),
             r_(r),
@@ -520,15 +524,15 @@ struct fft_dit<Vectorization, 0, 2, cint16, Output, cint32> : public fft_dit_com
         }
 
     private:
-        const v8cint16 __aie_dm_resource_a * __restrict ptr_begin_; //TODO: this DM_bankA annotation seems to be ignored
-        const cint32 * __restrict ptw_;
+        const v8cint16 __aie_dm_resource_a * ptr_begin_; //TODO: this DM_bankA annotation seems to be ignored
+        const cint32 * ptw_;
         unsigned r_;
         addr_t cnt_;
         addr_t cnt_tw_;
     };
 
     __aie_inline
-    stage_iterator begin_stage(const input_type * __restrict data, const twiddle_type * __restrict ptw)
+    stage_iterator begin_stage(const input_type * data, const twiddle_type * ptw)
     {
         return stage_iterator(data, ptw, Vectorization);
     }
@@ -662,7 +666,7 @@ struct fft_dit<Vectorization, 0, 2, cint32, Output, Twiddle> : public fft_dit_co
         vector<cint32, 8>  a, c;
         vector<twiddle_type, 8> w;
 
-        const twiddle_type *__restrict tw = data.tw;
+        const twiddle_type * tw = data.tw;
 
         // a = concat(data.dat0, data.dat1),
         c = concat(data.dat2, data.dat3);
@@ -846,7 +850,7 @@ struct fft_dit<Vectorization, 2, 2, cint32, Output, Twiddle> : public fft_dit_co
         using   difference_type = ptrdiff_t;
 
         __aie_inline
-        SCALAR_TYPES_CONSTEXPR stage_iterator(const input_type * __restrict ptr, const twiddle_type * __restrict ptw) :
+        SCALAR_TYPES_CONSTEXPR stage_iterator(const input_type * ptr, const twiddle_type * ptw) :
             ptr_begin_(reinterpret_cast<data_ptr_t>(ptr)),
             ptw_(reinterpret_cast<twiddle_ptr_t>(ptw))
         {}
@@ -878,12 +882,12 @@ struct fft_dit<Vectorization, 2, 2, cint32, Output, Twiddle> : public fft_dit_co
         using data_ptr_t    = const typename decltype(input_data::dat0)::storage_t *;
         using twiddle_ptr_t = const typename decltype(input_data::tw)::storage_t *;
 
-        data_ptr_t    __restrict ptr_begin_;
-        twiddle_ptr_t __restrict ptw_;
+        data_ptr_t    ptr_begin_;
+        twiddle_ptr_t ptw_;
     };
 
     __aie_inline
-    stage_iterator begin_stage(const input_type * __restrict data, const twiddle_type * __restrict ptw)
+    stage_iterator begin_stage(const input_type * data, const twiddle_type * ptw)
     {
         return stage_iterator(data, ptw);
     }
@@ -968,7 +972,7 @@ struct fft_dit<Vectorization, 3, 2, cint32, Output, Twiddle> : public fft_dit_co
         using   difference_type = ptrdiff_t;
 
         __aie_inline
-        SCALAR_TYPES_CONSTEXPR stage_iterator(const input_type * __restrict ptr, const twiddle_type * __restrict ptw) :
+        SCALAR_TYPES_CONSTEXPR stage_iterator(const input_type * ptr, const twiddle_type * ptw) :
             ptr_begin_(reinterpret_cast<const data_ptr_t>(ptr)),
             ptw_(reinterpret_cast<const twiddle_ptr_t>(ptw))
         {}
@@ -1000,12 +1004,12 @@ struct fft_dit<Vectorization, 3, 2, cint32, Output, Twiddle> : public fft_dit_co
         using data_ptr_t    = const typename decltype(input_data::dat0)::storage_t *;
         using twiddle_ptr_t = const typename decltype(input_data::tw)::storage_t *;
 
-        data_ptr_t    __restrict ptr_begin_;
-        twiddle_ptr_t __restrict ptw_;
+        data_ptr_t    ptr_begin_;
+        twiddle_ptr_t ptw_;
     };
 
     __aie_inline
-    stage_iterator begin_stage(const input_type * __restrict data, const twiddle_type * __restrict ptw)
+    stage_iterator begin_stage(const input_type * data, const twiddle_type * ptw)
     {
         return stage_iterator(data, ptw);
     }

@@ -123,7 +123,11 @@ struct max_min_cmp_bits_impl<8, T, Elems, Op>
     using vector_type = vector<T, Elems>;
     using   mask_type = mask<Elems>;
     using native_impl = max_min_cmp_bits_impl<8, T, native_elems, Op>;
+#if __AIE_ARCH__ == 40 || __AIE_ARCH__ == 42
+    using    cmp_type = std::conditional_t<native_elems == 64, unsigned long long, mask512>;
+#else
     using    cmp_type = unsigned long long;
+#endif
 
     static constexpr auto op = get_max_min_cmp_op<Op>();
 
@@ -141,6 +145,11 @@ struct max_min_cmp_bits_impl<8, T, Elems, Op>
                                                    cmp);
             ret = tmp.template extract<Elems>(0);
 
+#if __AIE_ARCH__ == 40 || __AIE_ARCH__ == 42
+            if constexpr (!std::is_same_v<cmp_type, unsigned long long>)
+                ret_mask = mask<Elems>::from_vector(vector<uint32,16>((v16uint32)cmp));
+            else
+#endif
                 ret_mask = mask<Elems>::from_uint64(cmp);
         }
         else {

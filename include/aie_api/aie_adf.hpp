@@ -16,9 +16,17 @@
 #define AIE_API_CXX_VERSION 202002L
 
 // TODO: When host/graph compiler is updated to C++20 we will need to change this logic
-#if __cplusplus < AIE_API_CXX_VERSION
+//
+// aiecompiler has moved to c++20. The guard 
+// #if __cplusplus < AIE_API_CXX_VERSION
+// fails and we end up including the headers in the #else branch,
+// which results in redefinition of types defined in adf/window/types.h
+// during frontend compilation.
+// Therefore, the || defined(__ADF_FRONTEND__) is added.
 
-#ifdef __chess__
+#if __cplusplus < AIE_API_CXX_VERSION || defined(__ADF_FRONTEND__)
+
+#if defined(__chess__) && __cplusplus < AIE_API_CXX_VERSION
 
 #error "C++20 or greater is required to compile AIE API kernels"
 

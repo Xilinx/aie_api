@@ -53,9 +53,9 @@ struct fft_dit<Vectorization, 0, 5, Input, Output, cint16> : public fft_dit_comm
     {
         output_ptr * restrict po   = (output_ptr *) out;
 
+        AIE_PREPARE_FOR_PIPELINING
+        AIE_LOOP_RANGE(1,)
         for (unsigned int j = 0; j < this->block_size(n); ++j)
-            chess_prepare_for_pipelining
-            chess_loop_range(1,)
         {
             auto [w1, w2, w3, w4]      = load_twiddles(tw0, tw1, tw2, tw3);
             auto [d0, d1, d2, d3, d4]  = load_data(x);
@@ -222,9 +222,9 @@ struct fft_dit<Vectorization, 0, 5, T, T, T> : public fft_dit_common<Vectorizati
     {
         output_ptr * restrict po   = (output_ptr *) out;
 
+        AIE_PREPARE_FOR_PIPELINING
+        AIE_LOOP_RANGE(1,)
         for (unsigned int j = 0; j < this->block_size(n); ++j)
-            chess_prepare_for_pipelining
-            chess_loop_range(1,)
         {
             auto [w1, w2, w3, w4]      = load_twiddles(tw0, tw1, tw2, tw3);
             auto [d0, d1, d2, d3, d4]  = load_data(x);

@@ -367,6 +367,7 @@ public:
     static_assert(Direction == FifoDirection::In);
 
     constexpr fifo_buffer_stream(const elem_type *ptr) :
+        idx_(0),
         ptr_((native_pointer_type *)ptr)
     {
         ::sparse_reset(ptr_);
@@ -403,7 +404,7 @@ private:
 };
 
 template <typename T, unsigned Elems, typename IterDescriptor, aie_dm_resource Resource>
-    requires (arch::is(arch::Gen2))
+    requires (arch::is(arch::Gen2, arch::Gen4))
 class sliding_window_buffer_stream property(keep_in_registers)
 {
 public:

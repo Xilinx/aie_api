@@ -71,7 +71,7 @@ struct fft_dit<Vectorization, 0, 4, cint16, Output, cint16> : public fft_dit_com
         using   difference_type = ptrdiff_t;
 
         __aie_inline
-        SCALAR_TYPES_CONSTEXPR stage_iterator(const input_type * __restrict ptr, const twiddle_type * __restrict ptw1, const twiddle_type * __restrict ptw2, const twiddle_type * __restrict ptw3, unsigned r) :
+        SCALAR_TYPES_CONSTEXPR stage_iterator(const input_type * ptr, const twiddle_type * ptw1, const twiddle_type * ptw2, const twiddle_type * ptw3, unsigned r) :
             ptr_begin0_((const v8cint16  __aie_dm_resource_a *)(ptr)),
             ptr_begin1_((const v8cint16 __aie_dm_resource_a *)(ptr + r)),
             ptw1_((const cint16 *)ptw2),
@@ -114,11 +114,11 @@ struct fft_dit<Vectorization, 0, 4, cint16, Output, cint16> : public fft_dit_com
         }
 
     private:
-        const v8cint16 * __restrict ptr_begin0_; //TODO: this will need DM_bankA
-        const v8cint16 * __restrict ptr_begin1_; //TODO: this will need DM_bankA
-        const cint16 * __restrict ptw1_;
-        const cint16 * __restrict ptw2_;
-        const cint16 * __restrict ptw3_;
+        const v8cint16 * ptr_begin0_; //TODO: this will need DM_bankA
+        const v8cint16 * ptr_begin1_; //TODO: this will need DM_bankA
+        const cint16 * ptw1_;
+        const cint16 * ptw2_;
+        const cint16 * ptw3_;
         unsigned r_;
         unsigned off_;
         addr_t cnt0_;
@@ -129,7 +129,7 @@ struct fft_dit<Vectorization, 0, 4, cint16, Output, cint16> : public fft_dit_com
     };
 
     __aie_inline
-    stage_iterator begin_stage(const input_type * __restrict data, const twiddle_type * __restrict ptw1, const twiddle_type * __restrict ptw2, const twiddle_type * __restrict ptw3)
+    stage_iterator begin_stage(const input_type * data, const twiddle_type * ptw1, const twiddle_type * ptw2, const twiddle_type * ptw3)
     {
         return stage_iterator(data, ptw1, ptw2, ptw3, Vectorization);
     }
@@ -219,7 +219,7 @@ struct fft_dit<Vectorization, 1, 4, cint16, Output, cint16> : public fft_dit_com
         using   difference_type = ptrdiff_t;
 
         __aie_inline
-        SCALAR_TYPES_CONSTEXPR stage_iterator(const input_type * __restrict ptr, const twiddle_type * __restrict ptw1, const twiddle_type * __restrict ptw2, const twiddle_type * __restrict ptw3) :
+        SCALAR_TYPES_CONSTEXPR stage_iterator(const input_type * ptr, const twiddle_type * ptw1, const twiddle_type * ptw2, const twiddle_type * ptw3) :
             ptr_begin_((const v8cint16 __aie_dm_resource_a *)(ptr)),
             ptw1_((const cint16 *)ptw2),
             ptw2_((const cint16 *)ptw1),
@@ -252,14 +252,14 @@ struct fft_dit<Vectorization, 1, 4, cint16, Output, cint16> : public fft_dit_com
         }
 
     private:
-        const v8cint16 * __restrict ptr_begin_; //TODO: this will need DM_bankA
-        const cint16 * __restrict ptw1_;
-        const cint16 * __restrict ptw2_;
-        const cint16 * __restrict ptw3_;
+        const v8cint16 * ptr_begin_; //TODO: this will need DM_bankA
+        const cint16 * ptw1_;
+        const cint16 * ptw2_;
+        const cint16 * ptw3_;
     };
 
     __aie_inline
-    stage_iterator begin_stage(const input_type * __restrict data, const twiddle_type * __restrict ptw1, const twiddle_type * __restrict ptw2, const twiddle_type * __restrict ptw3)
+    stage_iterator begin_stage(const input_type * data, const twiddle_type * ptw1, const twiddle_type * ptw2, const twiddle_type * ptw3)
     {
         return stage_iterator(data, ptw1, ptw2, ptw3);
     }
@@ -350,7 +350,7 @@ struct fft_dit<Vectorization, 2, 4, cint16, Output, cint16> : public fft_dit_com
         using   difference_type = ptrdiff_t;
 
         __aie_inline
-        SCALAR_TYPES_CONSTEXPR stage_iterator(const input_type * __restrict ptr, const twiddle_type * __restrict ptw1, const twiddle_type * __restrict ptw2, const twiddle_type * __restrict ptw3) :
+        SCALAR_TYPES_CONSTEXPR stage_iterator(const input_type * ptr, const twiddle_type * ptw1, const twiddle_type * ptw2, const twiddle_type * ptw3) :
             ptr_begin_((const v8cint16 __aie_dm_resource_a *)(ptr)),
             ptw1_((const v8cint16 *)ptw2),
             ptw2_((const v8cint16 *)ptw1),
@@ -383,14 +383,14 @@ struct fft_dit<Vectorization, 2, 4, cint16, Output, cint16> : public fft_dit_com
         }
 
     private:
-        const v8cint16 * __restrict ptr_begin_; //TODO: this will need DM_bankA to avoid memory conflicts
-        const v8cint16 * __restrict ptw1_;
-        const v8cint16 * __restrict ptw2_;
-        const v8cint16 * __restrict ptw3_;
+        const v8cint16 * ptr_begin_; //TODO: this will need DM_bankA to avoid memory conflicts
+        const v8cint16 * ptw1_;
+        const v8cint16 * ptw2_;
+        const v8cint16 * ptw3_;
     };
 
     __aie_inline
-    stage_iterator begin_stage(const input_type * __restrict data, const twiddle_type * __restrict ptw1, const twiddle_type * __restrict ptw2, const twiddle_type * __restrict ptw3)
+    stage_iterator begin_stage(const input_type * data, const twiddle_type * ptw1, const twiddle_type * ptw2, const twiddle_type * ptw3)
     {
         return stage_iterator(data, ptw1, ptw2, ptw3);
     }
@@ -488,7 +488,7 @@ struct fft_dit<Vectorization, 0, 4, cint16, Output, cint32> : public fft_dit_com
         using   difference_type = ptrdiff_t;
 
         __aie_inline
-        SCALAR_TYPES_CONSTEXPR stage_iterator(const input_type * __restrict ptr, const twiddle_type * __restrict ptw1, const twiddle_type * __restrict ptw2, const twiddle_type * __restrict ptw3, unsigned r) :
+        SCALAR_TYPES_CONSTEXPR stage_iterator(const input_type * ptr, const twiddle_type * ptw1, const twiddle_type * ptw2, const twiddle_type * ptw3, unsigned r) :
             ptr_begin0_((const v8cint16  __aie_dm_resource_a *)(ptr)),
             ptr_begin1_((const v8cint16 __aie_dm_resource_a *)(ptr + 2 * r)),
             ptw1_((const cint32 *)ptw2),
@@ -531,11 +531,11 @@ struct fft_dit<Vectorization, 0, 4, cint16, Output, cint32> : public fft_dit_com
         }
 
     private:
-        const v8cint16 * __restrict ptr_begin0_; //TODO: this will need DM_bankA
-        const v8cint16 * __restrict ptr_begin1_; //TODO: this will need DM_bankA
-        const cint32 * __restrict ptw1_;
-        const cint32 * __restrict ptw2_;
-        const cint32 * __restrict ptw3_;
+        const v8cint16 * ptr_begin0_; //TODO: this will need DM_bankA
+        const v8cint16 * ptr_begin1_; //TODO: this will need DM_bankA
+        const cint32 * ptw1_;
+        const cint32 * ptw2_;
+        const cint32 * ptw3_;
         unsigned r_;
         unsigned off_;
         addr_t cnt0_;
@@ -546,7 +546,7 @@ struct fft_dit<Vectorization, 0, 4, cint16, Output, cint32> : public fft_dit_com
     };
 
     __aie_inline
-    stage_iterator begin_stage(const input_type * __restrict data, const twiddle_type * __restrict ptw1, const twiddle_type * __restrict ptw2, const twiddle_type * __restrict ptw3)
+    stage_iterator begin_stage(const input_type * data, const twiddle_type * ptw1, const twiddle_type * ptw2, const twiddle_type * ptw3)
     {
         return stage_iterator(data, ptw1, ptw2, ptw3, Vectorization);
     }
@@ -1123,7 +1123,7 @@ struct fft_dit<Vectorization, 0, 4, cbfloat16, cbfloat16, cbfloat16> : public ff
         using   difference_type = ptrdiff_t;
 
         __aie_inline
-        SCALAR_TYPES_CONSTEXPR stage_iterator(const input_type * __restrict ptr, const twiddle_type * __restrict ptw1, const twiddle_type * __restrict ptw2, const twiddle_type * __restrict ptw3, unsigned r) :
+        SCALAR_TYPES_CONSTEXPR stage_iterator(const input_type * ptr, const twiddle_type * ptw1, const twiddle_type * ptw2, const twiddle_type * ptw3, unsigned r) :
             ptr_begin0_((const v8cbfloat16  __aie_dm_resource_a *)(ptr)),
             ptr_begin1_((const v8cbfloat16 __aie_dm_resource_a *)(ptr + r)),
             ptw1_((const cbfloat16 *)ptw2),
@@ -1166,11 +1166,11 @@ struct fft_dit<Vectorization, 0, 4, cbfloat16, cbfloat16, cbfloat16> : public ff
         }
 
     private:
-        const v8cbfloat16 * __restrict ptr_begin0_; //TODO: this will need DM_bankA
-        const v8cbfloat16 * __restrict ptr_begin1_; //TODO: this will need DM_bankA
-        const cbfloat16 * __restrict ptw1_;
-        const cbfloat16 * __restrict ptw2_;
-        const cbfloat16 * __restrict ptw3_;
+        const v8cbfloat16 * ptr_begin0_; //TODO: this will need DM_bankA
+        const v8cbfloat16 * ptr_begin1_; //TODO: this will need DM_bankA
+        const cbfloat16 * ptw1_;
+        const cbfloat16 * ptw2_;
+        const cbfloat16 * ptw3_;
         unsigned r_;
         unsigned off_;
         addr_t cnt0_;
@@ -1181,7 +1181,7 @@ struct fft_dit<Vectorization, 0, 4, cbfloat16, cbfloat16, cbfloat16> : public ff
     };
 
     __aie_inline
-    stage_iterator begin_stage(const input_type * __restrict data, const twiddle_type * __restrict ptw1, const twiddle_type * __restrict ptw2, const twiddle_type * __restrict ptw3)
+    stage_iterator begin_stage(const input_type * data, const twiddle_type * ptw1, const twiddle_type * ptw2, const twiddle_type * ptw3)
     {
         return stage_iterator(data, ptw1, ptw2, ptw3, Vectorization);
     }
@@ -1273,7 +1273,7 @@ struct fft_dit<Vectorization, 1, 4, cbfloat16, cbfloat16, cbfloat16> : public ff
         using   difference_type = ptrdiff_t;
 
         __aie_inline
-        SCALAR_TYPES_CONSTEXPR stage_iterator(const input_type * __restrict ptr, const twiddle_type * __restrict ptw1, const twiddle_type * __restrict ptw2, const twiddle_type * __restrict ptw3, unsigned r) :
+        SCALAR_TYPES_CONSTEXPR stage_iterator(const input_type * ptr, const twiddle_type * ptw1, const twiddle_type * ptw2, const twiddle_type * ptw3, unsigned r) :
             ptr_begin_((const v8cbfloat16  __aie_dm_resource_a *)(ptr)),
             ptw1_((const cbfloat16 *)ptw2),
             ptw2_((const cbfloat16 *)ptw1),
@@ -1306,14 +1306,14 @@ struct fft_dit<Vectorization, 1, 4, cbfloat16, cbfloat16, cbfloat16> : public ff
         }
 
     private:
-        const v8cbfloat16 * __restrict ptr_begin_; //TODO: this will need DM_bankA
-        const cbfloat16 * __restrict ptw1_;
-        const cbfloat16 * __restrict ptw2_;
-        const cbfloat16 * __restrict ptw3_;
+        const v8cbfloat16 * ptr_begin_; //TODO: this will need DM_bankA
+        const cbfloat16 * ptw1_;
+        const cbfloat16 * ptw2_;
+        const cbfloat16 * ptw3_;
     };
 
     __aie_inline
-    stage_iterator begin_stage(const input_type * __restrict data, const twiddle_type * __restrict ptw1, const twiddle_type * __restrict ptw2, const twiddle_type * __restrict ptw3)
+    stage_iterator begin_stage(const input_type * data, const twiddle_type * ptw1, const twiddle_type * ptw2, const twiddle_type * ptw3)
     {
         return stage_iterator(data, ptw1, ptw2, ptw3, Vectorization);
     }
@@ -1412,7 +1412,7 @@ struct fft_dit<Vectorization, 2, 4, cbfloat16, cbfloat16, cbfloat16> : public ff
         using   difference_type = ptrdiff_t;
 
         __aie_inline
-        SCALAR_TYPES_CONSTEXPR stage_iterator(const input_type * __restrict ptr, const twiddle_type * __restrict ptw1, const twiddle_type * __restrict ptw2, const twiddle_type * __restrict ptw3, unsigned r) :
+        SCALAR_TYPES_CONSTEXPR stage_iterator(const input_type * ptr, const twiddle_type * ptw1, const twiddle_type * ptw2, const twiddle_type * ptw3, unsigned r) :
             ptr_begin_((const v8cbfloat16  __aie_dm_resource_a *)(ptr)),
             ptw1_((const v8cbfloat16 *)ptw2),
             ptw2_((const v8cbfloat16 *)ptw1),
@@ -1445,14 +1445,14 @@ struct fft_dit<Vectorization, 2, 4, cbfloat16, cbfloat16, cbfloat16> : public ff
         }
 
     private:
-        const v8cbfloat16 * __restrict ptr_begin_; //TODO: this will need DM_bankA
-        const v8cbfloat16 * __restrict ptw1_;
-        const v8cbfloat16 * __restrict ptw2_;
-        const v8cbfloat16 * __restrict ptw3_;
+        const v8cbfloat16 * ptr_begin_; //TODO: this will need DM_bankA
+        const v8cbfloat16 * ptw1_;
+        const v8cbfloat16 * ptw2_;
+        const v8cbfloat16 * ptw3_;
     };
 
     __aie_inline
-    stage_iterator begin_stage(const input_type * __restrict data, const twiddle_type * __restrict ptw1, const twiddle_type * __restrict ptw2, const twiddle_type * __restrict ptw3)
+    stage_iterator begin_stage(const input_type * data, const twiddle_type * ptw1, const twiddle_type * ptw2, const twiddle_type * ptw3)
     {
         return stage_iterator(data, ptw1, ptw2, ptw3, Vectorization);
     }

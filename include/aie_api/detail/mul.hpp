@@ -88,6 +88,36 @@ struct is_valid_mul_op
 #endif
         if constexpr (std::is_same_v<type2, bfloat16>)
             result = result || std::is_same_v<type1, bfloat16>;
+#elif __AIE_ARCH__ == 40 || __AIE_ARCH__ == 42
+        //FIXME: Trim down support
+        if constexpr (is_one_of_v<type2, int4, uint4>)
+            result = result || is_one_of_v<type1, int4, uint4, int8, uint8>;
+        if constexpr (is_one_of_v<type2, int8, uint8>)
+            result = result || is_one_of_v<type1, int4, uint4, int8, uint8, int16, uint16>;
+        if constexpr (is_one_of_v<type2, int16, uint16>)
+            result = result || is_one_of_v<type1, int8, uint8, int16, uint16, int32, uint32, cint16, cint32>;
+        if constexpr (is_one_of_v<type2, int32, uint32>)
+            result = result || is_one_of_v<type1, int16, uint16, int32, uint32, cint16, cint32, float>;
+#if __AIE_API_FP8_SUPPORT__
+        if constexpr (std::is_same_v<type2, float8>)
+            result = result || std::is_same_v<type1, float8>;
+#endif
+#if __AIE_API_FP16_SUPPORT__
+#if __AIE_API_MIXED_BF16_FP16_SUPPORT__
+        if constexpr (is_one_of_v<type2, bfloat16, float16>)
+            result = result || is_one_of_v<type1, bfloat16, float16>;
+#endif
+        if constexpr (std::is_same_v<type2, float16>)
+            result = result || std::is_same_v<type1, float16>;
+#endif
+        if constexpr (std::is_same_v<type2, bfloat16>)
+            result = result || std::is_same_v<type1, bfloat16>;
+#if __AIE_API_COMPLEX_FP32_EMULATION__
+        if constexpr (is_one_of_v<type2, float, cfloat>)
+            result = result || is_one_of_v<type1, float, cfloat>;
+#endif
+        if constexpr (std::is_same_v<type2, float>)
+            result = result || is_one_of_v<type1, float, int32, uint32>;
 #endif
         return result;
     }
@@ -213,7 +243,7 @@ enum class MulMacroOp
     Add_MulMin,
     Sub_MulMax,
     Sub_MulMin,
-#elif __AIE_ARCH__ == 20 || __AIE_ARCH__ == 21 || __AIE_ARCH__ == 22
+#elif __AIE_ARCH__ == 20 || __AIE_ARCH__ == 21 || __AIE_ARCH__ == 22 || __AIE_ARCH__ == 40 || __AIE_ARCH__ == 42
     MulConj1,
     MulConj1Conj2,
     MulConj2,
@@ -264,7 +294,7 @@ static constexpr MulMacroOp swap_conjugate_order()
     else if constexpr (MulOp == MulMacroOp::Sub_MulAntisymConj1) return MulMacroOp::Sub_MulAntisymConj2;
     else if constexpr (MulOp == MulMacroOp::Sub_MulAntisymConj2) return MulMacroOp::Sub_MulAntisymConj1;
 
-#elif __AIE_ARCH__ == 20 || __AIE_ARCH__ == 21 || __AIE_ARCH__ == 22
+#elif __AIE_ARCH__ == 20 || __AIE_ARCH__ == 21 || __AIE_ARCH__ == 22 || __AIE_ARCH__== 40 || __AIE_ARCH__ == 42
     if      constexpr (MulOp == MulMacroOp::MulConj1)            return MulMacroOp::MulConj2;
     else if constexpr (MulOp == MulMacroOp::MulConj2)            return MulMacroOp::MulConj1;
     else if constexpr (MulOp == MulMacroOp::NegMulConj1)         return MulMacroOp::NegMulConj2;
@@ -312,7 +342,7 @@ static constexpr MulMacroOp remove_conj1()
     else if constexpr (MulOp == MulMacroOp::Sub_MulAntisymConj1)      return MulMacroOp::Sub_MulAntisym;
     else if constexpr (MulOp == MulMacroOp::Sub_MulAntisymConj1Conj2) return MulMacroOp::Sub_MulAntisymConj2;
 
-#elif __AIE_ARCH__ == 20 || __AIE_ARCH__ == 21 || __AIE_ARCH__ == 22
+#elif __AIE_ARCH__ == 20 || __AIE_ARCH__ == 21 || __AIE_ARCH__ == 22 || __AIE_ARCH__== 40 || __AIE_ARCH__ == 42
     if      constexpr (MulOp == MulMacroOp::MulConj1)                 return MulMacroOp::Mul;
     else if constexpr (MulOp == MulMacroOp::MulConj1Conj2)            return MulMacroOp::MulConj2;
     else if constexpr (MulOp == MulMacroOp::NegMulConj1)              return MulMacroOp::NegMul;
@@ -364,7 +394,7 @@ static constexpr MulMacroOp remove_conj2()
     else if constexpr (MulOp == MulMacroOp::Sub_MulAntisymConj1Conj2) return MulMacroOp::Sub_MulAntisymConj1;
     else if constexpr (MulOp == MulMacroOp::Sub_MulAntisymConj2)      return MulMacroOp::Sub_MulAntisym;
 
-#elif __AIE_ARCH__ == 20 || __AIE_ARCH__ == 21 || __AIE_ARCH__ == 22
+#elif __AIE_ARCH__ == 20 || __AIE_ARCH__ == 21 || __AIE_ARCH__ == 22 || __AIE_ARCH__ == 40 || __AIE_ARCH__ == 42
     if      constexpr (MulOp == MulMacroOp::MulConj1Conj2)            return MulMacroOp::MulConj1;
     else if constexpr (MulOp == MulMacroOp::MulConj2)                 return MulMacroOp::Mul;
     else if constexpr (MulOp == MulMacroOp::NegMulConj1Conj2)         return MulMacroOp::NegMulConj1;
@@ -390,7 +420,7 @@ constexpr bool has_abs()
             Op == MulMacroOp::Add_MulAbs1Conj2 ||
             Op == MulMacroOp::Sub_MulAbs1      ||
             Op == MulMacroOp::Sub_MulAbs1Conj2);
-#elif __AIE_ARCH__ == 20 || __AIE_ARCH__ == 21 || __AIE_ARCH__ == 22
+#elif __AIE_ARCH__ == 20 || __AIE_ARCH__ == 21 || __AIE_ARCH__ == 22 || __AIE_ARCH__ == 40 || __AIE_ARCH__ == 42
     return false;
 #endif
 }
@@ -423,7 +453,7 @@ constexpr bool has_conj1()
             Op == MulMacroOp::Sub_MulSymConj1Conj2     ||
             Op == MulMacroOp::Sub_MulAntisymConj1      ||
             Op == MulMacroOp::Sub_MulAntisymConj1Conj2;
-#elif __AIE_ARCH__ == 20 || __AIE_ARCH__ == 21 || __AIE_ARCH__ == 22
+#elif __AIE_ARCH__ == 20 || __AIE_ARCH__ == 21 || __AIE_ARCH__ == 22 || __AIE_ARCH__ == 40 || __AIE_ARCH__ == 42
     return (Op == MulMacroOp::MulConj1          ||
             Op == MulMacroOp::MulConj1Conj2     ||
             Op == MulMacroOp::NegMulConj1       ||
@@ -463,7 +493,7 @@ constexpr bool has_conj2()
             Op == MulMacroOp::Sub_MulSymConj1Conj2     ||
             Op == MulMacroOp::Sub_MulAntisymConj2      ||
             Op == MulMacroOp::Sub_MulAntisymConj1Conj2;
-#elif __AIE_ARCH__ == 20 || __AIE_ARCH__ == 21 || __AIE_ARCH__ == 22
+#elif __AIE_ARCH__ == 20 || __AIE_ARCH__ == 21 || __AIE_ARCH__ == 22 || __AIE_ARCH__ == 40 || __AIE_ARCH__ == 42
     return (Op == MulMacroOp::MulConj2          ||
             Op == MulMacroOp::MulConj1Conj2     ||
             Op == MulMacroOp::NegMulConj2       ||
@@ -487,7 +517,7 @@ constexpr MulMacroOp to_mul_macro_op()
     else if constexpr (Op1 == Operation::Max  && Op2 == Operation::None) return MulMacroOp::MulMax;
     else if constexpr (Op1 == Operation::None && Op2 == Operation::Conj) return MulMacroOp::MulConj2;
     else if constexpr (Op1 == Operation::None && Op2 == Operation::None) return MulMacroOp::Mul;
-#elif __AIE_ARCH__ == 20 || __AIE_ARCH__ == 21 || __AIE_ARCH__ == 22
+#elif __AIE_ARCH__ == 20 || __AIE_ARCH__ == 21 || __AIE_ARCH__ == 22 || __AIE_ARCH__ == 40 || __AIE_ARCH__ == 42
     static_assert(Op1 == Operation::None || Op1 == Operation::Conj);
     static_assert(Op2 == Operation::None || Op2 == Operation::Conj);
 
@@ -510,7 +540,7 @@ constexpr MulMacroOp to_mul_macro_op()
     else if constexpr (Op1 == Operation::Max  && Op2 == Operation::None) return (AccOp == Operation::Acc_Add)? MulMacroOp::Add_MulMax        : MulMacroOp::Sub_MulMax;
     else if constexpr (Op1 == Operation::None && Op2 == Operation::Conj) return (AccOp == Operation::Acc_Add)? MulMacroOp::Add_MulConj2      : MulMacroOp::Sub_MulConj2;
     else if constexpr (Op1 == Operation::None && Op2 == Operation::None) return (AccOp == Operation::Acc_Add)? MulMacroOp::Add_Mul           : MulMacroOp::Sub_Mul;
-#elif __AIE_ARCH__ == 20 || __AIE_ARCH__ == 21 || __AIE_ARCH__ == 22
+#elif __AIE_ARCH__ == 20 || __AIE_ARCH__ == 21 || __AIE_ARCH__ == 22 || __AIE_ARCH__ == 40 || __AIE_ARCH__ == 42
     static_assert(Op1 == Operation::None || Op1 == Operation::Conj);
     static_assert(Op2 == Operation::None || Op2 == Operation::Conj);
 
@@ -587,7 +617,7 @@ constexpr MulMacroOp to_negmul_macro_op()
     else if constexpr (Op1 == Operation::Conj && Op2 == Operation::Conj) return MulMacroOp::NegMulConj1Conj2;
     else if constexpr (Op1 == Operation::None && Op2 == Operation::Conj) return MulMacroOp::NegMulConj2;
     else if constexpr (Op1 == Operation::None && Op2 == Operation::None) return MulMacroOp::NegMul;
-#elif __AIE_ARCH__ == 20 || __AIE_ARCH__ == 21 || __AIE_ARCH__ == 22
+#elif __AIE_ARCH__ == 20 || __AIE_ARCH__ == 21 || __AIE_ARCH__ == 22 || __AIE_ARCH__ == 40 || __AIE_ARCH__ == 42
     static_assert(Op1 == Operation::None || Op1 == Operation::Conj);
     static_assert(Op2 == Operation::None || Op2 == Operation::Conj);
 
@@ -660,7 +690,7 @@ constexpr MulMacroOp add_to_op()
     else if constexpr (Op == MulMacroOp::NegMulAntisymConj1Conj2 || Op == MulMacroOp::Sub_MulAntisymConj1Conj2) return MulMacroOp::Sub_MulAntisymConj1Conj2;
     else if constexpr (Op == MulMacroOp::MulMax                  || Op == MulMacroOp::Add_MulMax)               return MulMacroOp::Add_MulMax;
     else if constexpr (Op == MulMacroOp::MulMin                  || Op == MulMacroOp::Add_MulMin)               return MulMacroOp::Add_MulMin;
-#elif __AIE_ARCH__ == 20 || __AIE_ARCH__ == 21 || __AIE_ARCH__ == 22
+#elif __AIE_ARCH__ == 20 || __AIE_ARCH__ == 21 || __AIE_ARCH__ == 22 || __AIE_ARCH__ == 40 || __AIE_ARCH__ == 42
     else if constexpr (Op == MulMacroOp::MulConj1                || Op == MulMacroOp::Add_MulConj1)             return MulMacroOp::Add_MulConj1;
     else if constexpr (Op == MulMacroOp::MulConj2                || Op == MulMacroOp::Add_MulConj2)             return MulMacroOp::Add_MulConj2;
     else if constexpr (Op == MulMacroOp::MulConj1Conj2           || Op == MulMacroOp::Add_MulConj1Conj2)        return MulMacroOp::Add_MulConj1Conj2;
@@ -704,7 +734,7 @@ constexpr MulMacroOp remove_acc_from_op()
     else if constexpr (Op == MulMacroOp::Sub_MulAntisymConj1Conj2) return MulMacroOp::MulAntisymConj1Conj2;
     else if constexpr (Op == MulMacroOp::Add_MulMax)               return MulMacroOp::MulMax;
     else if constexpr (Op == MulMacroOp::Add_MulMin)               return MulMacroOp::MulMin;
-#elif __AIE_ARCH__ == 20 || __AIE_ARCH__ == 21 || __AIE_ARCH__ == 22
+#elif __AIE_ARCH__ == 20 || __AIE_ARCH__ == 21 || __AIE_ARCH__ == 22 || __AIE_ARCH__ == 40 || __AIE_ARCH__ == 42
     else if constexpr (Op == MulMacroOp::Add_MulConj1)             return MulMacroOp::MulConj1;
     else if constexpr (Op == MulMacroOp::Add_MulConj2)             return MulMacroOp::MulConj2;
     else if constexpr (Op == MulMacroOp::Add_MulConj1Conj2)        return MulMacroOp::MulConj1Conj2;
@@ -772,7 +802,7 @@ static constexpr auto get_scalar_mul_op()
         return [](const auto &m1, const auto &m2, const auto &a, const auto &acc) { return acc - a * std::min(m1, m2); };
     else if constexpr (MulOp == MulMacroOp::Sub_MulMin)
         return [](const auto &m1, const auto &m2, const auto &a, const auto &acc) { return acc + a * std::min(m1, m2); };
-#elif __AIE_ARCH__ == 20 || __AIE_ARCH__ == 21 || __AIE_ARCH__ == 22
+#elif __AIE_ARCH__ == 20 || __AIE_ARCH__ == 21 || __AIE_ARCH__ == 22 || __AIE_ARCH__ == 40 || __AIE_ARCH__ == 42
     else if constexpr (MulOp == MulMacroOp::MulConj1)
         return [](const auto &_a, const auto &b)                   { auto a = { _a.real, (decltype(_a.imag))-_a.imag }; return a * b; };
     else if constexpr (MulOp == MulMacroOp::MulConj1Conj2)
@@ -1722,7 +1752,7 @@ template <unsigned N, typename T>
 __aie_inline
 auto mul_vector_or_scalar(T scalar)
 {
-#if __AIE_ARCH__ == 22
+#if __AIE_ARCH__ == 22 || __AIE_ARCH__ == 40 || __AIE_ARCH__ == 42
     // AIE2PS adds support for automatic broadcast of operand B in mul intrinsics to reduce vector register pressure
     return scalar;
 #else
@@ -1893,11 +1923,19 @@ private:
 
 #include "aie2p/mul.hpp"
 #include "aie2/mul_reduce.hpp"
-#include "aie2p/sliding_mul.hpp"
 
 #if __AIE_ARCH__ == 22
 #include "aie2ps/mul.hpp"
 #endif
+
+#include "aie2p/sliding_mul.hpp"
+
+#elif __AIE_ARCH__ == 40 || __AIE_ARCH__ == 42
+
+#include "aie4/mul.hpp"
+//#include "aie4/mul_reduce.hpp"
+#include "aie4/sliding_mul.hpp"
+#include "aie4/emulated_mul_intrinsics.hpp"
 
 #endif
 

@@ -30,7 +30,12 @@ namespace aie::detail {
                         const Twiddle * __restrict tw0,
                         unsigned n, unsigned shift_tw, unsigned shift, bool inv, Output * __restrict out)
         {
-            constexpr unsigned stage = fft_get_stage<Input, Output, Twiddle>(radix, Vectorization);
+            constexpr unsigned stage_raw = fft_get_stage<Input, Output, Twiddle>(radix, Vectorization);
+            static_assert(stage_raw != fft_unsupported_vectorization,
+                          "aie::fft_dit_r2_stage: this Vectorization is not supported for radix 2 on XDNA2/AIE-MLv2. Radix 2 accepts any Vectorization on this architecture. The offending Vectorization value and your call site are shown in the instantiation backtrace above.");
+            // Clamp so that a failed static_assert above yields one readable error instead of a
+            // cascade of follow-on errors caused by an invalid 'stage'.
+            constexpr unsigned stage = (stage_raw == fft_unsupported_vectorization)? 0 : stage_raw;
             using FFT = fft_dit<Vectorization, stage, radix, Input, Output, Twiddle>;
 
             FFT(shift_tw, shift, inv).run(x, tw0, out, n);
@@ -48,7 +53,12 @@ namespace aie::detail {
                         const Twiddle * __restrict tw1,
                         unsigned n, unsigned shift_tw, unsigned shift, bool inv, Output * __restrict out)
         {
-            constexpr unsigned stage = fft_get_stage<Input, Output, Twiddle>(radix, Vectorization);
+            constexpr unsigned stage_raw = fft_get_stage<Input, Output, Twiddle>(radix, Vectorization);
+            static_assert(stage_raw != fft_unsupported_vectorization,
+                          "aie::fft_dit_r3_stage: this Vectorization is not supported for radix 3 on XDNA2/AIE-MLv2. Vectorization must be >= 16 (the output vector size). The offending Vectorization value and your call site are shown in the instantiation backtrace above.");
+            // Clamp so that a failed static_assert above yields one readable error instead of a
+            // cascade of follow-on errors caused by an invalid 'stage'.
+            constexpr unsigned stage = (stage_raw == fft_unsupported_vectorization)? 0 : stage_raw;
             using FFT = fft_dit<Vectorization, stage, radix, Input, Output, Twiddle>;
 
             FFT(shift_tw, shift, inv).run(x, tw0, tw1, out, n);
@@ -67,7 +77,12 @@ namespace aie::detail {
                         const Twiddle * __restrict tw2,
                         unsigned n, unsigned shift_tw, unsigned shift, bool inv, Output * __restrict out)
         {
-            constexpr unsigned stage = fft_get_stage<Input, Output, Twiddle>(radix, Vectorization);
+            constexpr unsigned stage_raw = fft_get_stage<Input, Output, Twiddle>(radix, Vectorization);
+            static_assert(stage_raw != fft_unsupported_vectorization,
+                          "aie::fft_dit_r4_stage: this Vectorization is not supported for radix 4 on XDNA2/AIE-MLv2. Supported values are 1, 4, or any value >= 16 (the output vector size). The offending Vectorization value and your call site are shown in the instantiation backtrace above.");
+            // Clamp so that a failed static_assert above yields one readable error instead of a
+            // cascade of follow-on errors caused by an invalid 'stage'.
+            constexpr unsigned stage = (stage_raw == fft_unsupported_vectorization)? 0 : stage_raw;
             using FFT = fft_dit<Vectorization, stage, radix, Input, Output, Twiddle>;
 
             FFT(shift_tw, shift, inv).run(x, tw0, tw1, tw2, out, n);
@@ -87,7 +102,12 @@ namespace aie::detail {
                         const Twiddle * __restrict tw3,
                         unsigned n, unsigned shift_tw, unsigned shift, bool inv, Output * __restrict out)
         {
-            constexpr unsigned stage = fft_get_stage<Input, Output, Twiddle>(radix, Vectorization);
+            constexpr unsigned stage_raw = fft_get_stage<Input, Output, Twiddle>(radix, Vectorization);
+            static_assert(stage_raw != fft_unsupported_vectorization,
+                          "aie::fft_dit_r5_stage: this Vectorization is not supported for radix 5 on XDNA2/AIE-MLv2. Vectorization must be >= 16 (the output vector size). The offending Vectorization value and your call site are shown in the instantiation backtrace above.");
+            // Clamp so that a failed static_assert above yields one readable error instead of a
+            // cascade of follow-on errors caused by an invalid 'stage'.
+            constexpr unsigned stage = (stage_raw == fft_unsupported_vectorization)? 0 : stage_raw;
             using FFT = fft_dit<Vectorization, stage, radix, Input, Output, Twiddle>;
 
             FFT(shift_tw, shift, inv).run(x, tw0, tw1, tw2, tw3, out, n);

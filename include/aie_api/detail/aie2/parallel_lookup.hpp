@@ -43,6 +43,12 @@ template <unsigned Words> using coeff_type_t = typename coeff_type<Words>::type;
 template <typename T> struct pack_type;
 template <>           struct pack_type<int8>  { using type = v32int16; };
 template <>           struct pack_type<uint8> { using type = v32uint16; };
+#if __AIE_API_FP8_SUPPORT__
+template <>           struct pack_type<float8>  { using type = v32int16; };
+#endif
+#if __AIE_API_BF8_SUPPORT__
+template <>           struct pack_type<bfloat8> { using type = v32int16; };
+#endif
 template <typename T> using pack_type_t = typename pack_type<T>::type;
 
 template <unsigned Words>
@@ -210,7 +216,7 @@ public:
         }
 
         if constexpr (ValueWords == 1)
-            result = ::pack((pack_type_t<OffsetType>)coeff0);
+            result = (typename result_t::native_type)::pack((pack_type_t<OffsetType>)coeff0);
         else
             result = (typename result_t::native_type)coeff0;
 
@@ -228,7 +234,7 @@ private:
 #if __AIE_ARCH__ == 20
     const int* LUT_ab_;
     const int* LUT_cd_;
-#elif __AIE_ARCH__ == 21 ||  __AIE_ARCH__ == 22
+#elif __AIE_ARCH__ == 21 ||  __AIE_ARCH__ == 22 || __AIE_ARCH__ == 40 || __AIE_ARCH__ == 42
     // TODO: CRVO-4468: compr and sparse functions should accept references to const pointers
     int* LUT_ab_;
     int* LUT_cd_;

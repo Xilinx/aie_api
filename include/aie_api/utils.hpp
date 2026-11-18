@@ -20,15 +20,25 @@
 #define AIE_API_CXX_VERSION 202002L
 
 // TODO: When host/graph compiler is updated to C++20 we will need to change this logic
-#if __cplusplus < AIE_API_CXX_VERSION
+//
+// aiecompiler has moved to c++20. The guard 
+// #if __cplusplus < AIE_API_CXX_VERSION
+// fails and we end up including the headers in the #else branch,
+// which results in redefinition of types defined in adf/window/types.h
+// during frontend compilation.
+// Therefore, the || defined(__ADF_FRONTEND__) is added.
 
-#ifdef __chess__
+#if __cplusplus < AIE_API_CXX_VERSION || defined(__ADF_FRONTEND__)
+
+#if defined(__chess__) && __cplusplus < AIE_API_CXX_VERSION
 
 #error "C++20 or greater is required to compile AIE API kernels"
 
 #endif
 
 #else
+
+#include "detail/aiecc_utils.hpp"
 
 #include <algorithm>
 #include <cstdio>
@@ -667,7 +677,8 @@ private:
 };
 
 // Implementation of the peeled/pipelined loop
-template<unsigned MinIters, loop_options Opts = loop_options{}, bool use_pipelining, typename Fn>
+template<unsigned MinIters, loop_options Opts = loop_options{}, bool use_pipelining,
+         bool use_post_pipelining, typename Fn>
 __aie_inline
 void peeled_pipelined_loop(unsigned count, Fn &&fn)
 {
@@ -690,12 +701,19 @@ void peeled_pipelined_loop(unsigned count, Fn &&fn)
             chess_separator();
         }
 
-        if constexpr(use_pipelining) {
-#if !AIE_API_NATIVE
-            [[using chess: prepare_for_pipelining,
-                        min_loop_count(MinIters - total_peel_iters),
-                        pipeline_adjust_preamble(Opts.preamble_offset)]]
-#endif
+        if constexpr(use_post_pipelining && use_pipelining) {
+            AIE_PREPARE_FOR_PIPELINING
+            AIE_LOOP_RANGE(MinIters - total_peel_iters,)
+            AIE_PIPELINE_ADJUST_PREAMBLE(Opts.preamble_offset)
+            AIE_PREPARE_FOR_POSTPIPELINING
+            for (unsigned i = peel_front; i < count - peel_back; i++)
+            {
+                fn(loop_idx<peel_front, peel_back>{i});
+            }
+        } else if constexpr(use_pipelining) {
+            AIE_PREPARE_FOR_PIPELINING
+            AIE_LOOP_RANGE(MinIters - total_peel_iters,)
+            AIE_PIPELINE_ADJUST_PREAMBLE(Opts.preamble_offset)
             for (unsigned i = peel_front; i < count - peel_back; i++)
             {
                 fn(loop_idx<peel_front, peel_back>{i});
@@ -717,13 +735,19 @@ void peeled_pipelined_loop(unsigned count, Fn &&fn)
     }
     else
     {
-#if !AIE_API_NATIVE
-        [[using chess: min_loop_count(MinIters)]]
-#endif
+        AIE_LOOP_RANGE(MinIters,)
         for (unsigned i = 0; i < count; i++) {
             fn(loop_idx{i});
         }
     }
+}
+
+template<unsigned MinIters, loop_options Opts = loop_options{}, bool use_pipelining, typename Fn>
+__aie_inline
+void peeled_pipelined_loop(unsigned count, Fn &&fn)
+{
+    constexpr bool use_post_pipelining = false;
+    peeled_pipelined_loop<MinIters, Opts, use_pipelining, use_post_pipelining>(count, std::forward<Fn>(fn));
 }
 
 /**
@@ -750,6 +774,21 @@ void pipelined_loop(unsigned count, Fn &&fn)
 {
     constexpr bool use_pipelining = true;
     peeled_pipelined_loop<MinIters, Opts, use_pipelining>(count, std::forward<Fn>(fn));
+}
+
+/**
+ * @ingroup group_utility_pipelining
+ *
+ * @brief Invokes a function object using the selected pipeliner.
+ *
+ * @tparam use_post_pipelining Whether to use the post-RA pipeliner in peano
+ */
+template<unsigned MinIters, loop_options Opts = loop_options{}, bool use_post_pipelining, typename Fn>
+__aie_inline
+void pipelined_loop(unsigned count, Fn &&fn)
+{
+    constexpr bool use_pipelining = true;
+    peeled_pipelined_loop<MinIters, Opts, use_pipelining, use_post_pipelining>(count, std::forward<Fn>(fn));
 }
 
 /**
@@ -787,6 +826,7 @@ void peeled_loop(unsigned count, Fn &&fn)
  * @tparam MinIters Lower bound on the number of iterations of the loop body
  * @tparam OptsFn1  Options related to peeling loop iterations of the first function
  * @tparam OptsFn2  Options related to peeling loop iterations of the second function
+ * @tparam use_post_pipelining Whether to use the post-RA pipeliner in peano
  * @param count     Number of iterations
  * @param fn1       The first callable to pipeline
  * @param fn2       The second callable to pipeline
@@ -811,7 +851,8 @@ void peeled_loop(unsigned count, Fn &&fn)
  * fn2 | - | - | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10| 11| 12| 13| 14| 15|
  * @endcode
  */
-template<unsigned MinIters, loop_options OptsFn1 = loop_options{}, loop_options OptsFn2 = loop_options{}, typename Fn1, typename Fn2>
+template<unsigned MinIters, loop_options OptsFn1 = loop_options{}, loop_options OptsFn2 = loop_options{},
+         bool use_post_pipelining, typename Fn1, typename Fn2>
 __aie_inline
 void pipelined_loops(unsigned count, Fn1 &&fn1, Fn2 &&fn2)
 {
@@ -895,14 +936,23 @@ void pipelined_loops(unsigned count, Fn1 &&fn1, Fn2 &&fn2)
         fn2(front_idx<peel_front2, peel_back2, stage1_fn2_offset + i>{});
     });
 
-#if !AIE_API_NATIVE
-    [[using chess: prepare_for_pipelining,
-                   min_loop_count(MinIters - total_peel_iters),
-                   pipeline_adjust_preamble(OptsFn1.preamble_offset)]]
-#endif
-    for (unsigned i = 0; i < stage2_count; ++i) {
-        fn1(loop_idx<peel_front1, peel_back1>{stage2_fn1_offset + i});
-        fn2(loop_idx<peel_front2, peel_back2>{stage2_fn2_offset + i});
+    if constexpr (use_post_pipelining) {
+        AIE_PREPARE_FOR_PIPELINING
+        AIE_LOOP_RANGE(MinIters - total_peel_iters,)
+        AIE_PIPELINE_ADJUST_PREAMBLE(OptsFn1.preamble_offset)
+        AIE_PREPARE_FOR_POSTPIPELINING
+        for (unsigned i = 0; i < stage2_count; ++i) {
+            fn1(loop_idx<peel_front1, peel_back1>{stage2_fn1_offset + i});
+            fn2(loop_idx<peel_front2, peel_back2>{stage2_fn2_offset + i});
+        }
+    } else {
+        AIE_PREPARE_FOR_PIPELINING
+        AIE_LOOP_RANGE(MinIters - total_peel_iters,)
+        AIE_PIPELINE_ADJUST_PREAMBLE(OptsFn1.preamble_offset)
+        for (unsigned i = 0; i < stage2_count; ++i) {
+            fn1(loop_idx<peel_front1, peel_back1>{stage2_fn1_offset + i});
+            fn2(loop_idx<peel_front2, peel_back2>{stage2_fn2_offset + i});
+        }
     }
 
     unroll_times<stage3_count>([&](auto i) __aie_inline {
@@ -926,6 +976,21 @@ void pipelined_loops(unsigned count, Fn1 &&fn1, Fn2 &&fn2)
 /**
  * @ingroup group_utility_pipelining
  *
+ * @brief Invokes two function objects using the default pipeliner.
+ */
+template<unsigned MinIters, loop_options OptsFn1 = loop_options{},
+         loop_options OptsFn2 = loop_options{}, typename Fn1, typename Fn2>
+__aie_inline
+void pipelined_loops(unsigned count, Fn1 &&fn1, Fn2 &&fn2)
+{
+    constexpr bool use_post_pipelining = false;
+    pipelined_loops<MinIters, OptsFn1, OptsFn2, use_post_pipelining>(
+        count, std::forward<Fn1>(fn1), std::forward<Fn2>(fn2));
+}
+
+/**
+ * @ingroup group_utility_pipelining
+ *
  * @brief Invokes 3 function objects a given number of times.
  *        The pipelining of each can be controlled by optionally peeling iterations.
  *
@@ -933,13 +998,16 @@ void pipelined_loops(unsigned count, Fn1 &&fn1, Fn2 &&fn2)
  * @tparam OptsFn1  Options related to peeling loop iterations of the first function
  * @tparam OptsFn2  Options related to peeling loop iterations of the second function
  * @tparam OptsFn3  Options related to peeling loop iterations of the third function
+ * @tparam use_post_pipelining Whether to use the post-RA pipeliner in peano
  * @param count     Number of iterations
  * @param fn1       The first callable to pipeline
  * @param fn2       The second callable to pipeline
  * @param fn3       The second callable to pipeline
  *
  */
- template<unsigned MinIters, loop_options OptsFn1 = loop_options{}, loop_options OptsFn2 = loop_options{}, loop_options OptsFn3 = loop_options{}, typename Fn1, typename Fn2, typename Fn3>
+ template<unsigned MinIters, loop_options OptsFn1 = loop_options{}, loop_options OptsFn2 = loop_options{},
+          loop_options OptsFn3 = loop_options{}, bool use_post_pipelining,
+          typename Fn1, typename Fn2, typename Fn3>
  __aie_inline
  void pipelined_loops(unsigned count, Fn1 &&fn1, Fn2 &&fn2, Fn3 &&fn3)
  {
@@ -995,7 +1063,7 @@ void pipelined_loops(unsigned count, Fn1 &&fn1, Fn2 &&fn2)
 
     constexpr unsigned stage2_fn1_offset = (peel_front1 >= mid_front_peeling)? stage1_fn1_offset + stage1_count : stage1_fn1_offset;
     constexpr unsigned stage2_fn2_offset = (peel_front2 >= mid_front_peeling)? stage1_fn2_offset + stage1_count : stage1_fn2_offset;
-    constexpr unsigned stage2_fn3_offset = (peel_front3 >= mid_front_peeling)? stage1_fn2_offset + stage1_count : stage1_fn3_offset;
+    constexpr unsigned stage2_fn3_offset = (peel_front3 >= mid_front_peeling)? stage1_fn3_offset + stage1_count : stage1_fn3_offset;
 
     // non-peeled iterations
     constexpr unsigned stage3_fn1_offset = peel_front1;
@@ -1051,15 +1119,25 @@ void pipelined_loops(unsigned count, Fn1 &&fn1, Fn2 &&fn2)
     });
 
     // non-peeled stage
- #if !AIE_API_NATIVE
-     [[using chess: prepare_for_pipelining,
-                    min_loop_count(MinIters - total_peel_iters),
-                    pipeline_adjust_preamble(OptsFn1.preamble_offset)]]
- #endif
-    for (unsigned i = 0; i < stage3_count; ++i) {
-        fn1(loop_idx<peel_front1, peel_back1>{stage3_fn1_offset + i});
-        fn2(loop_idx<peel_front2, peel_back2>{stage3_fn2_offset + i});
-        fn3(loop_idx<peel_front3, peel_back3>{stage3_fn3_offset + i});
+    if constexpr (use_post_pipelining) {
+        AIE_PREPARE_FOR_PIPELINING
+        AIE_LOOP_RANGE(MinIters - total_peel_iters,)
+        AIE_PIPELINE_ADJUST_PREAMBLE(OptsFn1.preamble_offset)
+        AIE_PREPARE_FOR_POSTPIPELINING
+        for (unsigned i = 0; i < stage3_count; ++i) {
+            fn1(loop_idx<peel_front1, peel_back1>{stage3_fn1_offset + i});
+            fn2(loop_idx<peel_front2, peel_back2>{stage3_fn2_offset + i});
+            fn3(loop_idx<peel_front3, peel_back3>{stage3_fn3_offset + i});
+        }
+    } else {
+        AIE_PREPARE_FOR_PIPELINING
+        AIE_LOOP_RANGE(MinIters - total_peel_iters,)
+        AIE_PIPELINE_ADJUST_PREAMBLE(OptsFn1.preamble_offset)
+        for (unsigned i = 0; i < stage3_count; ++i) {
+            fn1(loop_idx<peel_front1, peel_back1>{stage3_fn1_offset + i});
+            fn2(loop_idx<peel_front2, peel_back2>{stage3_fn2_offset + i});
+            fn3(loop_idx<peel_front3, peel_back3>{stage3_fn3_offset + i});
+        }
     }
 
     // back peeling stages
@@ -1096,6 +1174,22 @@ void pipelined_loops(unsigned count, Fn1 &&fn1, Fn2 &&fn2)
             }
         });
     }
+}
+
+/**
+ * @ingroup group_utility_pipelining
+ *
+ * @brief Invokes three function objects using the default pipeliner.
+ */
+template<unsigned MinIters, loop_options OptsFn1 = loop_options{},
+         loop_options OptsFn2 = loop_options{}, loop_options OptsFn3 = loop_options{},
+         typename Fn1, typename Fn2, typename Fn3>
+__aie_inline
+void pipelined_loops(unsigned count, Fn1 &&fn1, Fn2 &&fn2, Fn3 &&fn3)
+{
+    constexpr bool use_post_pipelining = false;
+    pipelined_loops<MinIters, OptsFn1, OptsFn2, OptsFn3, use_post_pipelining>(
+        count, std::forward<Fn1>(fn1), std::forward<Fn2>(fn2), std::forward<Fn3>(fn3));
 }
 
 namespace utils {
