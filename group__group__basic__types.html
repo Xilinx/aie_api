@@ -122,10 +122,13 @@ XDNA1 </td><td>32/64/128/256 </td><td>32/64/128/256 </td><td>16/32/64/128 </td><
 <td>XDNA2 </td><td>32/64/128/256 </td><td>32/64/128/256 </td><td>16/32/64/128 </td><td>16/32/64/128 </td><td>8/16/32/64 </td><td>8/16/32/64 </td><td>4/8/16/32 </td><td>4/8/16/32 </td><td>8/16/32/64 </td><td></td><td>4/8/16/32 </td><td>4/8/16/32 </td><td>2/4/8/16 </td><td></td><td></td></tr>
 <tr>
 <td>AIE-MLv2 </td><td>32/64/128/256 </td><td>32/64/128/256 </td><td>16/32/64/128 </td><td>16/32/64/128 </td><td>8/16/32/64 </td><td>8/16/32/64 </td><td>4/8/16/32 </td><td>4/8/16/32 </td><td>8/16/32/64 </td><td>8/16/32/64 </td><td>4/8/16/32 </td><td>4/8/16/32 </td><td>2/4/8/16 </td><td>4/8/16/32 </td><td>2/4/8/16 </td></tr>
+<tr>
+<td>AIE4a<br  />
+XDNA3 </td><td>32/64/128/256 </td><td>32/64/128/256 </td><td>16/32/64/128 </td><td>16/32/64/128 </td><td>8/16/32/64 </td><td>8/16/32/64 </td><td>4/8/16/32 </td><td>4/8/16/32 </td><td>8/16/32/64 </td><td>8/16/32/64 </td><td>4/8/16/32 </td><td></td><td></td><td></td><td></td></tr>
 </table>
 <p>To declare a vector, specify the desired template parameters following the <a class="el" href="#vector_valid_parameters">vector template parameters table</a>. The following example declares a vector variable with 32 elements of type <span class="tt"><a class="el" href="types_8hpp.html#aa918a75369e273ba410b034cd2ced87b">int16</a></span>:</p>
 <div class="fragment"><div class="line"><a class="code hl_class" href="#classaie_1_1vector">aie::vector&lt;int16, 32&gt;</a> my_vector;</div>
-<div class="ttc" id="agroup__group__basic__types_html_classaie_1_1vector"><div class="ttname"><a href="#classaie_1_1vector">aie::vector</a></div><div class="ttdoc">Type for vector registers.</div><div class="ttdef"><b>Definition</b> vector.hpp:75</div></div>
+<div class="ttc" id="agroup__group__basic__types_html_classaie_1_1vector"><div class="ttname"><a href="#classaie_1_1vector">aie::vector</a></div><div class="ttdoc">Type for vector registers.</div><div class="ttdef"><b>Definition</b> vector.hpp:80</div></div>
 </div><!-- fragment --><p>Refer to <a class="el" href="group__group__basic__types__initialization.html">Basic Type Initialization</a> for examples of how to initialize vector objects.</p>
 <h3 class="doxsection"><a class="anchor" id="autotoc_md1"></a>
 Accumulator</h3>
@@ -151,10 +154,14 @@ XDNA1 </td><td>Lanes </td><td>8/16/32/64/128 </td><td>4/8/16/32/64 </td><td>4/8/
 <td rowspan="2" style="white-space: nowrap">AIE-MLv2 </td><td>Lanes </td><td>8/16/32/64/128 </td><td>4/8/16/32/64 </td><td>4/8/16/32/64 </td><td>4/8/16/32/64 </td><td>4/8/16/32/64 </td><td></td><td></td><td>4/8/16/32/64/128 </td><td>2/4/8/16/32 </td><td>2/4/8/16/32 </td><td>2/4/8/16/32 </td><td>2/4/8/16/32 </td><td>2/4/8/16/32 </td><td></td><td></td><td>2/4/8/16/32/64 </td></tr>
 <tr>
 <td>Native accumulation </td><td>32b </td><td>64b </td><td>64b </td><td>64b </td><td>64b </td><td></td><td></td><td>32b </td><td>64b </td><td>64b </td><td>64b </td><td>64b </td><td>64b </td><td></td><td></td><td>32b </td></tr>
+<tr>
+<td rowspan="2" style="white-space: nowrap">AIE4a/XDNA3 </td><td>Lanes </td><td>8/16/32/64/128 </td><td>4/8/16/32/64 </td><td>4/8/16/32/64 </td><td>4/8/16/32/64 </td><td>4/8/16/32/64 </td><td></td><td></td><td>4/8/16/32/64/128 </td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr>
+<td>Native accumulation </td><td>32b </td><td>64b </td><td>64b </td><td>64b </td><td>64b </td><td></td><td></td><td>32b </td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
 </table>
 <p>Like vectors, declaring an accumulator consists of specifying all its template parameters, following the <a class="el" href="#accum_valid_parameters">accumulator template parameters table</a> for the accepted combinations when declaring accumulators. For example:</p>
 <div class="fragment"><div class="line"><a class="code hl_class" href="#classaie_1_1accum">aie::accum&lt;accfloat, 16&gt;</a> my_accumulator;</div>
-<div class="ttc" id="agroup__group__basic__types_html_classaie_1_1accum"><div class="ttname"><a href="#classaie_1_1accum">aie::accum</a></div><div class="ttdoc">Type for vector accumulators.</div><div class="ttdef"><b>Definition</b> accum.hpp:49</div></div>
+<div class="ttc" id="agroup__group__basic__types_html_classaie_1_1accum"><div class="ttname"><a href="#classaie_1_1accum">aie::accum</a></div><div class="ttdoc">Type for vector accumulators.</div><div class="ttdef"><b>Definition</b> accum.hpp:53</div></div>
 </div><!-- fragment --><p>Refer to <a class="el" href="group__group__basic__types__initialization.html">Basic Type Initialization</a> for examples of how to initialize accumulator objects.</p>
 <dl class="section note"><dt>Note</dt><dd>As mentioned in <a class="el" href="group__group__adf.html">Interoperability with Adaptive Data Flow (ADF) Graph Abstractions</a>, ADF graph code does not support non-native accumulator types.</dd></dl>
 <h3 class="doxsection"><a class="anchor" id="autotoc_md2"></a>
@@ -178,21 +185,39 @@ Block Vector</h3>
 <td><a class="el" href="types_8hpp.html#structmx6">mx6</a> </td><td>16 </td><td>5 </td><td>8 </td><td>1 </td><td>8 </td><td>12 </td></tr>
 <tr>
 <td><a class="el" href="types_8hpp.html#structmx9">mx9</a> </td><td>16 </td><td>8 </td><td>8 </td><td>1 </td><td>8 </td><td>18 </td></tr>
+<tr>
+<td><a class="el" href="types_8hpp.html#structmx6b">mx6b</a> </td><td>32 </td><td>5 </td><td>8 </td><td>1 </td><td>8 </td><td>24 </td></tr>
+<tr>
+<td><a class="el" href="types_8hpp.html#structmxint8__ebs8">mxint8_ebs8</a> </td><td>8 </td><td>8 </td><td>8 </td><td>0 </td><td>8 </td><td>9 </td></tr>
+<tr>
+<td><a class="el" href="types_8hpp.html#structmxint8__ebs16">mxint8_ebs16</a> </td><td>16 </td><td>8 </td><td>8 </td><td>0 </td><td>8 </td><td>17 </td></tr>
+<tr>
+<td><a class="el" href="types_8hpp.html#structmxint8__ebs32">mxint8_ebs32</a> </td><td>32 </td><td>8 </td><td>8 </td><td>0 </td><td>8 </td><td>33 </td></tr>
+<tr>
+<td><a class="el" href="types_8hpp.html#structmxfp4">mxfp4</a> </td><td>32 </td><td>4 </td><td>8 </td><td>0 </td><td>8 </td><td>17 </td></tr>
+<tr>
+<td><a class="el" href="types_8hpp.html#structmxfp6">mxfp6</a> </td><td>32 </td><td>6 </td><td>8 </td><td>0 </td><td>8 </td><td>25 </td></tr>
+<tr>
+<td><a class="el" href="types_8hpp.html#structmxfp8">mxfp8</a> </td><td>32 </td><td>8 </td><td>8 </td><td>0 </td><td>8 </td><td>33 </td></tr>
 </table>
 <p>For cases where the number of sub-tile shifts, M, is non-zero (i.e. there are sub-tile shifts) and is less than the block size, N, then each sub-tile shift will apply to N/M consecutive mantissas.</p>
 <p>Block vectors are parametrized by the element type and the number of elements, with the supported combinations on each architecture shown below. Note that the number of elements refers to the total number of mantissas in all blocks. For example, an <span class="tt"><a class="el" href="#classaie_1_1vector" title="Type for vector registers.">aie::vector</a>&lt;<a class="el" href="types_8hpp.html#structmx9">mx9</a>, 64&gt;</span> will comprise of 4 blocks, each containing 16 mantissas as described above.</p>
 <p><a class="anchor" id="block_vector_valid_parameters"></a></p><table class="doxtable">
 <caption>Supported block vector types and native sizes</caption>
 <tr>
-<th>Arch. </th><th>bfp16ebs8 </th><th>bfp16ebs16 </th><th>mx4 </th><th>mx6 </th><th>mx9 </th></tr>
+<th>Arch. </th><th>bfp16ebs8 </th><th>bfp16ebs16 </th><th>mx4 </th><th>mx6 </th><th>mx9 </th><th>mx6/mx6b </th><th>mxint8_ebs{8,16,32} </th><th>mxfp{4,6,8} </th></tr>
 <tr>
-<td>XDNA2 </td><td>32/64/128/256 </td><td>32/64/128/256 </td><td></td><td></td><td></td></tr>
+<td>XDNA2 </td><td>32/64/128/256 </td><td>32/64/128/256 </td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
 <tr>
-<td>AIE-MLv2 </td><td></td><td></td><td>64<sup>1</sup>/128/256 </td><td>64<sup>1</sup>/128/256 </td><td>64/128/256 </td></tr>
+<td>AIE-MLv2 </td><td></td><td></td><td>64<sup>1</sup>/128/256 </td><td>64<sup>1</sup>/128/256 </td><td>64/128/256 </td><td></td><td></td><td></td></tr>
+<tr>
+<td>AIE4a </td><td></td><td></td><td></td><td></td><td></td><td>64<sup>1</sup>/128<sup>1</sup>/256 </td><td></td><td></td></tr>
+<tr>
+<td>XDNA3 </td><td></td><td></td><td></td><td></td><td></td><td></td><td>64<sup>1</sup>/128 </td><td>64<sup>1</sup>/128 </td></tr>
 </table>
 <dl class="section note"><dt>Note</dt><dd><dl class="footnote">
 <dt>1</dt>
-<dd>64 element vectors cannot be loaded from memory; they can only be extracted from larger vectors. </dd>
+<dd>Cannot be loaded from memory; they can only be extracted from larger vectors. </dd>
 </dl>
 </dd></dl>
 <p>To declare a block vector, specify the desired template parameters following the <a class="el" href="#block_vector_valid_parameters">block vector template parameters table</a>. The following example declares a vector variable with 64 elements of type <span class="tt"><a class="el" href="types_8hpp.html#structmx9">mx9</a></span>:</p>
@@ -1341,7 +1366,9 @@ template&lt;typename T&gt; </div>
 </div><div class="memdoc">
 
 <p>Applies shift-round-saturate to the elements of the accumulator and stores the result into a vector of the requested type, keeping the original values unchanged. </p>
-<dl class="section note"><dt>Note</dt><dd>On AIE-ML/XDNA1 shift values of -4, -3, and -2 are unsafe, as they will only produce correct result if truncation is selected or saturation against 0 is required.</dd></dl>
+<dl class="section note"><dt>Note</dt><dd>On AIE-ML/XDNA1 and later, SRS applies only when the destination type is narrower than the accumulator (e.g. <a class="el" href="group__group__basic__types__accum.html#structacc32" title="Tag used to request an accumulator with at least 32 bit per element.">acc32</a> to <a class="el" href="types_8hpp.html#aa918a75369e273ba410b034cd2ced87b">int16</a>, <a class="el" href="group__group__basic__types__accum.html#structacc64" title="Tag used to request an accumulator with at least 64 bit per element.">acc64</a> to <a class="el" href="types_8hpp.html#a3271a6f688eb2ba4047a2982ff49919a">int32</a>). Same-width conversion (<a class="el" href="group__group__basic__types__accum.html#structacc32" title="Tag used to request an accumulator with at least 32 bit per element.">acc32</a> to int32/uint32) is a bit-cast: shift, rounding, and saturation are ignored. Use a wider accumulator if SRS is required, e.g. mul&lt;acc64&gt;(...).to_vector&lt;int32&gt;(shift). </dd>
+<dd>
+On AIE-ML/XDNA1 shift values of -4, -3, and -2 are unsafe, as they will only produce correct result if truncation is selected or saturation against 0 is required.</dd></dl>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">shift</td><td>Number of bits that need to be downshifted. </td></tr>
@@ -1385,6 +1412,8 @@ template&lt;typename T&gt; </div>
 <p>Applies shift-round-saturate to the elements of the accumulator and stores the result into a vector of the type and signedness requested. </p>
 <p>The original values are left unchanged.</p>
 <dl class="section note"><dt>Note</dt><dd>Currently functional on AIE-ML/XDNA1 or later architectures only. </dd>
+<dd>
+On AIE-ML/XDNA1 and later, SRS applies only when the destination type is narrower than the accumulator (e.g. <a class="el" href="group__group__basic__types__accum.html#structacc32" title="Tag used to request an accumulator with at least 32 bit per element.">acc32</a> to <a class="el" href="types_8hpp.html#aa918a75369e273ba410b034cd2ced87b">int16</a>, <a class="el" href="group__group__basic__types__accum.html#structacc64" title="Tag used to request an accumulator with at least 64 bit per element.">acc64</a> to <a class="el" href="types_8hpp.html#a3271a6f688eb2ba4047a2982ff49919a">int32</a>). Same-width conversion (<a class="el" href="group__group__basic__types__accum.html#structacc32" title="Tag used to request an accumulator with at least 32 bit per element.">acc32</a> to int32/uint32) is a bit-cast: shift, rounding, and saturation are ignored. Use a wider accumulator if SRS is required, e.g. mul&lt;acc64&gt;(...).to_vector_sign&lt;int32&gt;(v_sign, shift). </dd>
 <dd>
 On AIE-ML/XDNA1 shift values of -4, -3, and -2 are unsafe, as they will only produce correct result if truncation is selected or saturation against 0 is required.</dd></dl>
 <dl class="params"><dt>Parameters</dt><dd>
@@ -3281,6 +3310,10 @@ requires (ElemsIn == Elems / 2 || ElemsIn == Elems)</td></tr>
 <tr class="memdesc:a4c7c8aa2e1b695a2393dda911b18a250"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns true if the element type is an integer.  <br /></td></tr>
 <tr class="memitem:a02b21ee2a58616c73345bd12047e3415" id="r_a02b21ee2a58616c73345bd12047e3415"><td class="memItemLeft" align="right" valign="top">static constexpr bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a02b21ee2a58616c73345bd12047e3415">is_signed</a> ()</td></tr>
 <tr class="memdesc:a02b21ee2a58616c73345bd12047e3415"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns true if the element type is signed.  <br /></td></tr>
+<tr class="memitem:accf16348dc56cd8e7b350d0743a8bb85" id="r_accf16348dc56cd8e7b350d0743a8bb85"><td class="memItemLeft" align="right" valign="top">static constexpr unsigned&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#accf16348dc56cd8e7b350d0743a8bb85">mask_group_elems</a> ()</td></tr>
+<tr class="memdesc:accf16348dc56cd8e7b350d0743a8bb85"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the number of elements described by a single mask in memory.  <br /></td></tr>
+<tr class="memitem:ac22648f30296b79f1e23c6ce8470aff6" id="r_ac22648f30296b79f1e23c6ce8470aff6"><td class="memItemLeft" align="right" valign="top">static constexpr unsigned&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac22648f30296b79f1e23c6ce8470aff6">mask_groups</a> ()</td></tr>
+<tr class="memdesc:ac22648f30296b79f1e23c6ce8470aff6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the number of (mask, data) groups the vector occupies in memory.  <br /></td></tr>
 <tr class="memitem:acc553b470e0f534b5b687650c4dbfeca" id="r_acc553b470e0f534b5b687650c4dbfeca"><td class="memItemLeft" align="right" valign="top">static constexpr unsigned&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acc553b470e0f534b5b687650c4dbfeca">memory_bytes</a> ()</td></tr>
 <tr class="memitem:af05e525453c3b497b34edf9bb9e2eabf" id="r_af05e525453c3b497b34edf9bb9e2eabf"><td class="memItemLeft" align="right" valign="top">static constexpr unsigned&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af05e525453c3b497b34edf9bb9e2eabf">size</a> ()</td></tr>
 <tr class="memdesc:af05e525453c3b497b34edf9bb9e2eabf"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the number of elements in the vector.  <br /></td></tr>
@@ -3764,6 +3797,64 @@ template&lt;ElemBaseType T, unsigned Elems&gt; </div>
 </div><div class="memdoc">
 
 <p>Returns true if the element type is signed. </p>
+
+</div>
+</div>
+<a id="accf16348dc56cd8e7b350d0743a8bb85" name="accf16348dc56cd8e7b350d0743a8bb85"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#accf16348dc56cd8e7b350d0743a8bb85">&#9670;&#160;</a></span>mask_group_elems()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;ElemBaseType T, unsigned Elems&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">constexpr unsigned <a class="el" href="#classaie_1_1sparse__vector">aie::sparse_vector</a>&lt; T, Elems &gt;::mask_group_elems </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel static">static</span><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Returns the number of elements described by a single mask in memory. </p>
+
+</div>
+</div>
+<a id="ac22648f30296b79f1e23c6ce8470aff6" name="ac22648f30296b79f1e23c6ce8470aff6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac22648f30296b79f1e23c6ce8470aff6">&#9670;&#160;</a></span>mask_groups()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;ElemBaseType T, unsigned Elems&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">constexpr unsigned <a class="el" href="#classaie_1_1sparse__vector">aie::sparse_vector</a>&lt; T, Elems &gt;::mask_groups </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel static">static</span><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Returns the number of (mask, data) groups the vector occupies in memory. </p>
 
 </div>
 </div>
@@ -4996,7 +5087,7 @@ requires (std::is_same_v&lt;aie_dm_resource_remove_t&lt;T2&gt;, <a class="el" hr
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">ptr</td><td>Pointer to the location of the values in memory. </td></tr>
-    <tr><td class="paramname">aligned_elems</td><td>Number of elements ptr is aligned to. </td></tr>
+    <tr><td class="paramname">aligned_elems</td><td>Number of elements <code>ptr</code> is guaranteed to be aligned to. Performance hint only: the result is unchanged, but on AIE (AIE1) an insufficient value forces a slow scalar load instead of a vectorized one, greatly increasing the initiation interval (II) of pipelined loops; on AIE-ML and later it has little to no effect. Passing a value larger than the actual alignment is undefined behaviour. </td></tr>
   </table>
   </dd>
 </dl>
@@ -5411,7 +5502,7 @@ requires (std::is_same_v&lt;aie_dm_resource_remove_t&lt;T2&gt;, <a class="el" hr
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">ptr</td><td>Pointer to the location where the vector contents must be written in memory. </td></tr>
-    <tr><td class="paramname">aligned_elems</td><td>Number of elements ptr is aligned to. </td></tr>
+    <tr><td class="paramname">aligned_elems</td><td>Number of elements <code>ptr</code> is guaranteed to be aligned to. Performance hint only: the data written is unchanged, but on AIE (AIE1) an insufficient value forces a slow scalar store instead of a vectorized one, greatly increasing the initiation interval (II) of pipelined loops; on AIE-ML and later it has little to no effect. Passing a value larger than the actual alignment is undefined behaviour. </td></tr>
   </table>
   </dd>
 </dl>
@@ -5662,24 +5753,30 @@ class aie::vector_elem_const_ref&lt; T, N &gt;</div><p>Reference to immutable ve
 <tr class="memdesc:aea6b5498026fdc9f3bc6a2e415a0bf9b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Access the element value.  <br /></td></tr>
 <tr class="memitem:a43822ca556ecc5cb154321155066bbc9" id="r_a43822ca556ecc5cb154321155066bbc9"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a43822ca556ecc5cb154321155066bbc9">operator value_type</a> () const</td></tr>
 <tr class="memdesc:a43822ca556ecc5cb154321155066bbc9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Cast operator.  <br /></td></tr>
-<tr class="memitem:a621ef338acb315b78b6e53c439543e94" id="r_a621ef338acb315b78b6e53c439543e94"><td class="memTemplParams" colspan="2">template&lt;typename T2&gt; </td></tr>
-<tr class="memitem:a621ef338acb315b78b6e53c439543e94 template"><td class="memItemLeft" align="right" valign="top">constexpr bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a621ef338acb315b78b6e53c439543e94">operator!=</a> (T2 v) const</td></tr>
-<tr class="memdesc:a621ef338acb315b78b6e53c439543e94"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compares element value with another.  <br /></td></tr>
-<tr class="memitem:a7405aebe1766e198da282e0d0666ebce" id="r_a7405aebe1766e198da282e0d0666ebce"><td class="memTemplParams" colspan="2">template&lt;typename T2&gt; </td></tr>
-<tr class="memitem:a7405aebe1766e198da282e0d0666ebce template"><td class="memItemLeft" align="right" valign="top">constexpr bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7405aebe1766e198da282e0d0666ebce">operator&lt;</a> (T2 v) const</td></tr>
-<tr class="memdesc:a7405aebe1766e198da282e0d0666ebce"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compares element value with another.  <br /></td></tr>
-<tr class="memitem:a4973aec3d107bfa6165443f0891435dd" id="r_a4973aec3d107bfa6165443f0891435dd"><td class="memTemplParams" colspan="2">template&lt;typename T2&gt; </td></tr>
-<tr class="memitem:a4973aec3d107bfa6165443f0891435dd template"><td class="memItemLeft" align="right" valign="top">constexpr bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4973aec3d107bfa6165443f0891435dd">operator&lt;=</a> (T v) const</td></tr>
-<tr class="memdesc:a4973aec3d107bfa6165443f0891435dd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compares element value with another.  <br /></td></tr>
-<tr class="memitem:a0dce1f42bf019b0b79da95614eff70ee" id="r_a0dce1f42bf019b0b79da95614eff70ee"><td class="memTemplParams" colspan="2">template&lt;typename T2&gt; </td></tr>
-<tr class="memitem:a0dce1f42bf019b0b79da95614eff70ee template"><td class="memItemLeft" align="right" valign="top">constexpr bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0dce1f42bf019b0b79da95614eff70ee">operator==</a> (T2 v) const</td></tr>
-<tr class="memdesc:a0dce1f42bf019b0b79da95614eff70ee"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compares element value with another.  <br /></td></tr>
-<tr class="memitem:ac81fdf69f1485d713f43bf8a6d2513a8" id="r_ac81fdf69f1485d713f43bf8a6d2513a8"><td class="memTemplParams" colspan="2">template&lt;typename T2&gt; </td></tr>
-<tr class="memitem:ac81fdf69f1485d713f43bf8a6d2513a8 template"><td class="memItemLeft" align="right" valign="top">constexpr bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac81fdf69f1485d713f43bf8a6d2513a8">operator&gt;</a> (T2 v) const</td></tr>
-<tr class="memdesc:ac81fdf69f1485d713f43bf8a6d2513a8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compares element value with another.  <br /></td></tr>
-<tr class="memitem:a8ba37d44e3d3e83f012f9a58d2be97eb" id="r_a8ba37d44e3d3e83f012f9a58d2be97eb"><td class="memTemplParams" colspan="2">template&lt;typename T2&gt; </td></tr>
-<tr class="memitem:a8ba37d44e3d3e83f012f9a58d2be97eb template"><td class="memItemLeft" align="right" valign="top">constexpr bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8ba37d44e3d3e83f012f9a58d2be97eb">operator&gt;=</a> (T2 v) const</td></tr>
-<tr class="memdesc:a8ba37d44e3d3e83f012f9a58d2be97eb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compares element value with another.  <br /></td></tr>
+<tr class="memitem:a99eb47380cd1ee6e7f3a45251e011168" id="r_a99eb47380cd1ee6e7f3a45251e011168"><td class="memTemplParams" colspan="2">template&lt;typename T2&gt; <br />
+requires (std::is_convertible_v&lt;T2, <a class="el" href="#acdbe28b9176d9899df57d4dd30b9a139">value_type</a>&gt;)</td></tr>
+<tr class="memitem:a99eb47380cd1ee6e7f3a45251e011168 template"><td class="memItemLeft" align="right" valign="top">constexpr bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a99eb47380cd1ee6e7f3a45251e011168">operator!=</a> (T2 v) const</td></tr>
+<tr class="memdesc:a99eb47380cd1ee6e7f3a45251e011168"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compares element value with another.  <br /></td></tr>
+<tr class="memitem:aecff3a94a8b199edc12667f35fb02730" id="r_aecff3a94a8b199edc12667f35fb02730"><td class="memTemplParams" colspan="2">template&lt;typename T2&gt; <br />
+requires (std::is_convertible_v&lt;T2, <a class="el" href="#acdbe28b9176d9899df57d4dd30b9a139">value_type</a>&gt;)</td></tr>
+<tr class="memitem:aecff3a94a8b199edc12667f35fb02730 template"><td class="memItemLeft" align="right" valign="top">constexpr bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aecff3a94a8b199edc12667f35fb02730">operator&lt;</a> (T2 v) const</td></tr>
+<tr class="memdesc:aecff3a94a8b199edc12667f35fb02730"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compares element value with another.  <br /></td></tr>
+<tr class="memitem:ac06dfa1c7039e01f58857ed9d31d8dd6" id="r_ac06dfa1c7039e01f58857ed9d31d8dd6"><td class="memTemplParams" colspan="2">template&lt;typename T2&gt; <br />
+requires (std::is_convertible_v&lt;T2, <a class="el" href="#acdbe28b9176d9899df57d4dd30b9a139">value_type</a>&gt;)</td></tr>
+<tr class="memitem:ac06dfa1c7039e01f58857ed9d31d8dd6 template"><td class="memItemLeft" align="right" valign="top">constexpr bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac06dfa1c7039e01f58857ed9d31d8dd6">operator&lt;=</a> (T2 v) const</td></tr>
+<tr class="memdesc:ac06dfa1c7039e01f58857ed9d31d8dd6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compares element value with another.  <br /></td></tr>
+<tr class="memitem:a84c2e93bb02962f99a57945dbc8183e5" id="r_a84c2e93bb02962f99a57945dbc8183e5"><td class="memTemplParams" colspan="2">template&lt;typename T2&gt; <br />
+requires (std::is_convertible_v&lt;T2, <a class="el" href="#acdbe28b9176d9899df57d4dd30b9a139">value_type</a>&gt;)</td></tr>
+<tr class="memitem:a84c2e93bb02962f99a57945dbc8183e5 template"><td class="memItemLeft" align="right" valign="top">constexpr bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a84c2e93bb02962f99a57945dbc8183e5">operator==</a> (T2 v) const</td></tr>
+<tr class="memdesc:a84c2e93bb02962f99a57945dbc8183e5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compares element value with another.  <br /></td></tr>
+<tr class="memitem:a90ff8f43348b27a649d04d5b4ff61838" id="r_a90ff8f43348b27a649d04d5b4ff61838"><td class="memTemplParams" colspan="2">template&lt;typename T2&gt; <br />
+requires (std::is_convertible_v&lt;T2, <a class="el" href="#acdbe28b9176d9899df57d4dd30b9a139">value_type</a>&gt;)</td></tr>
+<tr class="memitem:a90ff8f43348b27a649d04d5b4ff61838 template"><td class="memItemLeft" align="right" valign="top">constexpr bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a90ff8f43348b27a649d04d5b4ff61838">operator&gt;</a> (T2 v) const</td></tr>
+<tr class="memdesc:a90ff8f43348b27a649d04d5b4ff61838"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compares element value with another.  <br /></td></tr>
+<tr class="memitem:a11afcd18d88f7847ebe73dcfa175f7bf" id="r_a11afcd18d88f7847ebe73dcfa175f7bf"><td class="memTemplParams" colspan="2">template&lt;typename T2&gt; <br />
+requires (std::is_convertible_v&lt;T2, <a class="el" href="#acdbe28b9176d9899df57d4dd30b9a139">value_type</a>&gt;)</td></tr>
+<tr class="memitem:a11afcd18d88f7847ebe73dcfa175f7bf template"><td class="memItemLeft" align="right" valign="top">constexpr bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a11afcd18d88f7847ebe73dcfa175f7bf">operator&gt;=</a> (T2 v) const</td></tr>
+<tr class="memdesc:a11afcd18d88f7847ebe73dcfa175f7bf"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compares element value with another.  <br /></td></tr>
 <tr><td colspan="2"><h3>Public Attributes</h3></td></tr>
 <tr class="memitem:a2dc80f43e6f96878acd7e492445cb236" id="r_a2dc80f43e6f96878acd7e492445cb236"><td class="memItemLeft" align="right" valign="top">unsigned&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2dc80f43e6f96878acd7e492445cb236">offset</a></td></tr>
 <tr class="memdesc:a2dc80f43e6f96878acd7e492445cb236"><td class="mdescLeft">&#160;</td><td class="mdescRight">The position within a vector where the element is located.  <br /></td></tr>
@@ -5825,15 +5922,16 @@ template&lt;ElemBaseType T, unsigned N&gt; </div>
 
 </div>
 </div>
-<a id="a621ef338acb315b78b6e53c439543e94" name="a621ef338acb315b78b6e53c439543e94"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a621ef338acb315b78b6e53c439543e94">&#9670;&#160;</a></span>operator!=()</h2>
+<a id="a99eb47380cd1ee6e7f3a45251e011168" name="a99eb47380cd1ee6e7f3a45251e011168"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a99eb47380cd1ee6e7f3a45251e011168">&#9670;&#160;</a></span>operator!=()</h2>
 
 <div class="memitem">
 <div class="memproto">
 <div class="memtemplate">
 template&lt;ElemBaseType T, unsigned N&gt; </div>
 <div class="memtemplate">
-template&lt;typename T2&gt; </div>
+template&lt;typename T2&gt; <br />
+requires (std::is_convertible_v&lt;T2, <a class="el" href="#acdbe28b9176d9899df57d4dd30b9a139">value_type</a>&gt;)</div>
 <table class="mlabels">
   <tr>
   <td class="mlabels-left">
@@ -5856,15 +5954,16 @@ template&lt;typename T2&gt; </div>
 
 </div>
 </div>
-<a id="a7405aebe1766e198da282e0d0666ebce" name="a7405aebe1766e198da282e0d0666ebce"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a7405aebe1766e198da282e0d0666ebce">&#9670;&#160;</a></span>operator&lt;()</h2>
+<a id="aecff3a94a8b199edc12667f35fb02730" name="aecff3a94a8b199edc12667f35fb02730"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aecff3a94a8b199edc12667f35fb02730">&#9670;&#160;</a></span>operator&lt;()</h2>
 
 <div class="memitem">
 <div class="memproto">
 <div class="memtemplate">
 template&lt;ElemBaseType T, unsigned N&gt; </div>
 <div class="memtemplate">
-template&lt;typename T2&gt; </div>
+template&lt;typename T2&gt; <br />
+requires (std::is_convertible_v&lt;T2, <a class="el" href="#acdbe28b9176d9899df57d4dd30b9a139">value_type</a>&gt;)</div>
 <table class="mlabels">
   <tr>
   <td class="mlabels-left">
@@ -5887,15 +5986,16 @@ template&lt;typename T2&gt; </div>
 
 </div>
 </div>
-<a id="a4973aec3d107bfa6165443f0891435dd" name="a4973aec3d107bfa6165443f0891435dd"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a4973aec3d107bfa6165443f0891435dd">&#9670;&#160;</a></span>operator&lt;=()</h2>
+<a id="ac06dfa1c7039e01f58857ed9d31d8dd6" name="ac06dfa1c7039e01f58857ed9d31d8dd6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac06dfa1c7039e01f58857ed9d31d8dd6">&#9670;&#160;</a></span>operator&lt;=()</h2>
 
 <div class="memitem">
 <div class="memproto">
 <div class="memtemplate">
 template&lt;ElemBaseType T, unsigned N&gt; </div>
 <div class="memtemplate">
-template&lt;typename T2&gt; </div>
+template&lt;typename T2&gt; <br />
+requires (std::is_convertible_v&lt;T2, <a class="el" href="#acdbe28b9176d9899df57d4dd30b9a139">value_type</a>&gt;)</div>
 <table class="mlabels">
   <tr>
   <td class="mlabels-left">
@@ -5903,7 +6003,7 @@ template&lt;typename T2&gt; </div>
         <tr>
           <td class="memname">bool <a class="el" href="#classaie_1_1vector__elem__const__ref">aie::vector_elem_const_ref</a>&lt; T, N &gt;::operator&lt;= </td>
           <td>(</td>
-          <td class="paramtype">T</td>          <td class="paramname"><span class="paramname"><em>v</em></span></td><td>)</td>
+          <td class="paramtype">T2</td>          <td class="paramname"><span class="paramname"><em>v</em></span></td><td>)</td>
           <td> const</td>
         </tr>
       </table>
@@ -5918,15 +6018,16 @@ template&lt;typename T2&gt; </div>
 
 </div>
 </div>
-<a id="a0dce1f42bf019b0b79da95614eff70ee" name="a0dce1f42bf019b0b79da95614eff70ee"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a0dce1f42bf019b0b79da95614eff70ee">&#9670;&#160;</a></span>operator==()</h2>
+<a id="a84c2e93bb02962f99a57945dbc8183e5" name="a84c2e93bb02962f99a57945dbc8183e5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a84c2e93bb02962f99a57945dbc8183e5">&#9670;&#160;</a></span>operator==()</h2>
 
 <div class="memitem">
 <div class="memproto">
 <div class="memtemplate">
 template&lt;ElemBaseType T, unsigned N&gt; </div>
 <div class="memtemplate">
-template&lt;typename T2&gt; </div>
+template&lt;typename T2&gt; <br />
+requires (std::is_convertible_v&lt;T2, <a class="el" href="#acdbe28b9176d9899df57d4dd30b9a139">value_type</a>&gt;)</div>
 <table class="mlabels">
   <tr>
   <td class="mlabels-left">
@@ -5949,15 +6050,16 @@ template&lt;typename T2&gt; </div>
 
 </div>
 </div>
-<a id="ac81fdf69f1485d713f43bf8a6d2513a8" name="ac81fdf69f1485d713f43bf8a6d2513a8"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ac81fdf69f1485d713f43bf8a6d2513a8">&#9670;&#160;</a></span>operator&gt;()</h2>
+<a id="a90ff8f43348b27a649d04d5b4ff61838" name="a90ff8f43348b27a649d04d5b4ff61838"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a90ff8f43348b27a649d04d5b4ff61838">&#9670;&#160;</a></span>operator&gt;()</h2>
 
 <div class="memitem">
 <div class="memproto">
 <div class="memtemplate">
 template&lt;ElemBaseType T, unsigned N&gt; </div>
 <div class="memtemplate">
-template&lt;typename T2&gt; </div>
+template&lt;typename T2&gt; <br />
+requires (std::is_convertible_v&lt;T2, <a class="el" href="#acdbe28b9176d9899df57d4dd30b9a139">value_type</a>&gt;)</div>
 <table class="mlabels">
   <tr>
   <td class="mlabels-left">
@@ -5980,15 +6082,16 @@ template&lt;typename T2&gt; </div>
 
 </div>
 </div>
-<a id="a8ba37d44e3d3e83f012f9a58d2be97eb" name="a8ba37d44e3d3e83f012f9a58d2be97eb"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a8ba37d44e3d3e83f012f9a58d2be97eb">&#9670;&#160;</a></span>operator&gt;=()</h2>
+<a id="a11afcd18d88f7847ebe73dcfa175f7bf" name="a11afcd18d88f7847ebe73dcfa175f7bf"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a11afcd18d88f7847ebe73dcfa175f7bf">&#9670;&#160;</a></span>operator&gt;=()</h2>
 
 <div class="memitem">
 <div class="memproto">
 <div class="memtemplate">
 template&lt;ElemBaseType T, unsigned N&gt; </div>
 <div class="memtemplate">
-template&lt;typename T2&gt; </div>
+template&lt;typename T2&gt; <br />
+requires (std::is_convertible_v&lt;T2, <a class="el" href="#acdbe28b9176d9899df57d4dd30b9a139">value_type</a>&gt;)</div>
 <table class="mlabels">
   <tr>
   <td class="mlabels-left">
@@ -6083,30 +6186,36 @@ class aie::vector_elem_ref&lt; T, N &gt;</div><p>Reference to vector element. </
 <tr class="memdesc:acd39ca169cad9fa5b03c283af37d07c6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Access the element value.  <br /></td></tr>
 <tr class="memitem:a3383e049195721c0eb1708d0251886f5" id="r_a3383e049195721c0eb1708d0251886f5"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3383e049195721c0eb1708d0251886f5">operator value_type</a> () const</td></tr>
 <tr class="memdesc:a3383e049195721c0eb1708d0251886f5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Cast operator.  <br /></td></tr>
-<tr class="memitem:a15fe6d53676cfaad328d389f326120b3" id="r_a15fe6d53676cfaad328d389f326120b3"><td class="memTemplParams" colspan="2">template&lt;typename T2&gt; </td></tr>
-<tr class="memitem:a15fe6d53676cfaad328d389f326120b3 template"><td class="memItemLeft" align="right" valign="top">constexpr bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a15fe6d53676cfaad328d389f326120b3">operator!=</a> (T2 v) const</td></tr>
-<tr class="memdesc:a15fe6d53676cfaad328d389f326120b3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compares element value with another.  <br /></td></tr>
-<tr class="memitem:a0dbfc3b79ed5f47178bbef072aa2f1ef" id="r_a0dbfc3b79ed5f47178bbef072aa2f1ef"><td class="memTemplParams" colspan="2">template&lt;typename T2&gt; </td></tr>
-<tr class="memitem:a0dbfc3b79ed5f47178bbef072aa2f1ef template"><td class="memItemLeft" align="right" valign="top">constexpr bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0dbfc3b79ed5f47178bbef072aa2f1ef">operator&lt;</a> (T2 v) const</td></tr>
-<tr class="memdesc:a0dbfc3b79ed5f47178bbef072aa2f1ef"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compares element value with another.  <br /></td></tr>
-<tr class="memitem:a1e4ec2516e6406e6c4def900021caeae" id="r_a1e4ec2516e6406e6c4def900021caeae"><td class="memTemplParams" colspan="2">template&lt;typename T2&gt; </td></tr>
-<tr class="memitem:a1e4ec2516e6406e6c4def900021caeae template"><td class="memItemLeft" align="right" valign="top">constexpr bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1e4ec2516e6406e6c4def900021caeae">operator&lt;=</a> (T v) const</td></tr>
-<tr class="memdesc:a1e4ec2516e6406e6c4def900021caeae"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compares element value with another.  <br /></td></tr>
+<tr class="memitem:aa762ce5edf80a61be5dacb66d5c4d431" id="r_aa762ce5edf80a61be5dacb66d5c4d431"><td class="memTemplParams" colspan="2">template&lt;typename T2&gt; <br />
+requires (std::is_convertible_v&lt;T2, <a class="el" href="#a9810355a220b6482513bf8babfa47307">value_type</a>&gt;)</td></tr>
+<tr class="memitem:aa762ce5edf80a61be5dacb66d5c4d431 template"><td class="memItemLeft" align="right" valign="top">constexpr bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa762ce5edf80a61be5dacb66d5c4d431">operator!=</a> (T2 v) const</td></tr>
+<tr class="memdesc:aa762ce5edf80a61be5dacb66d5c4d431"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compares element value with another.  <br /></td></tr>
+<tr class="memitem:a871c8b0ee119542054422242af484adc" id="r_a871c8b0ee119542054422242af484adc"><td class="memTemplParams" colspan="2">template&lt;typename T2&gt; <br />
+requires (std::is_convertible_v&lt;T2, <a class="el" href="#a9810355a220b6482513bf8babfa47307">value_type</a>&gt;)</td></tr>
+<tr class="memitem:a871c8b0ee119542054422242af484adc template"><td class="memItemLeft" align="right" valign="top">constexpr bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a871c8b0ee119542054422242af484adc">operator&lt;</a> (T2 v) const</td></tr>
+<tr class="memdesc:a871c8b0ee119542054422242af484adc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compares element value with another.  <br /></td></tr>
+<tr class="memitem:aca684b6c01fb71ab26391c98fcd0b007" id="r_aca684b6c01fb71ab26391c98fcd0b007"><td class="memTemplParams" colspan="2">template&lt;typename T2&gt; <br />
+requires (std::is_convertible_v&lt;T2, <a class="el" href="#a9810355a220b6482513bf8babfa47307">value_type</a>&gt;)</td></tr>
+<tr class="memitem:aca684b6c01fb71ab26391c98fcd0b007 template"><td class="memItemLeft" align="right" valign="top">constexpr bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aca684b6c01fb71ab26391c98fcd0b007">operator&lt;=</a> (T2 v) const</td></tr>
+<tr class="memdesc:aca684b6c01fb71ab26391c98fcd0b007"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compares element value with another.  <br /></td></tr>
 <tr class="memitem:aabcd0b4d6ceb847d5d706968e1bf0a0c" id="r_aabcd0b4d6ceb847d5d706968e1bf0a0c"><td class="memItemLeft" align="right" valign="top">vector_elem_ref &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aabcd0b4d6ceb847d5d706968e1bf0a0c">operator=</a> (const <a class="el" href="#a9810355a220b6482513bf8babfa47307">value_type</a> &amp;v)</td></tr>
 <tr class="memdesc:aabcd0b4d6ceb847d5d706968e1bf0a0c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Assignment operator.  <br /></td></tr>
 <tr class="memitem:ac6c2adfd9272b95ad45c50676f716368" id="r_ac6c2adfd9272b95ad45c50676f716368"><td class="memItemLeft" align="right" valign="top">vector_elem_ref &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac6c2adfd9272b95ad45c50676f716368">operator=</a> (const <a class="el" href="#classaie_1_1vector__elem__const__ref">vector_elem_const_ref</a>&lt; T, N &gt; &amp;v)</td></tr>
 <tr class="memdesc:ac6c2adfd9272b95ad45c50676f716368"><td class="mdescLeft">&#160;</td><td class="mdescRight">Assignment operator.  <br /></td></tr>
 <tr class="memitem:aafb3c2048c9ca494039690f37d633e50" id="r_aafb3c2048c9ca494039690f37d633e50"><td class="memItemLeft" align="right" valign="top">vector_elem_ref &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aafb3c2048c9ca494039690f37d633e50">operator=</a> (const vector_elem_ref&lt; T, N &gt; &amp;v)</td></tr>
 <tr class="memdesc:aafb3c2048c9ca494039690f37d633e50"><td class="mdescLeft">&#160;</td><td class="mdescRight">Assignment operator.  <br /></td></tr>
-<tr class="memitem:aba533303ffee4d69b1d5b3bc875a0995" id="r_aba533303ffee4d69b1d5b3bc875a0995"><td class="memTemplParams" colspan="2">template&lt;typename T2&gt; </td></tr>
-<tr class="memitem:aba533303ffee4d69b1d5b3bc875a0995 template"><td class="memItemLeft" align="right" valign="top">constexpr bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aba533303ffee4d69b1d5b3bc875a0995">operator==</a> (T2 v) const</td></tr>
-<tr class="memdesc:aba533303ffee4d69b1d5b3bc875a0995"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compares element value with another.  <br /></td></tr>
-<tr class="memitem:a2273c51b0b6975f395e90f67247c4fed" id="r_a2273c51b0b6975f395e90f67247c4fed"><td class="memTemplParams" colspan="2">template&lt;typename T2&gt; </td></tr>
-<tr class="memitem:a2273c51b0b6975f395e90f67247c4fed template"><td class="memItemLeft" align="right" valign="top">constexpr bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2273c51b0b6975f395e90f67247c4fed">operator&gt;</a> (T2 v) const</td></tr>
-<tr class="memdesc:a2273c51b0b6975f395e90f67247c4fed"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compares element value with another.  <br /></td></tr>
-<tr class="memitem:a2b9a09cce89d909e1aa4a183a9a3065c" id="r_a2b9a09cce89d909e1aa4a183a9a3065c"><td class="memTemplParams" colspan="2">template&lt;typename T2&gt; </td></tr>
-<tr class="memitem:a2b9a09cce89d909e1aa4a183a9a3065c template"><td class="memItemLeft" align="right" valign="top">constexpr bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2b9a09cce89d909e1aa4a183a9a3065c">operator&gt;=</a> (T2 v) const</td></tr>
-<tr class="memdesc:a2b9a09cce89d909e1aa4a183a9a3065c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compares element value with another.  <br /></td></tr>
+<tr class="memitem:a48e56b3a6882cae3dceb7ef9dbb11189" id="r_a48e56b3a6882cae3dceb7ef9dbb11189"><td class="memTemplParams" colspan="2">template&lt;typename T2&gt; <br />
+requires (std::is_convertible_v&lt;T2, <a class="el" href="#a9810355a220b6482513bf8babfa47307">value_type</a>&gt;)</td></tr>
+<tr class="memitem:a48e56b3a6882cae3dceb7ef9dbb11189 template"><td class="memItemLeft" align="right" valign="top">constexpr bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a48e56b3a6882cae3dceb7ef9dbb11189">operator==</a> (T2 v) const</td></tr>
+<tr class="memdesc:a48e56b3a6882cae3dceb7ef9dbb11189"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compares element value with another.  <br /></td></tr>
+<tr class="memitem:a177c4a68896fe41b704a7952ed3650fb" id="r_a177c4a68896fe41b704a7952ed3650fb"><td class="memTemplParams" colspan="2">template&lt;typename T2&gt; <br />
+requires (std::is_convertible_v&lt;T2, <a class="el" href="#a9810355a220b6482513bf8babfa47307">value_type</a>&gt;)</td></tr>
+<tr class="memitem:a177c4a68896fe41b704a7952ed3650fb template"><td class="memItemLeft" align="right" valign="top">constexpr bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a177c4a68896fe41b704a7952ed3650fb">operator&gt;</a> (T2 v) const</td></tr>
+<tr class="memdesc:a177c4a68896fe41b704a7952ed3650fb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compares element value with another.  <br /></td></tr>
+<tr class="memitem:a73176bc6b3890e150d18421fb4f0ee0e" id="r_a73176bc6b3890e150d18421fb4f0ee0e"><td class="memTemplParams" colspan="2">template&lt;typename T2&gt; <br />
+requires (std::is_convertible_v&lt;T2, <a class="el" href="#a9810355a220b6482513bf8babfa47307">value_type</a>&gt;)</td></tr>
+<tr class="memitem:a73176bc6b3890e150d18421fb4f0ee0e template"><td class="memItemLeft" align="right" valign="top">constexpr bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a73176bc6b3890e150d18421fb4f0ee0e">operator&gt;=</a> (T2 v) const</td></tr>
+<tr class="memdesc:a73176bc6b3890e150d18421fb4f0ee0e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compares element value with another.  <br /></td></tr>
 <tr><td colspan="2"><h3>Public Attributes</h3></td></tr>
 <tr class="memitem:a17da886a792f5b9e2724130f75bc2b98" id="r_a17da886a792f5b9e2724130f75bc2b98"><td class="memItemLeft" align="right" valign="top">unsigned&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a17da886a792f5b9e2724130f75bc2b98">offset</a></td></tr>
 <tr class="memitem:abc4332fc1c232474af0e0cbda01abe6c" id="r_abc4332fc1c232474af0e0cbda01abe6c"><td class="memItemLeft" align="right" valign="top"><a class="el" href="#a34ddec91e0fd525cf9ab6285aaa6c7a4">vector_type</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abc4332fc1c232474af0e0cbda01abe6c">parent</a></td></tr>
@@ -6220,15 +6329,16 @@ template&lt;ElemBaseType T, unsigned N&gt; </div>
 
 </div>
 </div>
-<a id="a15fe6d53676cfaad328d389f326120b3" name="a15fe6d53676cfaad328d389f326120b3"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a15fe6d53676cfaad328d389f326120b3">&#9670;&#160;</a></span>operator!=()</h2>
+<a id="aa762ce5edf80a61be5dacb66d5c4d431" name="aa762ce5edf80a61be5dacb66d5c4d431"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa762ce5edf80a61be5dacb66d5c4d431">&#9670;&#160;</a></span>operator!=()</h2>
 
 <div class="memitem">
 <div class="memproto">
 <div class="memtemplate">
 template&lt;ElemBaseType T, unsigned N&gt; </div>
 <div class="memtemplate">
-template&lt;typename T2&gt; </div>
+template&lt;typename T2&gt; <br />
+requires (std::is_convertible_v&lt;T2, <a class="el" href="#a9810355a220b6482513bf8babfa47307">value_type</a>&gt;)</div>
 <table class="mlabels">
   <tr>
   <td class="mlabels-left">
@@ -6251,15 +6361,16 @@ template&lt;typename T2&gt; </div>
 
 </div>
 </div>
-<a id="a0dbfc3b79ed5f47178bbef072aa2f1ef" name="a0dbfc3b79ed5f47178bbef072aa2f1ef"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a0dbfc3b79ed5f47178bbef072aa2f1ef">&#9670;&#160;</a></span>operator&lt;()</h2>
+<a id="a871c8b0ee119542054422242af484adc" name="a871c8b0ee119542054422242af484adc"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a871c8b0ee119542054422242af484adc">&#9670;&#160;</a></span>operator&lt;()</h2>
 
 <div class="memitem">
 <div class="memproto">
 <div class="memtemplate">
 template&lt;ElemBaseType T, unsigned N&gt; </div>
 <div class="memtemplate">
-template&lt;typename T2&gt; </div>
+template&lt;typename T2&gt; <br />
+requires (std::is_convertible_v&lt;T2, <a class="el" href="#a9810355a220b6482513bf8babfa47307">value_type</a>&gt;)</div>
 <table class="mlabels">
   <tr>
   <td class="mlabels-left">
@@ -6282,15 +6393,16 @@ template&lt;typename T2&gt; </div>
 
 </div>
 </div>
-<a id="a1e4ec2516e6406e6c4def900021caeae" name="a1e4ec2516e6406e6c4def900021caeae"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a1e4ec2516e6406e6c4def900021caeae">&#9670;&#160;</a></span>operator&lt;=()</h2>
+<a id="aca684b6c01fb71ab26391c98fcd0b007" name="aca684b6c01fb71ab26391c98fcd0b007"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aca684b6c01fb71ab26391c98fcd0b007">&#9670;&#160;</a></span>operator&lt;=()</h2>
 
 <div class="memitem">
 <div class="memproto">
 <div class="memtemplate">
 template&lt;ElemBaseType T, unsigned N&gt; </div>
 <div class="memtemplate">
-template&lt;typename T2&gt; </div>
+template&lt;typename T2&gt; <br />
+requires (std::is_convertible_v&lt;T2, <a class="el" href="#a9810355a220b6482513bf8babfa47307">value_type</a>&gt;)</div>
 <table class="mlabels">
   <tr>
   <td class="mlabels-left">
@@ -6298,7 +6410,7 @@ template&lt;typename T2&gt; </div>
         <tr>
           <td class="memname">bool <a class="el" href="#classaie_1_1vector__elem__ref">aie::vector_elem_ref</a>&lt; T, N &gt;::operator&lt;= </td>
           <td>(</td>
-          <td class="paramtype">T</td>          <td class="paramname"><span class="paramname"><em>v</em></span></td><td>)</td>
+          <td class="paramtype">T2</td>          <td class="paramname"><span class="paramname"><em>v</em></span></td><td>)</td>
           <td> const</td>
         </tr>
       </table>
@@ -6403,15 +6515,16 @@ template&lt;ElemBaseType T, unsigned N&gt; </div>
 
 </div>
 </div>
-<a id="aba533303ffee4d69b1d5b3bc875a0995" name="aba533303ffee4d69b1d5b3bc875a0995"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aba533303ffee4d69b1d5b3bc875a0995">&#9670;&#160;</a></span>operator==()</h2>
+<a id="a48e56b3a6882cae3dceb7ef9dbb11189" name="a48e56b3a6882cae3dceb7ef9dbb11189"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a48e56b3a6882cae3dceb7ef9dbb11189">&#9670;&#160;</a></span>operator==()</h2>
 
 <div class="memitem">
 <div class="memproto">
 <div class="memtemplate">
 template&lt;ElemBaseType T, unsigned N&gt; </div>
 <div class="memtemplate">
-template&lt;typename T2&gt; </div>
+template&lt;typename T2&gt; <br />
+requires (std::is_convertible_v&lt;T2, <a class="el" href="#a9810355a220b6482513bf8babfa47307">value_type</a>&gt;)</div>
 <table class="mlabels">
   <tr>
   <td class="mlabels-left">
@@ -6434,15 +6547,16 @@ template&lt;typename T2&gt; </div>
 
 </div>
 </div>
-<a id="a2273c51b0b6975f395e90f67247c4fed" name="a2273c51b0b6975f395e90f67247c4fed"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a2273c51b0b6975f395e90f67247c4fed">&#9670;&#160;</a></span>operator&gt;()</h2>
+<a id="a177c4a68896fe41b704a7952ed3650fb" name="a177c4a68896fe41b704a7952ed3650fb"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a177c4a68896fe41b704a7952ed3650fb">&#9670;&#160;</a></span>operator&gt;()</h2>
 
 <div class="memitem">
 <div class="memproto">
 <div class="memtemplate">
 template&lt;ElemBaseType T, unsigned N&gt; </div>
 <div class="memtemplate">
-template&lt;typename T2&gt; </div>
+template&lt;typename T2&gt; <br />
+requires (std::is_convertible_v&lt;T2, <a class="el" href="#a9810355a220b6482513bf8babfa47307">value_type</a>&gt;)</div>
 <table class="mlabels">
   <tr>
   <td class="mlabels-left">
@@ -6465,15 +6579,16 @@ template&lt;typename T2&gt; </div>
 
 </div>
 </div>
-<a id="a2b9a09cce89d909e1aa4a183a9a3065c" name="a2b9a09cce89d909e1aa4a183a9a3065c"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a2b9a09cce89d909e1aa4a183a9a3065c">&#9670;&#160;</a></span>operator&gt;=()</h2>
+<a id="a73176bc6b3890e150d18421fb4f0ee0e" name="a73176bc6b3890e150d18421fb4f0ee0e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a73176bc6b3890e150d18421fb4f0ee0e">&#9670;&#160;</a></span>operator&gt;=()</h2>
 
 <div class="memitem">
 <div class="memproto">
 <div class="memtemplate">
 template&lt;ElemBaseType T, unsigned N&gt; </div>
 <div class="memtemplate">
-template&lt;typename T2&gt; </div>
+template&lt;typename T2&gt; <br />
+requires (std::is_convertible_v&lt;T2, <a class="el" href="#a9810355a220b6482513bf8babfa47307">value_type</a>&gt;)</div>
 <table class="mlabels">
   <tr>
   <td class="mlabels-left">

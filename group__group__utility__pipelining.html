@@ -117,15 +117,24 @@ Functions</h2></td></tr>
 <tr class="memitem:ga95aa639a2545012216470ba1916fd497" id="r_ga95aa639a2545012216470ba1916fd497"><td class="memTemplParams" colspan="2">template&lt;unsigned MinIters, <a class="el" href="#structaie_1_1loop__options">loop_options</a> Opts = loop_options{}, typename Fn&gt; </td></tr>
 <tr class="memitem:ga95aa639a2545012216470ba1916fd497 template"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga95aa639a2545012216470ba1916fd497">aie::peeled_loop</a> (unsigned count, Fn &amp;&amp;fn)</td></tr>
 <tr class="memdesc:ga95aa639a2545012216470ba1916fd497"><td class="mdescLeft">&#160;</td><td class="mdescRight">Invokes a function object a given number of times, applying peeling at the front and back of the loop.  <br /></td></tr>
+<tr class="memitem:ga0d1a1aeb16131ff84c68f2d74caf0ed7" id="r_ga0d1a1aeb16131ff84c68f2d74caf0ed7"><td class="memTemplParams" colspan="2">template&lt;unsigned MinIters, <a class="el" href="#structaie_1_1loop__options">loop_options</a> Opts = loop_options{}, bool use_post_pipelining, typename Fn&gt; </td></tr>
+<tr class="memitem:ga0d1a1aeb16131ff84c68f2d74caf0ed7 template"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga0d1a1aeb16131ff84c68f2d74caf0ed7">aie::pipelined_loop</a> (unsigned count, Fn &amp;&amp;fn)</td></tr>
+<tr class="memdesc:ga0d1a1aeb16131ff84c68f2d74caf0ed7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Invokes a function object using the selected pipeliner.  <br /></td></tr>
 <tr class="memitem:ga9f34927e63067fe91619fc39d112a1e1" id="r_ga9f34927e63067fe91619fc39d112a1e1"><td class="memTemplParams" colspan="2">template&lt;unsigned MinIters, <a class="el" href="#structaie_1_1loop__options">loop_options</a> Opts = loop_options{}, typename Fn&gt; </td></tr>
 <tr class="memitem:ga9f34927e63067fe91619fc39d112a1e1 template"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga9f34927e63067fe91619fc39d112a1e1">aie::pipelined_loop</a> (unsigned count, Fn &amp;&amp;fn)</td></tr>
 <tr class="memdesc:ga9f34927e63067fe91619fc39d112a1e1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Invokes a function object a given number of times.  <br /></td></tr>
 <tr class="memitem:ga9e2872d48b31073fd47c2141b23eba76" id="r_ga9e2872d48b31073fd47c2141b23eba76"><td class="memTemplParams" colspan="2">template&lt;unsigned MinIters, <a class="el" href="#structaie_1_1loop__options">loop_options</a> OptsFn1 = loop_options{}, <a class="el" href="#structaie_1_1loop__options">loop_options</a> OptsFn2 = loop_options{}, typename Fn1, typename Fn2&gt; </td></tr>
 <tr class="memitem:ga9e2872d48b31073fd47c2141b23eba76 template"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga9e2872d48b31073fd47c2141b23eba76">aie::pipelined_loops</a> (unsigned count, Fn1 &amp;&amp;fn1, Fn2 &amp;&amp;fn2)</td></tr>
-<tr class="memdesc:ga9e2872d48b31073fd47c2141b23eba76"><td class="mdescLeft">&#160;</td><td class="mdescRight">Invokes two function objects a given number of times.  <br /></td></tr>
+<tr class="memdesc:ga9e2872d48b31073fd47c2141b23eba76"><td class="mdescLeft">&#160;</td><td class="mdescRight">Invokes two function objects using the default pipeliner.  <br /></td></tr>
+<tr class="memitem:gae25c21b1e0e494fbb99020ca4fe12d00" id="r_gae25c21b1e0e494fbb99020ca4fe12d00"><td class="memTemplParams" colspan="2">template&lt;unsigned MinIters, <a class="el" href="#structaie_1_1loop__options">loop_options</a> OptsFn1 = loop_options{}, <a class="el" href="#structaie_1_1loop__options">loop_options</a> OptsFn2 = loop_options{}, bool use_post_pipelining, typename Fn1, typename Fn2&gt; </td></tr>
+<tr class="memitem:gae25c21b1e0e494fbb99020ca4fe12d00 template"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gae25c21b1e0e494fbb99020ca4fe12d00">aie::pipelined_loops</a> (unsigned count, Fn1 &amp;&amp;fn1, Fn2 &amp;&amp;fn2)</td></tr>
+<tr class="memdesc:gae25c21b1e0e494fbb99020ca4fe12d00"><td class="mdescLeft">&#160;</td><td class="mdescRight">Invokes two function objects a given number of times.  <br /></td></tr>
 <tr class="memitem:gaff54b7977227802eae21d085a9f41a06" id="r_gaff54b7977227802eae21d085a9f41a06"><td class="memTemplParams" colspan="2">template&lt;unsigned MinIters, <a class="el" href="#structaie_1_1loop__options">loop_options</a> OptsFn1 = loop_options{}, <a class="el" href="#structaie_1_1loop__options">loop_options</a> OptsFn2 = loop_options{}, <a class="el" href="#structaie_1_1loop__options">loop_options</a> OptsFn3 = loop_options{}, typename Fn1, typename Fn2, typename Fn3&gt; </td></tr>
 <tr class="memitem:gaff54b7977227802eae21d085a9f41a06 template"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gaff54b7977227802eae21d085a9f41a06">aie::pipelined_loops</a> (unsigned count, Fn1 &amp;&amp;fn1, Fn2 &amp;&amp;fn2, Fn3 &amp;&amp;fn3)</td></tr>
-<tr class="memdesc:gaff54b7977227802eae21d085a9f41a06"><td class="mdescLeft">&#160;</td><td class="mdescRight">Invokes 3 function objects a given number of times.  <br /></td></tr>
+<tr class="memdesc:gaff54b7977227802eae21d085a9f41a06"><td class="mdescLeft">&#160;</td><td class="mdescRight">Invokes three function objects using the default pipeliner.  <br /></td></tr>
+<tr class="memitem:gac4490e1df6bd410a68001886834252dc" id="r_gac4490e1df6bd410a68001886834252dc"><td class="memTemplParams" colspan="2">template&lt;unsigned MinIters, <a class="el" href="#structaie_1_1loop__options">loop_options</a> OptsFn1 = loop_options{}, <a class="el" href="#structaie_1_1loop__options">loop_options</a> OptsFn2 = loop_options{}, <a class="el" href="#structaie_1_1loop__options">loop_options</a> OptsFn3 = loop_options{}, bool use_post_pipelining, typename Fn1, typename Fn2, typename Fn3&gt; </td></tr>
+<tr class="memitem:gac4490e1df6bd410a68001886834252dc template"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gac4490e1df6bd410a68001886834252dc">aie::pipelined_loops</a> (unsigned count, Fn1 &amp;&amp;fn1, Fn2 &amp;&amp;fn2, Fn3 &amp;&amp;fn3)</td></tr>
+<tr class="memdesc:gac4490e1df6bd410a68001886834252dc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Invokes 3 function objects a given number of times.  <br /></td></tr>
 </table>
 <hr/><h2 id="header-inline_5Fclasses" class="groupheader">Class Documentation</h2>
 <a name="structaie_1_1loop__options" id="structaie_1_1loop__options"></a>
@@ -191,8 +200,8 @@ template&lt;unsigned MinIters, <a class="el" href="#structaie_1_1loop__options">
 <div class="fragment"><div class="line"><span class="keyword">constexpr</span> <span class="keywordtype">unsigned</span> MinIters = 8;</div>
 <div class="line"><span class="keyword">auto</span> loop_body = [&amp;](<span class="keywordtype">unsigned</span> idx){ ... };</div>
 <div class="line"><a class="code hl_function" href="#ga95aa639a2545012216470ba1916fd497">aie::peeled_loop</a>&lt;MinIters, <a class="code hl_struct" href="#structaie_1_1loop__options">aie::loop_options</a>{.peel_front = 2, .peel_back = 1}&gt;(n, loop_body);</div>
-<div class="ttc" id="agroup__group__utility__pipelining_html_ga95aa639a2545012216470ba1916fd497"><div class="ttname"><a href="#ga95aa639a2545012216470ba1916fd497">aie::peeled_loop</a></div><div class="ttdeci">void peeled_loop(unsigned count, Fn &amp;&amp;fn)</div><div class="ttdoc">Invokes a function object a given number of times, applying peeling at the front and back of the loop...</div><div class="ttdef"><b>Definition</b> utils.hpp:775</div></div>
-<div class="ttc" id="agroup__group__utility__pipelining_html_structaie_1_1loop__options"><div class="ttname"><a href="#structaie_1_1loop__options">aie::loop_options</a></div><div class="ttdoc">A structure containing options related to loop iteration peeling.</div><div class="ttdef"><b>Definition</b> utils.hpp:585</div></div>
+<div class="ttc" id="agroup__group__utility__pipelining_html_ga95aa639a2545012216470ba1916fd497"><div class="ttname"><a href="#ga95aa639a2545012216470ba1916fd497">aie::peeled_loop</a></div><div class="ttdeci">void peeled_loop(unsigned count, Fn &amp;&amp;fn)</div><div class="ttdoc">Invokes a function object a given number of times, applying peeling at the front and back of the loop...</div><div class="ttdef"><b>Definition</b> utils.hpp:814</div></div>
+<div class="ttc" id="agroup__group__utility__pipelining_html_structaie_1_1loop__options"><div class="ttname"><a href="#structaie_1_1loop__options">aie::loop_options</a></div><div class="ttdoc">A structure containing options related to loop iteration peeling.</div><div class="ttdef"><b>Definition</b> utils.hpp:595</div></div>
 </div><!-- fragment --><dl class="tparams"><dt>Template Parameters</dt><dd>
   <table class="tparams">
     <tr><td class="paramname">MinIters</td><td>Lower bound on the number of iterations of the loop body </td></tr>
@@ -210,8 +219,39 @@ template&lt;unsigned MinIters, <a class="el" href="#structaie_1_1loop__options">
 
 </div>
 </div>
+<a id="ga0d1a1aeb16131ff84c68f2d74caf0ed7" name="ga0d1a1aeb16131ff84c68f2d74caf0ed7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga0d1a1aeb16131ff84c68f2d74caf0ed7">&#9670;&#160;</a></span>pipelined_loop() <span class="overload">[1/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;unsigned MinIters, <a class="el" href="#structaie_1_1loop__options">loop_options</a> Opts = loop_options{}, bool use_post_pipelining, typename Fn&gt; </div>
+      <table class="memname">
+        <tr>
+          <td class="memname">void aie::pipelined_loop </td>
+          <td>(</td>
+          <td class="paramtype">unsigned</td>          <td class="paramname"><span class="paramname"><em>count</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">Fn &amp;&amp;</td>          <td class="paramname"><span class="paramname"><em>fn</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Invokes a function object using the selected pipeliner. </p>
+<dl class="tparams"><dt>Template Parameters</dt><dd>
+  <table class="tparams">
+    <tr><td class="paramname">use_post_pipelining</td><td>Whether to use the post-RA pipeliner in peano </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
 <a id="ga9f34927e63067fe91619fc39d112a1e1" name="ga9f34927e63067fe91619fc39d112a1e1"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ga9f34927e63067fe91619fc39d112a1e1">&#9670;&#160;</a></span>pipelined_loop()</h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ga9f34927e63067fe91619fc39d112a1e1">&#9670;&#160;</a></span>pipelined_loop() <span class="overload">[2/2]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -236,7 +276,7 @@ template&lt;unsigned MinIters, <a class="el" href="#structaie_1_1loop__options">
 <div class="fragment"><div class="line"><span class="keyword">constexpr</span> <span class="keywordtype">unsigned</span> MinIters = 8;</div>
 <div class="line"><span class="keyword">auto</span> loop_body = [&amp;](<span class="keywordtype">unsigned</span> idx){ ... };</div>
 <div class="line"><a class="code hl_function" href="#ga9f34927e63067fe91619fc39d112a1e1">aie::pipelined_loop</a>&lt;MinIters, <a class="code hl_struct" href="#structaie_1_1loop__options">aie::loop_options</a>{.peel_front = 2, .peel_back = 1}&gt;(n, loop_body);</div>
-<div class="ttc" id="agroup__group__utility__pipelining_html_ga9f34927e63067fe91619fc39d112a1e1"><div class="ttname"><a href="#ga9f34927e63067fe91619fc39d112a1e1">aie::pipelined_loop</a></div><div class="ttdeci">void pipelined_loop(unsigned count, Fn &amp;&amp;fn)</div><div class="ttdoc">Invokes a function object a given number of times.</div><div class="ttdef"><b>Definition</b> utils.hpp:749</div></div>
+<div class="ttc" id="agroup__group__utility__pipelining_html_ga9f34927e63067fe91619fc39d112a1e1"><div class="ttname"><a href="#ga9f34927e63067fe91619fc39d112a1e1">aie::pipelined_loop</a></div><div class="ttdeci">void pipelined_loop(unsigned count, Fn &amp;&amp;fn)</div><div class="ttdoc">Invokes a function object a given number of times.</div><div class="ttdef"><b>Definition</b> utils.hpp:773</div></div>
 </div><!-- fragment --><dl class="tparams"><dt>Template Parameters</dt><dd>
   <table class="tparams">
     <tr><td class="paramname">MinIters</td><td>Lower bound on the number of iterations of the loop body </td></tr>
@@ -255,12 +295,42 @@ template&lt;unsigned MinIters, <a class="el" href="#structaie_1_1loop__options">
 </div>
 </div>
 <a id="ga9e2872d48b31073fd47c2141b23eba76" name="ga9e2872d48b31073fd47c2141b23eba76"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ga9e2872d48b31073fd47c2141b23eba76">&#9670;&#160;</a></span>pipelined_loops() <span class="overload">[1/2]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ga9e2872d48b31073fd47c2141b23eba76">&#9670;&#160;</a></span>pipelined_loops() <span class="overload">[1/4]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
 <div class="memtemplate">
 template&lt;unsigned MinIters, <a class="el" href="#structaie_1_1loop__options">loop_options</a> OptsFn1 = loop_options{}, <a class="el" href="#structaie_1_1loop__options">loop_options</a> OptsFn2 = loop_options{}, typename Fn1, typename Fn2&gt; </div>
+      <table class="memname">
+        <tr>
+          <td class="memname">void aie::pipelined_loops </td>
+          <td>(</td>
+          <td class="paramtype">unsigned</td>          <td class="paramname"><span class="paramname"><em>count</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">Fn1 &amp;&amp;</td>          <td class="paramname"><span class="paramname"><em>fn1</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">Fn2 &amp;&amp;</td>          <td class="paramname"><span class="paramname"><em>fn2</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Invokes two function objects using the default pipeliner. </p>
+
+</div>
+</div>
+<a id="gae25c21b1e0e494fbb99020ca4fe12d00" name="gae25c21b1e0e494fbb99020ca4fe12d00"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gae25c21b1e0e494fbb99020ca4fe12d00">&#9670;&#160;</a></span>pipelined_loops() <span class="overload">[2/4]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;unsigned MinIters, <a class="el" href="#structaie_1_1loop__options">loop_options</a> OptsFn1 = loop_options{}, <a class="el" href="#structaie_1_1loop__options">loop_options</a> OptsFn2 = loop_options{}, bool use_post_pipelining, typename Fn1, typename Fn2&gt; </div>
       <table class="memname">
         <tr>
           <td class="memname">void aie::pipelined_loops </td>
@@ -287,6 +357,7 @@ template&lt;unsigned MinIters, <a class="el" href="#structaie_1_1loop__options">
     <tr><td class="paramname">MinIters</td><td>Lower bound on the number of iterations of the loop body </td></tr>
     <tr><td class="paramname">OptsFn1</td><td>Options related to peeling loop iterations of the first function </td></tr>
     <tr><td class="paramname">OptsFn2</td><td>Options related to peeling loop iterations of the second function </td></tr>
+    <tr><td class="paramname">use_post_pipelining</td><td>Whether to use the post-RA pipeliner in peano </td></tr>
   </table>
   </dd>
 </dl>
@@ -303,9 +374,9 @@ template&lt;unsigned MinIters, <a class="el" href="#structaie_1_1loop__options">
 <div class="line"><span class="keyword">auto</span> loop_body1 = [&amp;](<span class="keywordtype">unsigned</span> idx){ ... };</div>
 <div class="line"><span class="keyword">auto</span> loop_body2 = [&amp;](<span class="keywordtype">unsigned</span> idx){ ... };</div>
 <div class="line"><span class="keywordtype">unsigned</span> n = 16;</div>
-<div class="line"><a class="code hl_function" href="#ga9e2872d48b31073fd47c2141b23eba76">aie::pipelined_loops</a>&lt;MinIters, aie::loop_options{.peel_front = 5, .peel_back = 2},</div>
+<div class="line"><a class="code hl_function" href="#gae25c21b1e0e494fbb99020ca4fe12d00">aie::pipelined_loops</a>&lt;MinIters, aie::loop_options{.peel_front = 5, .peel_back = 2},</div>
 <div class="line">                               aie::loop_options{.peel_front = 3, .peel_back = 4}&gt;(n, loop_body1, loop_body2);</div>
-<div class="ttc" id="agroup__group__utility__pipelining_html_ga9e2872d48b31073fd47c2141b23eba76"><div class="ttname"><a href="#ga9e2872d48b31073fd47c2141b23eba76">aie::pipelined_loops</a></div><div class="ttdeci">void pipelined_loops(unsigned count, Fn1 &amp;&amp;fn1, Fn2 &amp;&amp;fn2)</div><div class="ttdoc">Invokes two function objects a given number of times.</div><div class="ttdef"><b>Definition</b> utils.hpp:816</div></div>
+<div class="ttc" id="agroup__group__utility__pipelining_html_gae25c21b1e0e494fbb99020ca4fe12d00"><div class="ttname"><a href="#gae25c21b1e0e494fbb99020ca4fe12d00">aie::pipelined_loops</a></div><div class="ttdeci">void pipelined_loops(unsigned count, Fn1 &amp;&amp;fn1, Fn2 &amp;&amp;fn2)</div><div class="ttdoc">Invokes two function objects a given number of times.</div><div class="ttdef"><b>Definition</b> utils.hpp:857</div></div>
 </div><!-- fragment --><p>This will result in the following execution:</p>
 <div class="fragment"><div class="line">    |stage0 |stage1     |stage2 (main loop)                 |stage3 |stage4 |</div>
 <div class="line">----|-------|-----------|-----------------------------------|-------|-------|</div>
@@ -315,12 +386,47 @@ template&lt;unsigned MinIters, <a class="el" href="#structaie_1_1loop__options">
 </div>
 </div>
 <a id="gaff54b7977227802eae21d085a9f41a06" name="gaff54b7977227802eae21d085a9f41a06"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#gaff54b7977227802eae21d085a9f41a06">&#9670;&#160;</a></span>pipelined_loops() <span class="overload">[2/2]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#gaff54b7977227802eae21d085a9f41a06">&#9670;&#160;</a></span>pipelined_loops() <span class="overload">[3/4]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
 <div class="memtemplate">
 template&lt;unsigned MinIters, <a class="el" href="#structaie_1_1loop__options">loop_options</a> OptsFn1 = loop_options{}, <a class="el" href="#structaie_1_1loop__options">loop_options</a> OptsFn2 = loop_options{}, <a class="el" href="#structaie_1_1loop__options">loop_options</a> OptsFn3 = loop_options{}, typename Fn1, typename Fn2, typename Fn3&gt; </div>
+      <table class="memname">
+        <tr>
+          <td class="memname">void aie::pipelined_loops </td>
+          <td>(</td>
+          <td class="paramtype">unsigned</td>          <td class="paramname"><span class="paramname"><em>count</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">Fn1 &amp;&amp;</td>          <td class="paramname"><span class="paramname"><em>fn1</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">Fn2 &amp;&amp;</td>          <td class="paramname"><span class="paramname"><em>fn2</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">Fn3 &amp;&amp;</td>          <td class="paramname"><span class="paramname"><em>fn3</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Invokes three function objects using the default pipeliner. </p>
+
+</div>
+</div>
+<a id="gac4490e1df6bd410a68001886834252dc" name="gac4490e1df6bd410a68001886834252dc"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gac4490e1df6bd410a68001886834252dc">&#9670;&#160;</a></span>pipelined_loops() <span class="overload">[4/4]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;unsigned MinIters, <a class="el" href="#structaie_1_1loop__options">loop_options</a> OptsFn1 = loop_options{}, <a class="el" href="#structaie_1_1loop__options">loop_options</a> OptsFn2 = loop_options{}, <a class="el" href="#structaie_1_1loop__options">loop_options</a> OptsFn3 = loop_options{}, bool use_post_pipelining, typename Fn1, typename Fn2, typename Fn3&gt; </div>
       <table class="memname">
         <tr>
           <td class="memname">void aie::pipelined_loops </td>
@@ -353,6 +459,7 @@ template&lt;unsigned MinIters, <a class="el" href="#structaie_1_1loop__options">
     <tr><td class="paramname">OptsFn1</td><td>Options related to peeling loop iterations of the first function </td></tr>
     <tr><td class="paramname">OptsFn2</td><td>Options related to peeling loop iterations of the second function </td></tr>
     <tr><td class="paramname">OptsFn3</td><td>Options related to peeling loop iterations of the third function </td></tr>
+    <tr><td class="paramname">use_post_pipelining</td><td>Whether to use the post-RA pipeliner in peano </td></tr>
   </table>
   </dd>
 </dl>

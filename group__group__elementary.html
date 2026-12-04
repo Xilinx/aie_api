@@ -123,10 +123,14 @@ requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5
 requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#a671c2b8e3def407f9379ded985d3e5f5ab8b3a8da1cd5229bb8d392de190b3cb3">arch::AIE</a>) &amp;&amp; (RealElem&lt;E&gt; || std::is_integral_v&lt;E&gt;))</td></tr>
 <tr class="memitem:ga377ab679db35dbfc7742e1008fa7698e template"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga377ab679db35dbfc7742e1008fa7698e">aie::cos</a> (E a)</td></tr>
 <tr class="memdesc:ga377ab679db35dbfc7742e1008fa7698e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Performs a cosine operation on a single value.  <br /></td></tr>
-<tr class="memitem:ga947e277ec4f3da6ff7c67bf20a9a406d" id="r_ga947e277ec4f3da6ff7c67bf20a9a406d"><td class="memTemplParams" colspan="2">template&lt;typename TR = bfloat16, unsigned Elems&gt; <br />
-requires ((<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#a671c2b8e3def407f9379ded985d3e5f5a4c0dfab5627183e3fb196c5b1cac484a">arch::XDNA2</a>) &amp;&amp; Utils::is_one_of_v&lt;TR, <a class="el" href="types_8hpp.html#structbfloat16">bfloat16</a>&gt;) || (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#a671c2b8e3def407f9379ded985d3e5f5aba7ee404eeaee8e1820403b6e1fe8c4e">arch::AIE_MLv2</a>) &amp;&amp; Utils::is_one_of_v&lt;TR, <a class="el" href="types_8hpp.html#structbfloat16">bfloat16</a>, float&gt;))</td></tr>
-<tr class="memitem:ga947e277ec4f3da6ff7c67bf20a9a406d template"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga947e277ec4f3da6ff7c67bf20a9a406d">aie::exp2</a> (const <a class="el" href="group__group__basic__types.html#classaie_1_1vector">vector</a>&lt; float, Elems &gt; &amp;v) -&gt; <a class="el" href="group__group__basic__types.html#classaie_1_1vector">vector</a>&lt; TR, Elems &gt;</td></tr>
-<tr class="memdesc:ga947e277ec4f3da6ff7c67bf20a9a406d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute the 2 raised to the power function for all elements in a vector.  <br /></td></tr>
+<tr class="memitem:gae18c2f8ec4e0c941383e0ab0a13516fa" id="r_gae18c2f8ec4e0c941383e0ab0a13516fa"><td class="memTemplParams" colspan="2">template&lt;typename TR = bfloat16, unsigned Elems&gt; <br />
+requires ((<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#a671c2b8e3def407f9379ded985d3e5f5a4c0dfab5627183e3fb196c5b1cac484a">arch::XDNA2</a>) &amp;&amp; Utils::is_one_of_v&lt;TR, <a class="el" href="types_8hpp.html#structbfloat16">bfloat16</a>&gt;) || (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#a671c2b8e3def407f9379ded985d3e5f5aba7ee404eeaee8e1820403b6e1fe8c4e">arch::AIE_MLv2</a>, <a class="el" href="group__group__utility__arch.html#a671c2b8e3def407f9379ded985d3e5f5a5fd4f5497eb5e5a214571b9cda576bcd">arch::AIE_4A</a>, <a class="el" href="group__group__utility__arch.html#a671c2b8e3def407f9379ded985d3e5f5ac2ddc272345050392c2cfb0993bcc82a">arch::XDNA3</a>) &amp;&amp; Utils::is_one_of_v&lt;TR, <a class="el" href="types_8hpp.html#structbfloat16">bfloat16</a>, float&gt;))</td></tr>
+<tr class="memitem:gae18c2f8ec4e0c941383e0ab0a13516fa template"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gae18c2f8ec4e0c941383e0ab0a13516fa">aie::exp2</a> (const <a class="el" href="group__group__basic__types.html#classaie_1_1vector">vector</a>&lt; float, Elems &gt; &amp;v) -&gt; <a class="el" href="group__group__basic__types.html#classaie_1_1vector">vector</a>&lt; TR, Elems &gt;</td></tr>
+<tr class="memdesc:gae18c2f8ec4e0c941383e0ab0a13516fa"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute the 2 raised to the power function for all elements in a vector.  <br /></td></tr>
+<tr class="memitem:ga8c5fcf69f6843e640f96f76a29b91a31" id="r_ga8c5fcf69f6843e640f96f76a29b91a31"><td class="memTemplParams" colspan="2">template&lt;typename TR = bfloat16&gt; <br />
+requires ((<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#a671c2b8e3def407f9379ded985d3e5f5a4c0dfab5627183e3fb196c5b1cac484a">arch::XDNA2</a>) &amp;&amp; Utils::is_one_of_v&lt;TR, <a class="el" href="types_8hpp.html#structbfloat16">bfloat16</a>&gt;) || (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#a671c2b8e3def407f9379ded985d3e5f5aba7ee404eeaee8e1820403b6e1fe8c4e">arch::AIE_MLv2</a>, <a class="el" href="group__group__utility__arch.html#a671c2b8e3def407f9379ded985d3e5f5a5fd4f5497eb5e5a214571b9cda576bcd">arch::AIE_4A</a>, <a class="el" href="group__group__utility__arch.html#a671c2b8e3def407f9379ded985d3e5f5ac2ddc272345050392c2cfb0993bcc82a">arch::XDNA3</a>) &amp;&amp; Utils::is_one_of_v&lt;TR, <a class="el" href="types_8hpp.html#structbfloat16">bfloat16</a>, float&gt;))</td></tr>
+<tr class="memitem:ga8c5fcf69f6843e640f96f76a29b91a31 template"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga8c5fcf69f6843e640f96f76a29b91a31">aie::exp2</a> (float a) -&gt; TR</td></tr>
+<tr class="memdesc:ga8c5fcf69f6843e640f96f76a29b91a31"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute 2 raised to the power of a scalar float value.  <br /></td></tr>
 <tr class="memitem:gacc3216f94a4641c8a75ce27d5fa3f89d" id="r_gacc3216f94a4641c8a75ce27d5fa3f89d"><td class="memTemplParams" colspan="2">template&lt;ComplexElem C&gt; </td></tr>
 <tr class="memitem:gacc3216f94a4641c8a75ce27d5fa3f89d template"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gacc3216f94a4641c8a75ce27d5fa3f89d">aie::inv</a> (C a)</td></tr>
 <tr class="memdesc:gacc3216f94a4641c8a75ce27d5fa3f89d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the inverse value of a complex number.  <br /></td></tr>
@@ -184,10 +188,14 @@ requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5
 <tr class="memitem:gacb853f072edc409685f7a93b68101ca9" id="r_gacb853f072edc409685f7a93b68101ca9"><td class="memTemplParams" colspan="2">template&lt;RealElem E&gt; </td></tr>
 <tr class="memitem:gacb853f072edc409685f7a93b68101ca9 template"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gacb853f072edc409685f7a93b68101ca9">aie::sqrt</a> (E a)</td></tr>
 <tr class="memdesc:gacb853f072edc409685f7a93b68101ca9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the square root of a value.  <br /></td></tr>
-<tr class="memitem:ga23f9577ea921254f77a4389c772d2149" id="r_ga23f9577ea921254f77a4389c772d2149"><td class="memTemplParams" colspan="2">template&lt;typename TR = bfloat16, unsigned Elems&gt; <br />
-requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#a671c2b8e3def407f9379ded985d3e5f5a4c0dfab5627183e3fb196c5b1cac484a">arch::XDNA2</a>, <a class="el" href="group__group__utility__arch.html#a671c2b8e3def407f9379ded985d3e5f5aba7ee404eeaee8e1820403b6e1fe8c4e">arch::AIE_MLv2</a>))</td></tr>
-<tr class="memitem:ga23f9577ea921254f77a4389c772d2149 template"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga23f9577ea921254f77a4389c772d2149">aie::tanh</a> (const <a class="el" href="group__group__basic__types.html#classaie_1_1vector">vector</a>&lt; float, Elems &gt; &amp;v) -&gt; <a class="el" href="group__group__basic__types.html#classaie_1_1vector">vector</a>&lt; TR, Elems &gt;</td></tr>
-<tr class="memdesc:ga23f9577ea921254f77a4389c772d2149"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute the hyperbolic tangent function on the elements of the input vector.  <br /></td></tr>
+<tr class="memitem:gacffb5c73d8b1fd391ef11bc790b98e20" id="r_gacffb5c73d8b1fd391ef11bc790b98e20"><td class="memTemplParams" colspan="2">template&lt;typename TR = bfloat16, unsigned Elems&gt; <br />
+requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#a671c2b8e3def407f9379ded985d3e5f5a4c0dfab5627183e3fb196c5b1cac484a">arch::XDNA2</a>, <a class="el" href="group__group__utility__arch.html#a671c2b8e3def407f9379ded985d3e5f5aba7ee404eeaee8e1820403b6e1fe8c4e">arch::AIE_MLv2</a>, <a class="el" href="group__group__utility__arch.html#a671c2b8e3def407f9379ded985d3e5f5a5fd4f5497eb5e5a214571b9cda576bcd">arch::AIE_4A</a>, <a class="el" href="group__group__utility__arch.html#a671c2b8e3def407f9379ded985d3e5f5ac2ddc272345050392c2cfb0993bcc82a">arch::XDNA3</a>))</td></tr>
+<tr class="memitem:gacffb5c73d8b1fd391ef11bc790b98e20 template"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gacffb5c73d8b1fd391ef11bc790b98e20">aie::tanh</a> (const <a class="el" href="group__group__basic__types.html#classaie_1_1vector">vector</a>&lt; float, Elems &gt; &amp;v) -&gt; <a class="el" href="group__group__basic__types.html#classaie_1_1vector">vector</a>&lt; TR, Elems &gt;</td></tr>
+<tr class="memdesc:gacffb5c73d8b1fd391ef11bc790b98e20"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute the hyperbolic tangent function on the elements of the input vector.  <br /></td></tr>
+<tr class="memitem:ga22625a272da95d8eb27349d971c1dfdc" id="r_ga22625a272da95d8eb27349d971c1dfdc"><td class="memTemplParams" colspan="2">template&lt;typename TR = bfloat16&gt; <br />
+requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#a671c2b8e3def407f9379ded985d3e5f5a4c0dfab5627183e3fb196c5b1cac484a">arch::XDNA2</a>, <a class="el" href="group__group__utility__arch.html#a671c2b8e3def407f9379ded985d3e5f5aba7ee404eeaee8e1820403b6e1fe8c4e">arch::AIE_MLv2</a>, <a class="el" href="group__group__utility__arch.html#a671c2b8e3def407f9379ded985d3e5f5a5fd4f5497eb5e5a214571b9cda576bcd">arch::AIE_4A</a>, <a class="el" href="group__group__utility__arch.html#a671c2b8e3def407f9379ded985d3e5f5ac2ddc272345050392c2cfb0993bcc82a">arch::XDNA3</a>))</td></tr>
+<tr class="memitem:ga22625a272da95d8eb27349d971c1dfdc template"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga22625a272da95d8eb27349d971c1dfdc">aie::tanh</a> (float a) -&gt; TR</td></tr>
+<tr class="memdesc:ga22625a272da95d8eb27349d971c1dfdc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute the hyperbolic tangent function on a scalar float value.  <br /></td></tr>
 </table>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
 <a id="ga62a630800ae0fcdbc125f8f12dc17023" name="ga62a630800ae0fcdbc125f8f12dc17023"></a>
@@ -287,14 +295,14 @@ requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5
 
 </div>
 </div>
-<a id="ga947e277ec4f3da6ff7c67bf20a9a406d" name="ga947e277ec4f3da6ff7c67bf20a9a406d"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ga947e277ec4f3da6ff7c67bf20a9a406d">&#9670;&#160;</a></span>exp2()</h2>
+<a id="gae18c2f8ec4e0c941383e0ab0a13516fa" name="gae18c2f8ec4e0c941383e0ab0a13516fa"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gae18c2f8ec4e0c941383e0ab0a13516fa">&#9670;&#160;</a></span>exp2() <span class="overload">[1/2]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
 <div class="memtemplate">
 template&lt;typename TR = bfloat16, unsigned Elems&gt; <br />
-requires ((<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#a671c2b8e3def407f9379ded985d3e5f5a4c0dfab5627183e3fb196c5b1cac484a">arch::XDNA2</a>) &amp;&amp; Utils::is_one_of_v&lt;TR, <a class="el" href="types_8hpp.html#structbfloat16">bfloat16</a>&gt;) || (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#a671c2b8e3def407f9379ded985d3e5f5aba7ee404eeaee8e1820403b6e1fe8c4e">arch::AIE_MLv2</a>) &amp;&amp; Utils::is_one_of_v&lt;TR, <a class="el" href="types_8hpp.html#structbfloat16">bfloat16</a>, float&gt;))</div>
+requires ((<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#a671c2b8e3def407f9379ded985d3e5f5a4c0dfab5627183e3fb196c5b1cac484a">arch::XDNA2</a>) &amp;&amp; Utils::is_one_of_v&lt;TR, <a class="el" href="types_8hpp.html#structbfloat16">bfloat16</a>&gt;) || (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#a671c2b8e3def407f9379ded985d3e5f5aba7ee404eeaee8e1820403b6e1fe8c4e">arch::AIE_MLv2</a>, <a class="el" href="group__group__utility__arch.html#a671c2b8e3def407f9379ded985d3e5f5a5fd4f5497eb5e5a214571b9cda576bcd">arch::AIE_4A</a>, <a class="el" href="group__group__utility__arch.html#a671c2b8e3def407f9379ded985d3e5f5ac2ddc272345050392c2cfb0993bcc82a">arch::XDNA3</a>) &amp;&amp; Utils::is_one_of_v&lt;TR, <a class="el" href="types_8hpp.html#structbfloat16">bfloat16</a>, float&gt;))</div>
       <table class="memname">
         <tr>
           <td class="memname">auto aie::exp2 </td>
@@ -310,6 +318,35 @@ requires ((<a class="el" href="group__group__utility__arch.html#a625fe645add467b
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">v</td><td>Input values. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="ga8c5fcf69f6843e640f96f76a29b91a31" name="ga8c5fcf69f6843e640f96f76a29b91a31"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga8c5fcf69f6843e640f96f76a29b91a31">&#9670;&#160;</a></span>exp2() <span class="overload">[2/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename TR = bfloat16&gt; <br />
+requires ((<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#a671c2b8e3def407f9379ded985d3e5f5a4c0dfab5627183e3fb196c5b1cac484a">arch::XDNA2</a>) &amp;&amp; Utils::is_one_of_v&lt;TR, <a class="el" href="types_8hpp.html#structbfloat16">bfloat16</a>&gt;) || (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#a671c2b8e3def407f9379ded985d3e5f5aba7ee404eeaee8e1820403b6e1fe8c4e">arch::AIE_MLv2</a>, <a class="el" href="group__group__utility__arch.html#a671c2b8e3def407f9379ded985d3e5f5a5fd4f5497eb5e5a214571b9cda576bcd">arch::AIE_4A</a>, <a class="el" href="group__group__utility__arch.html#a671c2b8e3def407f9379ded985d3e5f5ac2ddc272345050392c2cfb0993bcc82a">arch::XDNA3</a>) &amp;&amp; Utils::is_one_of_v&lt;TR, <a class="el" href="types_8hpp.html#structbfloat16">bfloat16</a>, float&gt;))</div>
+      <table class="memname">
+        <tr>
+          <td class="memname">auto aie::exp2 </td>
+          <td>(</td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>a</em></span></td><td>)</td>
+          <td>-&gt;TR</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Compute 2 raised to the power of a scalar float value. </p>
+<p>\( f(a) = 2^{a} \)</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">a</td><td>Input value. </td></tr>
   </table>
   </dd>
 </dl>
@@ -784,14 +821,14 @@ template&lt;RealElem E&gt; </div>
 
 </div>
 </div>
-<a id="ga23f9577ea921254f77a4389c772d2149" name="ga23f9577ea921254f77a4389c772d2149"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ga23f9577ea921254f77a4389c772d2149">&#9670;&#160;</a></span>tanh()</h2>
+<a id="gacffb5c73d8b1fd391ef11bc790b98e20" name="gacffb5c73d8b1fd391ef11bc790b98e20"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gacffb5c73d8b1fd391ef11bc790b98e20">&#9670;&#160;</a></span>tanh() <span class="overload">[1/2]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
 <div class="memtemplate">
 template&lt;typename TR = bfloat16, unsigned Elems&gt; <br />
-requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#a671c2b8e3def407f9379ded985d3e5f5a4c0dfab5627183e3fb196c5b1cac484a">arch::XDNA2</a>, <a class="el" href="group__group__utility__arch.html#a671c2b8e3def407f9379ded985d3e5f5aba7ee404eeaee8e1820403b6e1fe8c4e">arch::AIE_MLv2</a>))</div>
+requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#a671c2b8e3def407f9379ded985d3e5f5a4c0dfab5627183e3fb196c5b1cac484a">arch::XDNA2</a>, <a class="el" href="group__group__utility__arch.html#a671c2b8e3def407f9379ded985d3e5f5aba7ee404eeaee8e1820403b6e1fe8c4e">arch::AIE_MLv2</a>, <a class="el" href="group__group__utility__arch.html#a671c2b8e3def407f9379ded985d3e5f5a5fd4f5497eb5e5a214571b9cda576bcd">arch::AIE_4A</a>, <a class="el" href="group__group__utility__arch.html#a671c2b8e3def407f9379ded985d3e5f5ac2ddc272345050392c2cfb0993bcc82a">arch::XDNA3</a>))</div>
       <table class="memname">
         <tr>
           <td class="memname">auto aie::tanh </td>
@@ -806,6 +843,34 @@ requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">v</td><td>Input vector. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="ga22625a272da95d8eb27349d971c1dfdc" name="ga22625a272da95d8eb27349d971c1dfdc"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga22625a272da95d8eb27349d971c1dfdc">&#9670;&#160;</a></span>tanh() <span class="overload">[2/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename TR = bfloat16&gt; <br />
+requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#a671c2b8e3def407f9379ded985d3e5f5a4c0dfab5627183e3fb196c5b1cac484a">arch::XDNA2</a>, <a class="el" href="group__group__utility__arch.html#a671c2b8e3def407f9379ded985d3e5f5aba7ee404eeaee8e1820403b6e1fe8c4e">arch::AIE_MLv2</a>, <a class="el" href="group__group__utility__arch.html#a671c2b8e3def407f9379ded985d3e5f5a5fd4f5497eb5e5a214571b9cda576bcd">arch::AIE_4A</a>, <a class="el" href="group__group__utility__arch.html#a671c2b8e3def407f9379ded985d3e5f5ac2ddc272345050392c2cfb0993bcc82a">arch::XDNA3</a>))</div>
+      <table class="memname">
+        <tr>
+          <td class="memname">auto aie::tanh </td>
+          <td>(</td>
+          <td class="paramtype">float</td>          <td class="paramname"><span class="paramname"><em>a</em></span></td><td>)</td>
+          <td>-&gt;TR</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Compute the hyperbolic tangent function on a scalar float value. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">a</td><td>Input value. </td></tr>
   </table>
   </dd>
 </dl>

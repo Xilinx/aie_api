@@ -109,17 +109,17 @@ $(function(){initNavTree('group__group__init.html','',''); });
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
-<tr class="memitem:ga58166b1074dfb7bc6e3d1610ac308ab9" id="r_ga58166b1074dfb7bc6e3d1610ac308ab9"><td class="memTemplParams" colspan="2">template&lt;ElemBaseType T, unsigned Elems = native_vector_length_v&lt;T&gt;, unsigned N&gt; <br />
-requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892aa82d89a380c790b126450e584e106179">arch::Gen2</a>) &amp;&amp; detail::utils::is_powerof2(N) &amp;&amp; (detail::type_bits_v&lt;T&gt; * N) &lt;= 64)</td></tr>
-<tr class="memitem:ga58166b1074dfb7bc6e3d1610ac308ab9 template"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group__group__basic__types.html#classaie_1_1vector">vector</a>&lt; T, Elems &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga58166b1074dfb7bc6e3d1610ac308ab9">aie::broadcast</a> (const T(&amp;a)[N])</td></tr>
-<tr class="memdesc:ga58166b1074dfb7bc6e3d1610ac308ab9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns a vector whose elements are initialized to a repeating set of values.  <br /></td></tr>
+<tr class="memitem:gae74f919bbc5620db4d34453443e33815" id="r_gae74f919bbc5620db4d34453443e33815"><td class="memTemplParams" colspan="2">template&lt;ElemBaseType T, unsigned Elems = native_vector_length_v&lt;T&gt;, unsigned N&gt; <br />
+requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892aa82d89a380c790b126450e584e106179">arch::Gen2</a>, <a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892a72199092828a3e37fb99956c9de1b1fe">arch::Gen4</a>) &amp;&amp; detail::utils::is_powerof2(N) &amp;&amp; (detail::type_bits_v&lt;T&gt; * N) &lt;= 64)</td></tr>
+<tr class="memitem:gae74f919bbc5620db4d34453443e33815 template"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group__group__basic__types.html#classaie_1_1vector">vector</a>&lt; T, Elems &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gae74f919bbc5620db4d34453443e33815">aie::broadcast</a> (const T(&amp;a)[N])</td></tr>
+<tr class="memdesc:gae74f919bbc5620db4d34453443e33815"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns a vector whose elements are initialized to a repeating set of values.  <br /></td></tr>
 <tr class="memitem:gad5018353bad946389f8fdd5f28609a66" id="r_gad5018353bad946389f8fdd5f28609a66"><td class="memTemplParams" colspan="2">template&lt;Elem E, unsigned Elems = native_vector_length_v&lt;E&gt;&gt; </td></tr>
 <tr class="memitem:gad5018353bad946389f8fdd5f28609a66 template"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group__group__basic__types.html#classaie_1_1vector">vector</a>&lt; <a class="el" href="namespaceaie.html#a69f163f105f63a640ffec2eea2230f93">operand_base_type_t</a>&lt; E &gt;, Elems &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gad5018353bad946389f8fdd5f28609a66">aie::broadcast</a> (E a)</td></tr>
 <tr class="memdesc:gad5018353bad946389f8fdd5f28609a66"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns a vector whose elements are initialized to the given value.  <br /></td></tr>
-<tr class="memitem:ga0d6edc221b81cd3ce61781604c92c119" id="r_ga0d6edc221b81cd3ce61781604c92c119"><td class="memTemplParams" colspan="2">template&lt;unsigned N, ElemBaseType T, unsigned Elems = native_vector_length_v&lt;T&gt;, unsigned Elems2&gt; <br />
-requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892aa82d89a380c790b126450e584e106179">arch::Gen2</a>) &amp;&amp; detail::utils::is_powerof2(N) &amp;&amp; N &lt;= Elems)</td></tr>
-<tr class="memitem:ga0d6edc221b81cd3ce61781604c92c119 template"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group__group__basic__types.html#classaie_1_1vector">vector</a>&lt; T, Elems &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga0d6edc221b81cd3ce61781604c92c119">aie::broadcast_vector</a> (const <a class="el" href="group__group__basic__types.html#classaie_1_1vector">vector</a>&lt; T, Elems2 &gt; &amp;v, unsigned index)</td></tr>
-<tr class="memdesc:ga0d6edc221b81cd3ce61781604c92c119"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns a vector whose elements are initialized to a repeating set of values.  <br /></td></tr>
+<tr class="memitem:ga06113ca867587231dcbb963dea692ad2" id="r_ga06113ca867587231dcbb963dea692ad2"><td class="memTemplParams" colspan="2">template&lt;unsigned N, ElemBaseType T, unsigned Elems = native_vector_length_v&lt;T&gt;, unsigned Elems2&gt; <br />
+requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892aa82d89a380c790b126450e584e106179">arch::Gen2</a>, <a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892a72199092828a3e37fb99956c9de1b1fe">arch::Gen4</a>) &amp;&amp; detail::utils::is_powerof2(N) &amp;&amp; N &lt;= Elems)</td></tr>
+<tr class="memitem:ga06113ca867587231dcbb963dea692ad2 template"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group__group__basic__types.html#classaie_1_1vector">vector</a>&lt; T, Elems &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga06113ca867587231dcbb963dea692ad2">aie::broadcast_vector</a> (const <a class="el" href="group__group__basic__types.html#classaie_1_1vector">vector</a>&lt; T, Elems2 &gt; &amp;v, unsigned index)</td></tr>
+<tr class="memdesc:ga06113ca867587231dcbb963dea692ad2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns a vector whose elements are initialized to a repeating set of values.  <br /></td></tr>
 <tr class="memitem:ga75f2a7582895781f923158f40dbaed3c" id="r_ga75f2a7582895781f923158f40dbaed3c"><td class="memTemplParams" colspan="2">template&lt;Accum Acc, Accum... Accums&gt; <br />
 requires ((<a class="el" href="namespaceaie.html#a227a4d2ec42f2db90f91165c9f85b670">is_same_accum_v</a>&lt;Acc, Accums&gt; &amp;&amp; ...))</td></tr>
 <tr class="memitem:ga75f2a7582895781f923158f40dbaed3c template"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga75f2a7582895781f923158f40dbaed3c">aie::concat</a> (const Acc &amp;acc, const Accums &amp;...accums) -&gt; <a class="el" href="group__group__basic__types.html#classaie_1_1accum">accum</a>&lt; typename Acc::value_type, Acc::size() *(1+sizeof...(Accums))&gt;</td></tr>
@@ -128,19 +128,26 @@ requires ((<a class="el" href="namespaceaie.html#a227a4d2ec42f2db90f91165c9f85b6
 requires ((<a class="el" href="namespaceaie.html#a4aeecaeb33bbf13108f02dcec54b29cb">is_same_vector_v</a>&lt;Vec, Vectors&gt; &amp;&amp; ...))</td></tr>
 <tr class="memitem:gae32f448279ddef64366a5b53b2f6e1cf template"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gae32f448279ddef64366a5b53b2f6e1cf">aie::concat</a> (const Vec &amp;v, const Vectors &amp;...vectors) -&gt; <a class="el" href="group__group__basic__types.html#classaie_1_1vector">vector</a>&lt; typename Vec::value_type, Vec::size() *(1+sizeof...(Vectors))&gt;</td></tr>
 <tr class="memdesc:gae32f448279ddef64366a5b53b2f6e1cf"><td class="mdescLeft">&#160;</td><td class="mdescRight">Concatenate the contents of all input vectors into a larger vector.  <br /></td></tr>
+<tr class="memitem:ga02031a5f93105cd217c945a67bb815cc" id="r_ga02031a5f93105cd217c945a67bb815cc"><td class="memTemplParams" colspan="2">template&lt;ElemBaseType T, unsigned Elems = native_vector_length_v&lt;T&gt;&gt; <br />
+requires (!detail::is_complex_v&lt;T&gt;)</td></tr>
+<tr class="memitem:ga02031a5f93105cd217c945a67bb815cc template"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group__group__basic__types.html#classaie_1_1vector">vector</a>&lt; T, Elems &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga02031a5f93105cd217c945a67bb815cc">aie::iota</a> (T start, T step=T(1))</td></tr>
+<tr class="memdesc:ga02031a5f93105cd217c945a67bb815cc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns a vector initialized to a linear sequence starting at <code class="param">start</code> and increasing by <code class="param">step</code> for each element.  <br /></td></tr>
+<tr class="memitem:gabcff70e204cf2b695c72b67b0147ec1b" id="r_gabcff70e204cf2b695c72b67b0147ec1b"><td class="memTemplParams" colspan="2">template&lt;ElemBaseType T, unsigned Elems = native_vector_length_v&lt;T&gt;&gt; </td></tr>
+<tr class="memitem:gabcff70e204cf2b695c72b67b0147ec1b template"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group__group__basic__types.html#classaie_1_1vector">vector</a>&lt; T, Elems &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gabcff70e204cf2b695c72b67b0147ec1b">aie::ones</a> ()</td></tr>
+<tr class="memdesc:gabcff70e204cf2b695c72b67b0147ec1b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns a vector whose elements are initialized to one.  <br /></td></tr>
 <tr class="memitem:gacb979d2a6a761089ac4a479b6cabbb5e" id="r_gacb979d2a6a761089ac4a479b6cabbb5e"><td class="memTemplParams" colspan="2">template&lt;ElemBaseType T, unsigned Elems = native_vector_length_v&lt;T&gt;&gt; </td></tr>
 <tr class="memitem:gacb979d2a6a761089ac4a479b6cabbb5e template"><td class="memItemLeft" align="right" valign="top"><a class="el" href="group__group__basic__types.html#classaie_1_1vector">vector</a>&lt; T, Elems &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gacb979d2a6a761089ac4a479b6cabbb5e">aie::zeros</a> ()</td></tr>
 <tr class="memdesc:gacb979d2a6a761089ac4a479b6cabbb5e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns a vector whose elements are initialized to zero.  <br /></td></tr>
 </table>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
-<a id="ga58166b1074dfb7bc6e3d1610ac308ab9" name="ga58166b1074dfb7bc6e3d1610ac308ab9"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ga58166b1074dfb7bc6e3d1610ac308ab9">&#9670;&#160;</a></span>broadcast() <span class="overload">[1/2]</span></h2>
+<a id="gae74f919bbc5620db4d34453443e33815" name="gae74f919bbc5620db4d34453443e33815"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gae74f919bbc5620db4d34453443e33815">&#9670;&#160;</a></span>broadcast() <span class="overload">[1/2]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
 <div class="memtemplate">
 template&lt;ElemBaseType T, unsigned Elems = native_vector_length_v&lt;T&gt;, unsigned N&gt; <br />
-requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892aa82d89a380c790b126450e584e106179">arch::Gen2</a>) &amp;&amp; detail::utils::is_powerof2(N) &amp;&amp; (detail::type_bits_v&lt;T&gt; * N) &lt;= 64)</div>
+requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892aa82d89a380c790b126450e584e106179">arch::Gen2</a>, <a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892a72199092828a3e37fb99956c9de1b1fe">arch::Gen4</a>) &amp;&amp; detail::utils::is_powerof2(N) &amp;&amp; (detail::type_bits_v&lt;T&gt; * N) &lt;= 64)</div>
       <table class="memname">
         <tr>
           <td class="memname"><a class="el" href="group__group__basic__types.html#classaie_1_1vector">vector</a>&lt; T, Elems &gt; aie::broadcast </td>
@@ -156,7 +163,7 @@ requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5
 <div class="line"><span class="keywordflow">while</span> (i &lt; Elems)</div>
 <div class="line">  <span class="keywordflow">for</span> (<span class="keywordtype">unsigned</span> j = 0; j &lt; N; ++j)</div>
 <div class="line">    out[i++] = <a class="code hl_enumvalue" href="group__group__memory.html#gga27e1420060b652b4dd5828e4a728604da0cc175b9c0f1b6a831c399e269772661">a</a>[j];</div>
-<div class="ttc" id="agroup__group__memory_html_gga27e1420060b652b4dd5828e4a728604da0cc175b9c0f1b6a831c399e269772661"><div class="ttname"><a href="group__group__memory.html#gga27e1420060b652b4dd5828e4a728604da0cc175b9c0f1b6a831c399e269772661">aie_dm_resource::a</a></div><div class="ttdeci">@ a</div><div class="ttdoc">Memory access is bound to resource a.</div><div class="ttdef"><b>Definition</b> aie_doc.hpp:1380</div></div>
+<div class="ttc" id="agroup__group__memory_html_gga27e1420060b652b4dd5828e4a728604da0cc175b9c0f1b6a831c399e269772661"><div class="ttname"><a href="group__group__memory.html#gga27e1420060b652b4dd5828e4a728604da0cc175b9c0f1b6a831c399e269772661">aie_dm_resource::a</a></div><div class="ttdeci">@ a</div><div class="ttdoc">Memory access is bound to resource a.</div><div class="ttdef"><b>Definition</b> aie_doc.hpp:1459</div></div>
 </div><!-- fragment --><dl class="tparams"><dt>Template Parameters</dt><dd>
   <table class="tparams">
     <tr><td class="paramname">T</td><td>Element type of the result vector. </td></tr>
@@ -210,14 +217,14 @@ template&lt;Elem E, unsigned Elems = native_vector_length_v&lt;E&gt;&gt; </div>
 
 </div>
 </div>
-<a id="ga0d6edc221b81cd3ce61781604c92c119" name="ga0d6edc221b81cd3ce61781604c92c119"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ga0d6edc221b81cd3ce61781604c92c119">&#9670;&#160;</a></span>broadcast_vector()</h2>
+<a id="ga06113ca867587231dcbb963dea692ad2" name="ga06113ca867587231dcbb963dea692ad2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga06113ca867587231dcbb963dea692ad2">&#9670;&#160;</a></span>broadcast_vector()</h2>
 
 <div class="memitem">
 <div class="memproto">
 <div class="memtemplate">
 template&lt;unsigned N, ElemBaseType T, unsigned Elems = native_vector_length_v&lt;T&gt;, unsigned Elems2&gt; <br />
-requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892aa82d89a380c790b126450e584e106179">arch::Gen2</a>) &amp;&amp; detail::utils::is_powerof2(N) &amp;&amp; N &lt;= Elems)</div>
+requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892aa82d89a380c790b126450e584e106179">arch::Gen2</a>, <a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892a72199092828a3e37fb99956c9de1b1fe">arch::Gen4</a>) &amp;&amp; detail::utils::is_powerof2(N) &amp;&amp; N &lt;= Elems)</div>
       <table class="memname">
         <tr>
           <td class="memname"><a class="el" href="group__group__basic__types.html#classaie_1_1vector">vector</a>&lt; T, Elems &gt; aie::broadcast_vector </td>
@@ -318,6 +325,78 @@ requires ((<a class="el" href="namespaceaie.html#a4aeecaeb33bbf13108f02dcec54b29
   <table class="params">
     <tr><td class="paramname">v</td><td>First input vector. </td></tr>
     <tr><td class="paramname">vectors</td><td>Rest of input vectors. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="ga02031a5f93105cd217c945a67bb815cc" name="ga02031a5f93105cd217c945a67bb815cc"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga02031a5f93105cd217c945a67bb815cc">&#9670;&#160;</a></span>iota()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;ElemBaseType T, unsigned Elems = native_vector_length_v&lt;T&gt;&gt; <br />
+requires (!detail::is_complex_v&lt;T&gt;)</div>
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group__group__basic__types.html#classaie_1_1vector">vector</a>&lt; T, Elems &gt; aie::iota </td>
+          <td>(</td>
+          <td class="paramtype">T</td>          <td class="paramname"><span class="paramname"><em>start</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">T</td>          <td class="paramname"><span class="paramname"><em>step</em></span><span class="paramdefsep"> = </span><span class="paramdefval">T(1)</span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Returns a vector initialized to a linear sequence starting at <code class="param">start</code> and increasing by <code class="param">step</code> for each element. </p>
+<div class="fragment"><div class="line"><span class="keywordflow">for</span> (<span class="keywordtype">unsigned</span> i = 0; i &lt; Elems; ++i)</div>
+<div class="line">    out[i] = start + i * step;</div>
+</div><!-- fragment --><dl class="tparams"><dt>Template Parameters</dt><dd>
+  <table class="tparams">
+    <tr><td class="paramname">T</td><td>Element type of the returned vector. Must not be a complex type. </td></tr>
+    <tr><td class="paramname">Elems</td><td>Size of the vector.</td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">start</td><td>Value of the first element. </td></tr>
+    <tr><td class="paramname">step</td><td>Increment added for each successive element. Defaults to one. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="gabcff70e204cf2b695c72b67b0147ec1b" name="gabcff70e204cf2b695c72b67b0147ec1b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gabcff70e204cf2b695c72b67b0147ec1b">&#9670;&#160;</a></span>ones()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;ElemBaseType T, unsigned Elems = native_vector_length_v&lt;T&gt;&gt; </div>
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group__group__basic__types.html#classaie_1_1vector">vector</a>&lt; T, Elems &gt; aie::ones </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Returns a vector whose elements are initialized to one. </p>
+<div class="fragment"><div class="line"><span class="keywordflow">for</span> (<span class="keywordtype">unsigned</span> i = 0; i &lt; Elems; ++i)</div>
+<div class="line">    out[i] = 1;</div>
+</div><!-- fragment --><dl class="tparams"><dt>Template Parameters</dt><dd>
+  <table class="tparams">
+    <tr><td class="paramname">T</td><td>Element type of the returned vector. </td></tr>
+    <tr><td class="paramname">Elems</td><td>Size of the vector. </td></tr>
   </table>
   </dd>
 </dl>

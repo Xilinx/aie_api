@@ -114,16 +114,19 @@ Data Loading And Vector Alignment</h1>
 <p><a class="anchor" id="vector_alignment_requirements"></a></p><table class="doxtable">
 <caption>Required pointer alignment for a given memory access size</caption>
 <tr>
-<th>Arch. </th><th>128b access </th><th>256b access </th><th>512b access </th></tr>
+<th>Arch. </th><th>128b access </th><th>256b access </th><th>512b access </th><th>1024b access </th></tr>
 <tr>
-<td>AIE </td><td>128b </td><td></td><td></td></tr>
+<td>AIE </td><td>128b </td><td></td><td></td><td></td></tr>
 <tr>
 <td>AIE-ML<br  />
-XDNA1 </td><td>128b </td><td>256b </td><td></td></tr>
+XDNA1 </td><td>128b </td><td>256b </td><td></td><td></td></tr>
 <tr>
-<td>XDNA2 </td><td>128b </td><td>256b </td><td>512b </td></tr>
+<td>XDNA2 </td><td>128b </td><td>256b </td><td>512b </td><td></td></tr>
 <tr>
-<td>AIE-MLv2 </td><td>128b </td><td>256b </td><td>512b </td></tr>
+<td>AIE-MLv2 </td><td>128b </td><td>256b </td><td>512b </td><td></td></tr>
+<tr>
+<td>AIE4a<br  />
+XDNA3 </td><td>128b </td><td>256b </td><td>512b </td><td>1024b </td></tr>
 </table>
 <p>Therefore, functions are provided for both aligned and unaligned accesses. Aligned accesses are done using the <a class="el" href="#ga1d143988d732069ef3c66dc6d2ae3ea9" title="Load a vector of Elems size whose elements have type T.">aie::load_v</a> and <a class="el" href="#gaa134a9db67641fc7ee69be78c7b00bf6" title="Store a vector of Elems size whose elements have type T.">aie::store_v</a> functions. Performing memory accesses to unaligned pointers using these functions is undefined behaviour. The following code block shows example usages of the aligned access functions:</p>
 <div class="fragment"><div class="line"><span class="keyword">template</span> &lt;<span class="keyword">typename</span> T&gt;</div>
@@ -163,6 +166,7 @@ XDNA1 </td><td>128b </td><td>256b </td><td></td></tr>
 <div class="line">    <span class="keywordflow">return</span> dest;</div>
 <div class="line">}</div>
 </div><!-- fragment --><p>Unaligned accesses may incur additional overhead depending on the amount of misalignment.</p>
+<p>The unaligned access functions accept an optional <code>aligned_elems</code> argument (default 1, a power of two) that tells the API the number of elements the pointer is guaranteed to be aligned to. This is purely a performance hint: the data accessed is unchanged, but supplying the largest value that can be guaranteed lets the API pick a faster path. It matters most on AIE (AIE1), which lacks a hardware realignment instruction: an insufficient value forces a slow scalar access instead of a vectorized one, which can greatly increase the initiation interval (II) of pipelined loops. On AIE-ML and later it has little to no effect. Passing a value larger than the pointer's actual alignment is undefined behaviour.</p>
 <p>Users can ensure that buffers are aligned using standard C/C++ facilities such as alignas. The API provides a global constant value (<a class="el" href="#gac0cd7fb3077c2394beef755dc918ba17" title="Specifies the minimum alignment requirement for vector loads and stores.">aie::vector_decl_align</a>) that can be used to align the buffer to a boundary that works for any vector size.</p>
 <div class="fragment"><div class="line"><span class="keyword">alignas</span>(<a class="code hl_variable" href="#gac0cd7fb3077c2394beef755dc918ba17">aie::vector_decl_align</a>) <span class="keyword">static</span> <a class="code hl_typedef" href="types_8hpp.html#aa918a75369e273ba410b034cd2ced87b">int16</a> my_buffer[BUFFER_COUNT];</div>
 </div><!-- fragment --><p>Additional helper functions, <a class="el" href="#ga8ced294df44737402cc69e84a7e9560f" title="Load a vector of Elems size whose elements have type T.">aie::load_floor_v</a>, are available that will perform a load at the requested alignment from the given address:</p>
@@ -188,8 +192,8 @@ Memory bank conflicts</h1>
 <div class="line">                                                <span class="comment">// accesses to A or C.</span></div>
 <div class="line">    ...</div>
 <div class="line">}</div>
-<div class="ttc" id="agroup__group__basic__types_html_classaie_1_1vector"><div class="ttname"><a href="group__group__basic__types.html#classaie_1_1vector">aie::vector</a></div><div class="ttdoc">Type for vector registers.</div><div class="ttdef"><b>Definition</b> vector.hpp:75</div></div>
-<div class="ttc" id="agroup__group__memory_html_ga1d143988d732069ef3c66dc6d2ae3ea9"><div class="ttname"><a href="#ga1d143988d732069ef3c66dc6d2ae3ea9">aie::load_v</a></div><div class="ttdeci">auto load_v(const T *ptr) -&gt; vector&lt; aie_dm_resource_remove_t&lt; T &gt;, Elems &gt;</div><div class="ttdoc">Load a vector of Elems size whose elements have type T.</div><div class="ttdef"><b>Definition</b> aie.hpp:574</div></div>
+<div class="ttc" id="agroup__group__basic__types_html_classaie_1_1vector"><div class="ttname"><a href="group__group__basic__types.html#classaie_1_1vector">aie::vector</a></div><div class="ttdoc">Type for vector registers.</div><div class="ttdef"><b>Definition</b> vector.hpp:80</div></div>
+<div class="ttc" id="agroup__group__memory_html_ga1d143988d732069ef3c66dc6d2ae3ea9"><div class="ttname"><a href="#ga1d143988d732069ef3c66dc6d2ae3ea9">aie::load_v</a></div><div class="ttdeci">auto load_v(const T *ptr) -&gt; vector&lt; aie_dm_resource_remove_t&lt; T &gt;, Elems &gt;</div><div class="ttdoc">Load a vector of Elems size whose elements have type T.</div><div class="ttdef"><b>Definition</b> aie.hpp:582</div></div>
 </div><!-- fragment --><p>Also, most memory access functions in the AIE API accept an enum value from <a class="el" href="#ga27e1420060b652b4dd5828e4a728604d">aie_dm_resource</a> that can be used to bind individual accesses to a virtual resource.</p>
 <div class="fragment"><div class="line"><span class="keywordtype">void</span> fn(<span class="keywordtype">int</span> __aie_dm_resource_a * A,</div>
 <div class="line">        <span class="keywordtype">int</span>                     * B)</div>
@@ -279,7 +283,7 @@ Tensor Descriptor</h3>
 <div class="line"> </div>
 <div class="line">std::iota(buff, buff + 256, 0);</div>
 <div class="line"> </div>
-<div class="line"><span class="keyword">auto</span> desc = <a class="code hl_function" href="#ga8b9eebcb38bf2da4f90ff2e76611716f">aie::make_tensor_descriptor&lt;int16, 32&gt;</a>(</div>
+<div class="line"><span class="keyword">auto</span> desc = <a class="code hl_function" href="#ga0fcfc54418b5c3d2a8ae8a4eb599e5f2">aie::make_tensor_descriptor&lt;int16, 32&gt;</a>(</div>
 <div class="line">                     <a class="code hl_struct" href="structaie_1_1tensor__dim.html">aie::tensor_dim</a>(2u, 4),</div>
 <div class="line">                     <a class="code hl_struct" href="structaie_1_1tensor__dim.html">aie::tensor_dim</a>(2u, 2),</div>
 <div class="line">                     <a class="code hl_struct" href="structaie_1_1tensor__dim.html">aie::tensor_dim</a>(2u, 1));</div>
@@ -303,11 +307,11 @@ Tensor Descriptor</h3>
 <div class="line"><span class="comment">// 5: {160, ..., 191}</span></div>
 <div class="line"><span class="comment">// 6: {192, ..., 223}</span></div>
 <div class="line"><span class="comment">// 7: {224, ..., 255}</span></div>
-<div class="ttc" id="agroup__group__adf_html_gadbf5d82bd3d13cb13d2eb2fbea38da96"><div class="ttname"><a href="group__group__adf.html#gadbf5d82bd3d13cb13d2eb2fbea38da96">aie::make_tensor_buffer_stream</a></div><div class="ttdeci">constexpr auto make_tensor_buffer_stream(T &amp;port, const TensorDescriptor &amp;tensor_desc)</div><div class="ttdoc">Creates a tensor buffer stream for accessing multidimensional data from an ADF I/O buffer port.</div><div class="ttdef"><b>Definition</b> io_buffer.hpp:779</div></div>
-<div class="ttc" id="agroup__group__basic__types_html_a3ce5c22f95b6dfebb0b3a9fedd2a431d"><div class="ttname"><a href="group__group__basic__types.html#a3ce5c22f95b6dfebb0b3a9fedd2a431d">aie::vector::get</a></div><div class="ttdeci">value_type get(unsigned idx) const</div><div class="ttdoc">Returns the value of the element on the given index.</div><div class="ttdef"><b>Definition</b> vector.hpp:279</div></div>
-<div class="ttc" id="agroup__group__memory_html_ga8b9eebcb38bf2da4f90ff2e76611716f"><div class="ttname"><a href="#ga8b9eebcb38bf2da4f90ff2e76611716f">aie::make_tensor_descriptor</a></div><div class="ttdeci">constexpr auto make_tensor_descriptor(Args &amp;&amp;... args)</div><div class="ttdoc">Creates a tensor descriptor that is to be used to create a tensor buffer stream.</div><div class="ttdef"><b>Definition</b> iterator.hpp:1927</div></div>
-<div class="ttc" id="agroup__group__memory_html_gac0cd7fb3077c2394beef755dc918ba17"><div class="ttname"><a href="#gac0cd7fb3077c2394beef755dc918ba17">aie::vector_decl_align</a></div><div class="ttdeci">static constexpr unsigned vector_decl_align</div><div class="ttdoc">Specifies the minimum alignment requirement for vector loads and stores.</div><div class="ttdef"><b>Definition</b> aie.hpp:531</div></div>
-<div class="ttc" id="astructaie_1_1tensor__dim_html"><div class="ttname"><a href="structaie_1_1tensor__dim.html">aie::tensor_dim</a></div><div class="ttdef"><b>Definition</b> iterator.hpp:1748</div></div>
+<div class="ttc" id="agroup__group__adf_html_gadbf5d82bd3d13cb13d2eb2fbea38da96"><div class="ttname"><a href="group__group__adf.html#gadbf5d82bd3d13cb13d2eb2fbea38da96">aie::make_tensor_buffer_stream</a></div><div class="ttdeci">constexpr auto make_tensor_buffer_stream(T &amp;port, const TensorDescriptor &amp;tensor_desc)</div><div class="ttdoc">Creates a tensor buffer stream for accessing multidimensional data from an ADF I/O buffer port.</div><div class="ttdef"><b>Definition</b> io_buffer.hpp:787</div></div>
+<div class="ttc" id="agroup__group__basic__types_html_a3ce5c22f95b6dfebb0b3a9fedd2a431d"><div class="ttname"><a href="group__group__basic__types.html#a3ce5c22f95b6dfebb0b3a9fedd2a431d">aie::vector::get</a></div><div class="ttdeci">value_type get(unsigned idx) const</div><div class="ttdoc">Returns the value of the element on the given index.</div><div class="ttdef"><b>Definition</b> vector.hpp:284</div></div>
+<div class="ttc" id="agroup__group__memory_html_ga0fcfc54418b5c3d2a8ae8a4eb599e5f2"><div class="ttname"><a href="#ga0fcfc54418b5c3d2a8ae8a4eb599e5f2">aie::make_tensor_descriptor</a></div><div class="ttdeci">constexpr auto make_tensor_descriptor(Args &amp;&amp;... args)</div><div class="ttdoc">Creates a tensor descriptor that is to be used to create a tensor buffer stream.</div><div class="ttdef"><b>Definition</b> iterator.hpp:1942</div></div>
+<div class="ttc" id="agroup__group__memory_html_gac0cd7fb3077c2394beef755dc918ba17"><div class="ttname"><a href="#gac0cd7fb3077c2394beef755dc918ba17">aie::vector_decl_align</a></div><div class="ttdeci">static constexpr unsigned vector_decl_align</div><div class="ttdoc">Specifies the minimum alignment requirement for vector loads and stores.</div><div class="ttdef"><b>Definition</b> aie.hpp:539</div></div>
+<div class="ttc" id="astructaie_1_1tensor__dim_html"><div class="ttname"><a href="structaie_1_1tensor__dim.html">aie::tensor_dim</a></div><div class="ttdef"><b>Definition</b> iterator.hpp:1749</div></div>
 <div class="ttc" id="atypes_8hpp_html_aa918a75369e273ba410b034cd2ced87b"><div class="ttname"><a href="types_8hpp.html#aa918a75369e273ba410b034cd2ced87b">int16</a></div><div class="ttdeci">int16_t int16</div><div class="ttdef"><b>Definition</b> types.hpp:21</div></div>
 </div><!-- fragment --><div class="image">
 <img src="serialize.png" alt="" width="30%"/>
@@ -318,7 +322,7 @@ Tensor Buffer Stream Composition</h3>
 <div class="image">
 <img src="recursion.png" alt="" width="30%"/>
 </div>
-<div class="fragment"><div class="line"><span class="keyword">auto</span> desc = <a class="code hl_function" href="#ga8b9eebcb38bf2da4f90ff2e76611716f">aie::make_tensor_descriptor&lt;int16, 32&gt;</a>(</div>
+<div class="fragment"><div class="line"><span class="keyword">auto</span> desc = <a class="code hl_function" href="#ga0fcfc54418b5c3d2a8ae8a4eb599e5f2">aie::make_tensor_descriptor&lt;int16, 32&gt;</a>(</div>
 <div class="line">                     <a class="code hl_struct" href="structaie_1_1tensor__dim.html">aie::tensor_dim</a>(2u, 4),</div>
 <div class="line">                     <a class="code hl_struct" href="structaie_1_1tensor__dim.html">aie::tensor_dim</a>(2u, 0),</div>
 <div class="line">                     <a class="code hl_struct" href="structaie_1_1tensor__dim.html">aie::tensor_dim</a>(6u, 8),</div>
@@ -332,38 +336,38 @@ Tensor Buffer Stream Composition</h3>
 <div class="line">  <a class="code hl_class" href="group__group__basic__types.html#classaie_1_1vector">aie::vector&lt;int16, 32&gt;</a> <a class="code hl_enumvalue" href="#gga27e1420060b652b4dd5828e4a728604da0cc175b9c0f1b6a831c399e269772661">a</a>, <a class="code hl_enumvalue" href="#gga27e1420060b652b4dd5828e4a728604da92eb5ffee6ae2fec3ad71c777531578f">b</a>, <a class="code hl_enumvalue" href="#gga27e1420060b652b4dd5828e4a728604da4a8a08f09d37b73795649038408b5f33">c</a>, <a class="code hl_enumvalue" href="#gga27e1420060b652b4dd5828e4a728604da8277e0910d750195b448797616e091ad">d</a>;</div>
 <div class="line">  tbs_inner &gt;&gt; <a class="code hl_enumvalue" href="#gga27e1420060b652b4dd5828e4a728604da0cc175b9c0f1b6a831c399e269772661">a</a> &gt;&gt; <a class="code hl_enumvalue" href="#gga27e1420060b652b4dd5828e4a728604da92eb5ffee6ae2fec3ad71c777531578f">b</a> &gt;&gt; <a class="code hl_enumvalue" href="#gga27e1420060b652b4dd5828e4a728604da4a8a08f09d37b73795649038408b5f33">c</a> &gt;&gt; <a class="code hl_enumvalue" href="#gga27e1420060b652b4dd5828e4a728604da8277e0910d750195b448797616e091ad">d</a>;</div>
 <div class="line">}</div>
-<div class="ttc" id="agroup__group__memory_html_gga27e1420060b652b4dd5828e4a728604da0cc175b9c0f1b6a831c399e269772661"><div class="ttname"><a href="#gga27e1420060b652b4dd5828e4a728604da0cc175b9c0f1b6a831c399e269772661">aie_dm_resource::a</a></div><div class="ttdeci">@ a</div><div class="ttdoc">Memory access is bound to resource a.</div><div class="ttdef"><b>Definition</b> aie_doc.hpp:1380</div></div>
-<div class="ttc" id="agroup__group__memory_html_gga27e1420060b652b4dd5828e4a728604da4a8a08f09d37b73795649038408b5f33"><div class="ttname"><a href="#gga27e1420060b652b4dd5828e4a728604da4a8a08f09d37b73795649038408b5f33">aie_dm_resource::c</a></div><div class="ttdeci">@ c</div><div class="ttdoc">Memory access is bound to resource c.</div><div class="ttdef"><b>Definition</b> aie_doc.hpp:1382</div></div>
-<div class="ttc" id="agroup__group__memory_html_gga27e1420060b652b4dd5828e4a728604da8277e0910d750195b448797616e091ad"><div class="ttname"><a href="#gga27e1420060b652b4dd5828e4a728604da8277e0910d750195b448797616e091ad">aie_dm_resource::d</a></div><div class="ttdeci">@ d</div><div class="ttdoc">Memory access is bound to resource d.</div><div class="ttdef"><b>Definition</b> aie_doc.hpp:1383</div></div>
-<div class="ttc" id="agroup__group__memory_html_gga27e1420060b652b4dd5828e4a728604da92eb5ffee6ae2fec3ad71c777531578f"><div class="ttname"><a href="#gga27e1420060b652b4dd5828e4a728604da92eb5ffee6ae2fec3ad71c777531578f">aie_dm_resource::b</a></div><div class="ttdeci">@ b</div><div class="ttdoc">Memory access is bound to resource b.</div><div class="ttdef"><b>Definition</b> aie_doc.hpp:1381</div></div>
+<div class="ttc" id="agroup__group__memory_html_gga27e1420060b652b4dd5828e4a728604da0cc175b9c0f1b6a831c399e269772661"><div class="ttname"><a href="#gga27e1420060b652b4dd5828e4a728604da0cc175b9c0f1b6a831c399e269772661">aie_dm_resource::a</a></div><div class="ttdeci">@ a</div><div class="ttdoc">Memory access is bound to resource a.</div><div class="ttdef"><b>Definition</b> aie_doc.hpp:1459</div></div>
+<div class="ttc" id="agroup__group__memory_html_gga27e1420060b652b4dd5828e4a728604da4a8a08f09d37b73795649038408b5f33"><div class="ttname"><a href="#gga27e1420060b652b4dd5828e4a728604da4a8a08f09d37b73795649038408b5f33">aie_dm_resource::c</a></div><div class="ttdeci">@ c</div><div class="ttdoc">Memory access is bound to resource c.</div><div class="ttdef"><b>Definition</b> aie_doc.hpp:1461</div></div>
+<div class="ttc" id="agroup__group__memory_html_gga27e1420060b652b4dd5828e4a728604da8277e0910d750195b448797616e091ad"><div class="ttname"><a href="#gga27e1420060b652b4dd5828e4a728604da8277e0910d750195b448797616e091ad">aie_dm_resource::d</a></div><div class="ttdeci">@ d</div><div class="ttdoc">Memory access is bound to resource d.</div><div class="ttdef"><b>Definition</b> aie_doc.hpp:1462</div></div>
+<div class="ttc" id="agroup__group__memory_html_gga27e1420060b652b4dd5828e4a728604da92eb5ffee6ae2fec3ad71c777531578f"><div class="ttname"><a href="#gga27e1420060b652b4dd5828e4a728604da92eb5ffee6ae2fec3ad71c777531578f">aie_dm_resource::b</a></div><div class="ttdeci">@ b</div><div class="ttdoc">Memory access is bound to resource b.</div><div class="ttdef"><b>Definition</b> aie_doc.hpp:1460</div></div>
 </div><!-- fragment --><p>For a practical example, see <a class="el" href="group__group__mmul.html#group_mmul_page_multidim_gemm">GEMM leveraging multidimensional addressing</a>.</p>
 <h3 class="doxsection"><a class="anchor" id="tensor_buffer_streams_native"></a>
 Tensor Descriptor from Native Types</h3>
 <p>In the case that the automatic decomposition described in <a class="el" href="#tensor_buffer_streams_composition">Tensor Buffer Stream Composition</a> is not desired, it is possible to manually decompose the tensor using native integer, <a class="el" href="namespaceaie.html#af49762c28b4f6e7521d784d7fcbddec7">aie::dim_2d</a>, and <a class="el" href="namespaceaie.html#aaa0f7f3faec545877d9d288582139d4e">aie::dim_3d</a> descriptions of the increments to be carried out. The arguments to <a class="el" href="namespaceaie.html#af49762c28b4f6e7521d784d7fcbddec7">aie::dim_2d</a> and <a class="el" href="namespaceaie.html#aaa0f7f3faec545877d9d288582139d4e">aie::dim_3d</a> differ from the <a class="el" href="structaie_1_1tensor__dim.html">aie::tensor_dim</a> description as the <span class="tt">num</span> values represent the number of increments to carry out rather than the dimension size, and the increment at each dimension assumes that all previous increments have already been carried out.</p>
-<div class="fragment"><div class="line"><a class="code hl_function" href="#ga8b9eebcb38bf2da4f90ff2e76611716f">aie::make_tensor_descriptor&lt;int16, 32&gt;</a>(</div>
+<div class="fragment"><div class="line"><a class="code hl_function" href="#ga0fcfc54418b5c3d2a8ae8a4eb599e5f2">aie::make_tensor_descriptor&lt;int16, 32&gt;</a>(</div>
 <div class="line">         <a class="code hl_struct" href="structaie_1_1tensor__dim.html">aie::tensor_dim</a>(2u, 4),</div>
 <div class="line">         <a class="code hl_struct" href="structaie_1_1tensor__dim.html">aie::tensor_dim</a>(2u, 2),</div>
 <div class="line">         <a class="code hl_struct" href="structaie_1_1tensor__dim.html">aie::tensor_dim</a>(2u, 1));</div>
 <div class="line"> </div>
 <div class="line"><span class="comment">// Is equivalent to:</span></div>
 <div class="line"> </div>
-<div class="line"><a class="code hl_function" href="#ga7ac35877fa9caceea7386b95a7462081">aie::make_tensor_descriptor_from_native&lt;int16, 32&gt;</a>(</div>
+<div class="line"><a class="code hl_function" href="#gae160539efe34220e5f9848c2ccb6d00f">aie::make_tensor_descriptor_from_native&lt;int16, 32&gt;</a>(</div>
 <div class="line">         <a class="code hl_typedef" href="namespaceaie.html#aaa0f7f3faec545877d9d288582139d4e">aie::dim_3d</a>(1u, 1,   <span class="comment">// num1, inc1</span></div>
 <div class="line">                     1u, 1,   <span class="comment">// num2, inc2</span></div>
 <div class="line">                         1)); <span class="comment">//       inc3</span></div>
-<div class="ttc" id="agroup__group__memory_html_ga7ac35877fa9caceea7386b95a7462081"><div class="ttname"><a href="#ga7ac35877fa9caceea7386b95a7462081">aie::make_tensor_descriptor_from_native</a></div><div class="ttdeci">constexpr auto make_tensor_descriptor_from_native(Args &amp;&amp;... args)</div><div class="ttdoc">Creates a tensor descriptor from native dim types (int, dim_2d, dim_3d) that is to be used to create ...</div><div class="ttdef"><b>Definition</b> iterator.hpp:2132</div></div>
-<div class="ttc" id="anamespaceaie_html_aaa0f7f3faec545877d9d288582139d4e"><div class="ttname"><a href="namespaceaie.html#aaa0f7f3faec545877d9d288582139d4e">aie::dim_3d</a></div><div class="ttdeci">detail::dim_3d dim_3d</div><div class="ttdef"><b>Definition</b> iterator.hpp:1738</div></div>
+<div class="ttc" id="agroup__group__memory_html_gae160539efe34220e5f9848c2ccb6d00f"><div class="ttname"><a href="#gae160539efe34220e5f9848c2ccb6d00f">aie::make_tensor_descriptor_from_native</a></div><div class="ttdeci">constexpr auto make_tensor_descriptor_from_native(Args &amp;&amp;... args)</div><div class="ttdoc">Creates a tensor descriptor from native dim types (int, dim_2d, dim_3d) that is to be used to create ...</div><div class="ttdef"><b>Definition</b> iterator.hpp:2147</div></div>
+<div class="ttc" id="anamespaceaie_html_aaa0f7f3faec545877d9d288582139d4e"><div class="ttname"><a href="namespaceaie.html#aaa0f7f3faec545877d9d288582139d4e">aie::dim_3d</a></div><div class="ttdeci">detail::dim_3d dim_3d</div><div class="ttdef"><b>Definition</b> iterator.hpp:1739</div></div>
 </div><!-- fragment --><p>As with the <a class="el" href="structaie_1_1tensor__dim.html">aie::tensor_dim</a> description, dimensions can be composed arbitrarily using <span class="tt">int</span>, <a class="el" href="namespaceaie.html#af49762c28b4f6e7521d784d7fcbddec7">aie::dim_2d</a>, and <a class="el" href="namespaceaie.html#aaa0f7f3faec545877d9d288582139d4e">aie::dim_3d</a> increments:</p>
 <div class="fragment"><div class="line"><span class="comment">// 6-D tensor decription</span></div>
-<div class="line"><a class="code hl_function" href="#ga7ac35877fa9caceea7386b95a7462081">aie::make_tensor_descriptor_from_native&lt;int16, 32&gt;</a>(</div>
+<div class="line"><a class="code hl_function" href="#gae160539efe34220e5f9848c2ccb6d00f">aie::make_tensor_descriptor_from_native&lt;int16, 32&gt;</a>(</div>
 <div class="line">         <a class="code hl_typedef" href="namespaceaie.html#aaa0f7f3faec545877d9d288582139d4e">aie::dim_3d</a>(1u, 1,  <span class="comment">// num1, inc1</span></div>
 <div class="line">                     1u, 1,  <span class="comment">// num2, inc2</span></div>
 <div class="line">                         1), <span class="comment">//       inc3</span></div>
 <div class="line">         8,</div>
 <div class="line">         <a class="code hl_typedef" href="namespaceaie.html#af49762c28b4f6e7521d784d7fcbddec7">aie::dim_2d</a>(3u, 4,   <span class="comment">// num1, inc1</span></div>
 <div class="line">                         4)); <span class="comment">//       inc2</span></div>
-<div class="ttc" id="anamespaceaie_html_af49762c28b4f6e7521d784d7fcbddec7"><div class="ttname"><a href="namespaceaie.html#af49762c28b4f6e7521d784d7fcbddec7">aie::dim_2d</a></div><div class="ttdeci">detail::dim_2d dim_2d</div><div class="ttdef"><b>Definition</b> iterator.hpp:1737</div></div>
-</div><!-- fragment --><p>The exact increment values may also be set using <a class="el" href="#gafbdd58cc1f547d7c0b5fcc183172a01b" title="Creates a tensor descriptor from native dim types (int, dim_2d, dim_3d) that is to be used to create ...">aie::make_tensor_descriptor_from_native_bytes</a>.</p>
+<div class="ttc" id="anamespaceaie_html_af49762c28b4f6e7521d784d7fcbddec7"><div class="ttname"><a href="namespaceaie.html#af49762c28b4f6e7521d784d7fcbddec7">aie::dim_2d</a></div><div class="ttdeci">detail::dim_2d dim_2d</div><div class="ttdef"><b>Definition</b> iterator.hpp:1738</div></div>
+</div><!-- fragment --><p>The exact increment values may also be set using <a class="el" href="#gab8ba624886a6c9aed2dec7e538f7604c" title="Creates a tensor descriptor from native dim types (int, dim_2d, dim_3d) that is to be used to create ...">aie::make_tensor_descriptor_from_native_bytes</a>.</p>
 <h2 class="doxsection"><a class="anchor" id="sparse_buffer_streams"></a>
 Sparse Vector Input Buffer Streams</h2>
 <p>A buffer with appropriately prepared sparse data can be read using <span class="tt"><a class="el" href="#classaie_1_1sparse__vector__input__buffer__stream" title="Implements an input stream that reads sparse vectors from a memory buffer.">aie::sparse_vector_input_buffer_stream</a></span>.</p>
@@ -376,12 +380,23 @@ Sparse Vector Input Buffer Streams</h2>
 <div class="line">                    <span class="comment">//    the buffer stream declaration.</span></div>
 <div class="line">                    <span class="comment">// This is useful as `d` does not need to be declared ahead of time.</span></div>
 <div class="ttc" id="agroup__group__basic__types_html_classaie_1_1sparse__vector"><div class="ttname"><a href="group__group__basic__types.html#classaie_1_1sparse__vector">aie::sparse_vector</a></div><div class="ttdoc">Type for sparse vector registers.</div><div class="ttdef"><b>Definition</b> sparse_vector.hpp:85</div></div>
-<div class="ttc" id="agroup__group__memory_html_classaie_1_1sparse__vector__input__buffer__stream"><div class="ttname"><a href="#classaie_1_1sparse__vector__input__buffer__stream">aie::sparse_vector_input_buffer_stream</a></div><div class="ttdoc">Implements an input stream that reads sparse vectors from a memory buffer.</div><div class="ttdef"><b>Definition</b> iterator.hpp:1510</div></div>
+<div class="ttc" id="agroup__group__memory_html_classaie_1_1sparse__vector__input__buffer__stream"><div class="ttname"><a href="#classaie_1_1sparse__vector__input__buffer__stream">aie::sparse_vector_input_buffer_stream</a></div><div class="ttdoc">Implements an input stream that reads sparse vectors from a memory buffer.</div><div class="ttdef"><b>Definition</b> iterator.hpp:1511</div></div>
 </div><!-- fragment --><h2 class="doxsection"><a class="anchor" id="sparse_buffer_streams_data_format"></a>
 Sparse Data Format</h2>
-<p>The supported sparse data layout requires a minimum of 50% sparsity. Specifically, two zero values within each group of four consecutive values. This 50% is a lower bound on the sparsity, meaning that further compression is possible if more zeroes are present. Loading sparse data from memory will interpret the first 64 bits as a mask. If a mask bit is not set, then 8 bits will be initialised to zero at its corresponding position. If the bit is set, then the 8 bits will be loading from the incompressible data that follows the mask. Hence, masks describe the layout of 512 bit after decompression.</p>
-<p>Each mask must be aligned to a 32b boundary. Failure to meet this requirement will result in the sparse data being parsed incorrectly.</p>
-<p>When loading sparse data, a partial decompression is carried out to reconstruct the data such that a 64b mask is paired with 256b partially decompressed data. This partial decompression is carried out as described in the following table. Note that 4 bits of the mask are used to represent two elements of the partially decompressed data.</p>
+<p>The supported sparse data layout requires a minimum of 50% sparsity. Specifically, two zero values within each group of four consecutive values. This 50% is a lower bound on the sparsity, meaning that further compression is possible if more zeroes are present. Sparse data is stored in memory as a sequence of groups, each one comprised of a mask followed by the incompressible data that the mask describes. A mask holds one bit per byte of decompressed data: if a mask bit is not set, then 8 bits will be initialised to zero at its corresponding position. If the bit is set, then the 8 bits will be loading from the incompressible data that follows the mask.</p>
+<p>The size of these groups is architecture dependent, as described in the following table.</p>
+<table class="doxtable">
+<caption>Sparse group layout in memory</caption>
+<tr>
+<th>Arch. </th><th>Mask </th><th>Decompressed data described by the mask </th><th>Incompressible data at 50% sparsity </th></tr>
+<tr>
+<td>AIE-ML/XDNA1 </td><td style="text-align:center">64b </td><td style="text-align:center">512b </td><td style="text-align:center">256b </td></tr>
+<tr>
+<td>XDNA2, AIE-MLv2 </td><td style="text-align:center">16b </td><td style="text-align:center">128b </td><td style="text-align:center">64b </td></tr>
+</table>
+<dl class="section warning"><dt>Warning</dt><dd>The total size of a sparse vector in memory, <a class="el" href="group__group__basic__types.html#acc553b470e0f534b5b687650c4dbfeca">aie::sparse_vector::memory_bytes</a>, is the same on every architecture. Data laid out with the group size of a different architecture is therefore decoded silently into the wrong values rather than being rejected. Use aie::sparse_vector::mask_group_bits, <a class="el" href="group__group__basic__types.html#accf16348dc56cd8e7b350d0743a8bb85">aie::sparse_vector::mask_group_elems</a> and <a class="el" href="group__group__basic__types.html#ac22648f30296b79f1e23c6ce8470aff6">aie::sparse_vector::mask_groups</a> to write data preparation code that is portable across architectures.</dd></dl>
+<p>On AIE-ML/XDNA1 each mask must be aligned to a 32b boundary. Failure to meet this requirement will result in the sparse data being parsed incorrectly.</p>
+<p>When loading sparse data, a partial decompression is carried out to reconstruct the data such that each mask is paired with partially decompressed data of half the size the mask describes: 256b on AIE-ML/XDNA1 and 64b on XDNA2 and AIE-MLv2. This partial decompression is carried out as described in the following table. Note that 4 bits of the mask are used to represent two elements of the partially decompressed data.</p>
 <table class="doxtable">
 <caption>Sparse partial decompression</caption>
 <tr>
@@ -409,7 +424,7 @@ Sparse Data Format</h2>
 <tr>
 <td>1 </td><td>1 </td><td>0 </td><td>0 </td><td style="text-align:center">D </td><td style="text-align:center">C </td></tr>
 </table>
-<p>The following example demonstrates how a 128 element sparse vector is read from memory. It requires two sets of sparse data, each comprised of a 64b mask and the associated data.</p>
+<p>The following example demonstrates how a 128 element sparse vector is read from memory on AIE-ML/XDNA1. It requires two sets of sparse data, each comprised of a 64b mask and the associated data. The same vector on XDNA2 or AIE-MLv2 instead requires eight sets of sparse data, each comprised of a 16b mask and the associated data.</p>
 <div class="fragment"><div class="line"><span class="keyword">constexpr</span> <span class="keywordtype">unsigned</span> N = 512;</div>
 <div class="line"><span class="keyword">alignas</span>(<a class="code hl_variable" href="#gac0cd7fb3077c2394beef755dc918ba17">aie::vector_decl_align</a>) <span class="keyword">static</span> <a class="code hl_typedef" href="types_8hpp.html#a3626f2f93183532b6e8b19234cc5c4d3">int8</a> data[N];</div>
 <div class="line"> </div>
@@ -467,7 +482,7 @@ aie::block_vector_restrict_output_buffer_stream </li>
 <div class="line">aie::block_vector&lt;T, 64&gt; v;</div>
 <div class="line">aie::block_vector_input_buffer_stream&lt;T, 64&gt; in_stream(ptr);</div>
 <div class="line">in_stream &gt;&gt; v; <span class="comment">// Read block vector from memory</span></div>
-<div class="ttc" id="agroup__group__basic__types_html_classaie_1_1accum"><div class="ttname"><a href="group__group__basic__types.html#classaie_1_1accum">aie::accum</a></div><div class="ttdoc">Type for vector accumulators.</div><div class="ttdef"><b>Definition</b> accum.hpp:49</div></div>
+<div class="ttc" id="agroup__group__basic__types_html_classaie_1_1accum"><div class="ttname"><a href="group__group__basic__types.html#classaie_1_1accum">aie::accum</a></div><div class="ttdoc">Type for vector accumulators.</div><div class="ttdef"><b>Definition</b> accum.hpp:53</div></div>
 </div><!-- fragment --><p>This example demonstrates the usefulness of the block vector streams as all maintainance of the FIFO is handled internally by the stream object. </p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-nested-classes" class="groupheader"><a id="nested-classes" name="nested-classes"></a>
@@ -656,70 +671,74 @@ Functions</h2></td></tr>
 <tr class="memitem:ga6170e03f2657deaafca5f3fe7604b178" id="r_ga6170e03f2657deaafca5f3fe7604b178"><td class="memTemplParams" colspan="2">template&lt;<a class="el" href="#ga27e1420060b652b4dd5828e4a728604d">aie_dm_resource</a> Resource = aie_dm_resource::none, DecoratedElemBaseType T&gt; </td></tr>
 <tr class="memitem:ga6170e03f2657deaafca5f3fe7604b178 template"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga6170e03f2657deaafca5f3fe7604b178">aie::load_v</a> (const T *ptr) -&gt; <a class="el" href="group__group__basic__types.html#classaie_1_1vector">vector</a>&lt; aie_dm_resource_remove_t&lt; T &gt;, <a class="el" href="namespaceaie.html#ad358ac2e16272c3b30a0b48d66c520ea">native_vector_length_v</a>&lt; T &gt; &gt;</td></tr>
 <tr class="memdesc:ga6170e03f2657deaafca5f3fe7604b178"><td class="mdescLeft">&#160;</td><td class="mdescRight">Load a vector whose elements have type T.  <br /></td></tr>
-<tr class="memitem:ga07b8bc75574c405a8d414dac188efd2d" id="r_ga07b8bc75574c405a8d414dac188efd2d"><td class="memTemplParams" colspan="2">template&lt;<a class="el" href="#ga27e1420060b652b4dd5828e4a728604d">aie_dm_resource</a> Resource = aie_dm_resource::none, <a class="el" href="namespaceaie.html#a16e54a35e18a8d42950ce9c54d026af3">tbs_mode</a> Mode = tbs_mode::default_mode, DecoratedElemBaseOrBlockType T, typename TensorDescriptor&gt; <br />
-requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892aa82d89a380c790b126450e584e106179">arch::Gen2</a>))</td></tr>
-<tr class="memitem:ga07b8bc75574c405a8d414dac188efd2d template"><td class="memItemLeft" align="right" valign="top">constexpr auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga07b8bc75574c405a8d414dac188efd2d">aie::make_restrict_tensor_buffer_stream</a> (T *__restrict base, const TensorDescriptor &amp;tensor_desc)</td></tr>
-<tr class="memdesc:ga07b8bc75574c405a8d414dac188efd2d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates a restrict tensor buffer stream for accessing multidimensional data with optimized memory addressing patterns.  <br /></td></tr>
-<tr class="memitem:ga2ae122d31c55434aee43656ac065fe2b" id="r_ga2ae122d31c55434aee43656ac065fe2b"><td class="memTemplParams" colspan="2">template&lt;<a class="el" href="#ga27e1420060b652b4dd5828e4a728604d">aie_dm_resource</a> Resource = aie_dm_resource::none, <a class="el" href="namespaceaie.html#a16e54a35e18a8d42950ce9c54d026af3">tbs_mode</a> Mode = tbs_mode::default_mode, DecoratedElemBaseOrBlockType T, typename TensorDescriptor&gt; <br />
-requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892aa82d89a380c790b126450e584e106179">arch::Gen2</a>))</td></tr>
-<tr class="memitem:ga2ae122d31c55434aee43656ac065fe2b template"><td class="memItemLeft" align="right" valign="top">constexpr auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga2ae122d31c55434aee43656ac065fe2b">aie::make_tensor_buffer_stream</a> (const T *base, const TensorDescriptor &amp;tensor_desc)</td></tr>
-<tr class="memdesc:ga2ae122d31c55434aee43656ac065fe2b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates a constant tensor buffer stream for accessing multidimensional data with optimized memory addressing patterns.  <br /></td></tr>
-<tr class="memitem:ga65764350fdafee9d995dd0800c347a5b" id="r_ga65764350fdafee9d995dd0800c347a5b"><td class="memTemplParams" colspan="2">template&lt;<a class="el" href="#ga27e1420060b652b4dd5828e4a728604d">aie_dm_resource</a> Resource = aie_dm_resource::none, <a class="el" href="namespaceaie.html#a16e54a35e18a8d42950ce9c54d026af3">tbs_mode</a> Mode = tbs_mode::default_mode, DecoratedElemBaseOrBlockType T, typename TensorDescriptor&gt; <br />
-requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892aa82d89a380c790b126450e584e106179">arch::Gen2</a>))</td></tr>
-<tr class="memitem:ga65764350fdafee9d995dd0800c347a5b template"><td class="memItemLeft" align="right" valign="top">constexpr auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga65764350fdafee9d995dd0800c347a5b">aie::make_tensor_buffer_stream</a> (T *base, const TensorDescriptor &amp;tensor_desc)</td></tr>
-<tr class="memdesc:ga65764350fdafee9d995dd0800c347a5b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates a tensor buffer stream for accessing multidimensional data with optimized memory addressing patterns.  <br /></td></tr>
-<tr class="memitem:ga090a9f9f46df314bc9d5a10040ff2570" id="r_ga090a9f9f46df314bc9d5a10040ff2570"><td class="memTemplParams" colspan="2">template&lt;Mask M, <a class="el" href="namespaceaie.html#aeaead4180c3162b66eb3947cb8b89dca">data_layout</a> Layout = data_layout::row_major, TensorDim... Args&gt; <br />
-requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892aa82d89a380c790b126450e584e106179">arch::Gen2</a>))</td></tr>
-<tr class="memitem:ga090a9f9f46df314bc9d5a10040ff2570 template"><td class="memItemLeft" align="right" valign="top">constexpr auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga090a9f9f46df314bc9d5a10040ff2570">aie::make_tensor_descriptor</a> (Args &amp;&amp;... args)</td></tr>
-<tr class="memdesc:ga090a9f9f46df314bc9d5a10040ff2570"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates a tensor descriptor that is to be used to create a tensor buffer stream of <a class="el" href="group__group__basic__types.html#classaie_1_1mask" title="Type for vector element masks.">aie::mask</a> values.  <br /></td></tr>
-<tr class="memitem:ga4f043d20bef0c028960977ca2c7554c0" id="r_ga4f043d20bef0c028960977ca2c7554c0"><td class="memTemplParams" colspan="2">template&lt;typename T, unsigned Elems, typename Repr, <a class="el" href="namespaceaie.html#aeaead4180c3162b66eb3947cb8b89dca">data_layout</a> Layout = data_layout::row_major, TensorDim... Args&gt; <br />
-requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892aa82d89a380c790b126450e584e106179">arch::Gen2</a>))</td></tr>
-<tr class="memitem:ga4f043d20bef0c028960977ca2c7554c0 template"><td class="memItemLeft" align="right" valign="top">constexpr auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga4f043d20bef0c028960977ca2c7554c0">aie::make_tensor_descriptor</a> (Args &amp;&amp;... args)</td></tr>
-<tr class="memdesc:ga4f043d20bef0c028960977ca2c7554c0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates a tensor descriptor that is to be used to create a tensor buffer stream.  <br /></td></tr>
-<tr class="memitem:ga8b9eebcb38bf2da4f90ff2e76611716f" id="r_ga8b9eebcb38bf2da4f90ff2e76611716f"><td class="memTemplParams" colspan="2">template&lt;typename T, unsigned Elems = 1u, <a class="el" href="namespaceaie.html#aeaead4180c3162b66eb3947cb8b89dca">data_layout</a> Layout = data_layout::row_major, TensorDim... Args&gt; <br />
-requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892aa82d89a380c790b126450e584e106179">arch::Gen2</a>))</td></tr>
-<tr class="memitem:ga8b9eebcb38bf2da4f90ff2e76611716f template"><td class="memItemLeft" align="right" valign="top">constexpr auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga8b9eebcb38bf2da4f90ff2e76611716f">aie::make_tensor_descriptor</a> (Args &amp;&amp;... args)</td></tr>
-<tr class="memdesc:ga8b9eebcb38bf2da4f90ff2e76611716f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates a tensor descriptor that is to be used to create a tensor buffer stream.  <br /></td></tr>
-<tr class="memitem:ga254af9902484321060cafa10082ce3db" id="r_ga254af9902484321060cafa10082ce3db"><td class="memTemplParams" colspan="2">template&lt;Mask M, <a class="el" href="namespaceaie.html#aeaead4180c3162b66eb3947cb8b89dca">data_layout</a> Layout = data_layout::row_major&gt; <br />
-requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892aa82d89a380c790b126450e584e106179">arch::Gen2</a>))</td></tr>
-<tr class="memitem:ga254af9902484321060cafa10082ce3db template"><td class="memItemLeft" align="right" valign="top">constexpr auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga254af9902484321060cafa10082ce3db">aie::make_tensor_descriptor</a> (const <a class="el" href="namespaceaie.html#a9c8defc1836fab8fc1649a264c04401f">contiguous_dim</a> &amp;arg)</td></tr>
-<tr class="memdesc:ga254af9902484321060cafa10082ce3db"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates a tensor descriptor that is to be used to create a tensor buffer stream of <a class="el" href="group__group__basic__types.html#classaie_1_1mask" title="Type for vector element masks.">aie::mask</a> values.  <br /></td></tr>
-<tr class="memitem:gad507d465a848090a1777cb109a146438" id="r_gad507d465a848090a1777cb109a146438"><td class="memTemplParams" colspan="2">template&lt;typename T, unsigned Elems = 1u, <a class="el" href="namespaceaie.html#aeaead4180c3162b66eb3947cb8b89dca">data_layout</a> Layout = data_layout::row_major&gt; <br />
-requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892aa82d89a380c790b126450e584e106179">arch::Gen2</a>))</td></tr>
-<tr class="memitem:gad507d465a848090a1777cb109a146438 template"><td class="memItemLeft" align="right" valign="top">constexpr auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gad507d465a848090a1777cb109a146438">aie::make_tensor_descriptor</a> (const <a class="el" href="namespaceaie.html#a9c8defc1836fab8fc1649a264c04401f">contiguous_dim</a> &amp;arg)</td></tr>
-<tr class="memdesc:gad507d465a848090a1777cb109a146438"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates a tensor descriptor that is to be used to create a tensor buffer stream.  <br /></td></tr>
-<tr class="memitem:gafbcfab6477fb20d1dd9f23451ff15c96" id="r_gafbcfab6477fb20d1dd9f23451ff15c96"><td class="memTemplParams" colspan="2">template&lt;Mask M, <a class="el" href="namespaceaie.html#aeaead4180c3162b66eb3947cb8b89dca">data_layout</a> Layout = data_layout::row_major, TensorDim... Args&gt; <br />
-requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892aa82d89a380c790b126450e584e106179">arch::Gen2</a>))</td></tr>
-<tr class="memitem:gafbcfab6477fb20d1dd9f23451ff15c96 template"><td class="memItemLeft" align="right" valign="top">constexpr auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gafbcfab6477fb20d1dd9f23451ff15c96">aie::make_tensor_descriptor_bytes</a> (Args &amp;&amp;... args)</td></tr>
-<tr class="memdesc:gafbcfab6477fb20d1dd9f23451ff15c96"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates a tensor descriptor that is to be used to create a tensor buffer stream of <a class="el" href="group__group__basic__types.html#classaie_1_1mask" title="Type for vector element masks.">aie::mask</a> values.  <br /></td></tr>
-<tr class="memitem:ga337eacdd063a4d4d8414d535e2c6669e" id="r_ga337eacdd063a4d4d8414d535e2c6669e"><td class="memTemplParams" colspan="2">template&lt;typename T, unsigned Elems, typename Repr, <a class="el" href="namespaceaie.html#aeaead4180c3162b66eb3947cb8b89dca">data_layout</a> Layout = data_layout::row_major, TensorDim... Args&gt; <br />
-requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892aa82d89a380c790b126450e584e106179">arch::Gen2</a>))</td></tr>
-<tr class="memitem:ga337eacdd063a4d4d8414d535e2c6669e template"><td class="memItemLeft" align="right" valign="top">constexpr auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga337eacdd063a4d4d8414d535e2c6669e">aie::make_tensor_descriptor_bytes</a> (Args &amp;&amp;... args)</td></tr>
-<tr class="memdesc:ga337eacdd063a4d4d8414d535e2c6669e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates a tensor descriptor that is to be used to create a tensor buffer stream.  <br /></td></tr>
-<tr class="memitem:gae214bcbb17af78cb4d0297ef82e058d8" id="r_gae214bcbb17af78cb4d0297ef82e058d8"><td class="memTemplParams" colspan="2">template&lt;typename T, unsigned Elems = 1u, <a class="el" href="namespaceaie.html#aeaead4180c3162b66eb3947cb8b89dca">data_layout</a> Layout = data_layout::row_major, TensorDim... Args&gt; <br />
-requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892aa82d89a380c790b126450e584e106179">arch::Gen2</a>))</td></tr>
-<tr class="memitem:gae214bcbb17af78cb4d0297ef82e058d8 template"><td class="memItemLeft" align="right" valign="top">constexpr auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gae214bcbb17af78cb4d0297ef82e058d8">aie::make_tensor_descriptor_bytes</a> (Args &amp;&amp;... args)</td></tr>
-<tr class="memdesc:gae214bcbb17af78cb4d0297ef82e058d8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates a tensor descriptor that is to be used to create a tensor buffer stream.  <br /></td></tr>
-<tr class="memitem:ga09ad5c04d3a446309f8e4a32e68c6705" id="r_ga09ad5c04d3a446309f8e4a32e68c6705"><td class="memTemplParams" colspan="2">template&lt;Mask M, <a class="el" href="namespaceaie.html#aeaead4180c3162b66eb3947cb8b89dca">data_layout</a> Layout = data_layout::row_major, NativeDim... Args&gt; <br />
-requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892aa82d89a380c790b126450e584e106179">arch::Gen2</a>))</td></tr>
-<tr class="memitem:ga09ad5c04d3a446309f8e4a32e68c6705 template"><td class="memItemLeft" align="right" valign="top">constexpr auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga09ad5c04d3a446309f8e4a32e68c6705">aie::make_tensor_descriptor_from_native</a> (Args &amp;&amp;... args)</td></tr>
-<tr class="memdesc:ga09ad5c04d3a446309f8e4a32e68c6705"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates a tensor descriptor from native dim types (int, <a class="el" href="namespaceaie.html#af49762c28b4f6e7521d784d7fcbddec7">dim_2d</a>, <a class="el" href="namespaceaie.html#aaa0f7f3faec545877d9d288582139d4e">dim_3d</a>) that is to be used to create a tensor buffer stream of <a class="el" href="group__group__basic__types.html#classaie_1_1mask" title="Type for vector element masks.">aie::mask</a> values.  <br /></td></tr>
-<tr class="memitem:ga7ac35877fa9caceea7386b95a7462081" id="r_ga7ac35877fa9caceea7386b95a7462081"><td class="memTemplParams" colspan="2">template&lt;typename T, unsigned Elems = 1u, <a class="el" href="namespaceaie.html#aeaead4180c3162b66eb3947cb8b89dca">data_layout</a> Layout = data_layout::row_major, NativeDim... Args&gt; <br />
-requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892aa82d89a380c790b126450e584e106179">arch::Gen2</a>))</td></tr>
-<tr class="memitem:ga7ac35877fa9caceea7386b95a7462081 template"><td class="memItemLeft" align="right" valign="top">constexpr auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga7ac35877fa9caceea7386b95a7462081">aie::make_tensor_descriptor_from_native</a> (Args &amp;&amp;... args)</td></tr>
-<tr class="memdesc:ga7ac35877fa9caceea7386b95a7462081"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates a tensor descriptor from native dim types (int, <a class="el" href="namespaceaie.html#af49762c28b4f6e7521d784d7fcbddec7">dim_2d</a>, <a class="el" href="namespaceaie.html#aaa0f7f3faec545877d9d288582139d4e">dim_3d</a>) that is to be used to create a tensor buffer stream.  <br /></td></tr>
-<tr class="memitem:ga6f74ca1dead68063f2c4d0dd029946be" id="r_ga6f74ca1dead68063f2c4d0dd029946be"><td class="memTemplParams" colspan="2">template&lt;Mask M, <a class="el" href="namespaceaie.html#aeaead4180c3162b66eb3947cb8b89dca">data_layout</a> Layout = data_layout::row_major, NativeDim... Args&gt; <br />
-requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892aa82d89a380c790b126450e584e106179">arch::Gen2</a>))</td></tr>
-<tr class="memitem:ga6f74ca1dead68063f2c4d0dd029946be template"><td class="memItemLeft" align="right" valign="top">constexpr auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga6f74ca1dead68063f2c4d0dd029946be">aie::make_tensor_descriptor_from_native_bytes</a> (Args &amp;&amp;... args)</td></tr>
-<tr class="memdesc:ga6f74ca1dead68063f2c4d0dd029946be"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates a tensor descriptor from native dim types (int, <a class="el" href="namespaceaie.html#af49762c28b4f6e7521d784d7fcbddec7">dim_2d</a>, <a class="el" href="namespaceaie.html#aaa0f7f3faec545877d9d288582139d4e">dim_3d</a>) that is to be used to create a tensor buffer stream of <a class="el" href="group__group__basic__types.html#classaie_1_1mask" title="Type for vector element masks.">aie::mask</a> values.  <br /></td></tr>
-<tr class="memitem:gafbdd58cc1f547d7c0b5fcc183172a01b" id="r_gafbdd58cc1f547d7c0b5fcc183172a01b"><td class="memTemplParams" colspan="2">template&lt;typename T, unsigned Elems = 1u, <a class="el" href="namespaceaie.html#aeaead4180c3162b66eb3947cb8b89dca">data_layout</a> Layout = data_layout::row_major, NativeOrSlidingDim... Args&gt; <br />
-requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892aa82d89a380c790b126450e584e106179">arch::Gen2</a>))</td></tr>
-<tr class="memitem:gafbdd58cc1f547d7c0b5fcc183172a01b template"><td class="memItemLeft" align="right" valign="top">constexpr auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gafbdd58cc1f547d7c0b5fcc183172a01b">aie::make_tensor_descriptor_from_native_bytes</a> (Args &amp;&amp;... args)</td></tr>
-<tr class="memdesc:gafbdd58cc1f547d7c0b5fcc183172a01b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates a tensor descriptor from native dim types (int, <a class="el" href="namespaceaie.html#af49762c28b4f6e7521d784d7fcbddec7">dim_2d</a>, <a class="el" href="namespaceaie.html#aaa0f7f3faec545877d9d288582139d4e">dim_3d</a>) that is to be used to create a tensor buffer stream.  <br /></td></tr>
-<tr class="memitem:ga1099cf2016f4a6bf365030c28869b025" id="r_ga1099cf2016f4a6bf365030c28869b025"><td class="memTemplParams" colspan="2">template&lt;<a class="el" href="#ga27e1420060b652b4dd5828e4a728604d">aie_dm_resource</a> Resource = aie_dm_resource::none, <a class="el" href="namespaceaie.html#a16e54a35e18a8d42950ce9c54d026af3">tbs_mode</a> Mode = tbs_mode::default_mode, DecoratedElemBaseOrBlockType T, typename TensorDescriptor&gt; <br />
-requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892aa82d89a380c790b126450e584e106179">arch::Gen2</a>))</td></tr>
-<tr class="memitem:ga1099cf2016f4a6bf365030c28869b025 template"><td class="memItemLeft" align="right" valign="top">constexpr auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga1099cf2016f4a6bf365030c28869b025">aie::make_unaligned_tensor_buffer_stream</a> (const T *base, const TensorDescriptor &amp;tensor_desc)</td></tr>
-<tr class="memdesc:ga1099cf2016f4a6bf365030c28869b025"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates a constant tensor buffer stream for accessing unaligned multidimensional data with optimized memory addressing patterns.  <br /></td></tr>
+<tr class="memitem:ga48590835ae31b148e25b50ab675a562f" id="r_ga48590835ae31b148e25b50ab675a562f"><td class="memTemplParams" colspan="2">template&lt;<a class="el" href="#ga27e1420060b652b4dd5828e4a728604d">aie_dm_resource</a> Resource = aie_dm_resource::none, <a class="el" href="namespaceaie.html#a16e54a35e18a8d42950ce9c54d026af3">tbs_mode</a> Mode = tbs_mode::default_mode, DecoratedElemBaseOrBlockType T, typename TensorDescriptor&gt; <br />
+requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892aa82d89a380c790b126450e584e106179">arch::Gen2</a>, <a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892a72199092828a3e37fb99956c9de1b1fe">arch::Gen4</a>))</td></tr>
+<tr class="memitem:ga48590835ae31b148e25b50ab675a562f template"><td class="memItemLeft" align="right" valign="top">constexpr auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga48590835ae31b148e25b50ab675a562f">aie::make_restrict_tensor_buffer_stream</a> (T *__restrict base, const TensorDescriptor &amp;tensor_desc)</td></tr>
+<tr class="memdesc:ga48590835ae31b148e25b50ab675a562f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates a restrict tensor buffer stream for accessing multidimensional data with optimized memory addressing patterns.  <br /></td></tr>
+<tr class="memitem:ga23af1efd35f413e40c3dd3b2b58644ee" id="r_ga23af1efd35f413e40c3dd3b2b58644ee"><td class="memTemplParams" colspan="2">template&lt;<a class="el" href="#ga27e1420060b652b4dd5828e4a728604d">aie_dm_resource</a> Resource = aie_dm_resource::none, <a class="el" href="namespaceaie.html#a16e54a35e18a8d42950ce9c54d026af3">tbs_mode</a> Mode = tbs_mode::default_mode, DecoratedElemBaseOrBlockType T, typename TensorDescriptor&gt; <br />
+requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892aa82d89a380c790b126450e584e106179">arch::Gen2</a>, <a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892a72199092828a3e37fb99956c9de1b1fe">arch::Gen4</a>))</td></tr>
+<tr class="memitem:ga23af1efd35f413e40c3dd3b2b58644ee template"><td class="memItemLeft" align="right" valign="top">constexpr auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga23af1efd35f413e40c3dd3b2b58644ee">aie::make_tensor_buffer_stream</a> (const T *base, const TensorDescriptor &amp;tensor_desc)</td></tr>
+<tr class="memdesc:ga23af1efd35f413e40c3dd3b2b58644ee"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates a constant tensor buffer stream for accessing multidimensional data with optimized memory addressing patterns.  <br /></td></tr>
+<tr class="memitem:gadd8430cabd2361d4e18b13d6547a9d91" id="r_gadd8430cabd2361d4e18b13d6547a9d91"><td class="memTemplParams" colspan="2">template&lt;<a class="el" href="#ga27e1420060b652b4dd5828e4a728604d">aie_dm_resource</a> Resource = aie_dm_resource::none, <a class="el" href="namespaceaie.html#a16e54a35e18a8d42950ce9c54d026af3">tbs_mode</a> Mode = tbs_mode::default_mode, DecoratedElemBaseOrBlockType T, typename TensorDescriptor&gt; <br />
+requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892aa82d89a380c790b126450e584e106179">arch::Gen2</a>, <a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892a72199092828a3e37fb99956c9de1b1fe">arch::Gen4</a>))</td></tr>
+<tr class="memitem:gadd8430cabd2361d4e18b13d6547a9d91 template"><td class="memItemLeft" align="right" valign="top">constexpr auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gadd8430cabd2361d4e18b13d6547a9d91">aie::make_tensor_buffer_stream</a> (T *base, const TensorDescriptor &amp;tensor_desc)</td></tr>
+<tr class="memdesc:gadd8430cabd2361d4e18b13d6547a9d91"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates a tensor buffer stream for accessing multidimensional data with optimized memory addressing patterns.  <br /></td></tr>
+<tr class="memitem:ga002640381257d396541dd47063e0aee7" id="r_ga002640381257d396541dd47063e0aee7"><td class="memTemplParams" colspan="2">template&lt;Mask M, <a class="el" href="namespaceaie.html#aeaead4180c3162b66eb3947cb8b89dca">data_layout</a> Layout = data_layout::row_major, TensorDim... Args&gt; <br />
+requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892aa82d89a380c790b126450e584e106179">arch::Gen2</a>, <a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892a72199092828a3e37fb99956c9de1b1fe">arch::Gen4</a>))</td></tr>
+<tr class="memitem:ga002640381257d396541dd47063e0aee7 template"><td class="memItemLeft" align="right" valign="top">constexpr auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga002640381257d396541dd47063e0aee7">aie::make_tensor_descriptor</a> (Args &amp;&amp;... args)</td></tr>
+<tr class="memdesc:ga002640381257d396541dd47063e0aee7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates a tensor descriptor that is to be used to create a tensor buffer stream of <a class="el" href="group__group__basic__types.html#classaie_1_1mask" title="Type for vector element masks.">aie::mask</a> values.  <br /></td></tr>
+<tr class="memitem:gacfd1ff4f103167fe43501ffb4af6c328" id="r_gacfd1ff4f103167fe43501ffb4af6c328"><td class="memTemplParams" colspan="2">template&lt;typename T, unsigned Elems, typename Repr, <a class="el" href="namespaceaie.html#aeaead4180c3162b66eb3947cb8b89dca">data_layout</a> Layout = data_layout::row_major, TensorDim... Args&gt; <br />
+requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892aa82d89a380c790b126450e584e106179">arch::Gen2</a>, <a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892a72199092828a3e37fb99956c9de1b1fe">arch::Gen4</a>))</td></tr>
+<tr class="memitem:gacfd1ff4f103167fe43501ffb4af6c328 template"><td class="memItemLeft" align="right" valign="top">constexpr auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gacfd1ff4f103167fe43501ffb4af6c328">aie::make_tensor_descriptor</a> (Args &amp;&amp;... args)</td></tr>
+<tr class="memdesc:gacfd1ff4f103167fe43501ffb4af6c328"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates a tensor descriptor that is to be used to create a tensor buffer stream.  <br /></td></tr>
+<tr class="memitem:ga0fcfc54418b5c3d2a8ae8a4eb599e5f2" id="r_ga0fcfc54418b5c3d2a8ae8a4eb599e5f2"><td class="memTemplParams" colspan="2">template&lt;typename T, unsigned Elems = 1u, <a class="el" href="namespaceaie.html#aeaead4180c3162b66eb3947cb8b89dca">data_layout</a> Layout = data_layout::row_major, TensorDim... Args&gt; <br />
+requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892aa82d89a380c790b126450e584e106179">arch::Gen2</a>, <a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892a72199092828a3e37fb99956c9de1b1fe">arch::Gen4</a>))</td></tr>
+<tr class="memitem:ga0fcfc54418b5c3d2a8ae8a4eb599e5f2 template"><td class="memItemLeft" align="right" valign="top">constexpr auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga0fcfc54418b5c3d2a8ae8a4eb599e5f2">aie::make_tensor_descriptor</a> (Args &amp;&amp;... args)</td></tr>
+<tr class="memdesc:ga0fcfc54418b5c3d2a8ae8a4eb599e5f2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates a tensor descriptor that is to be used to create a tensor buffer stream.  <br /></td></tr>
+<tr class="memitem:ga60a573d79ab7e8689ed037294ba0166c" id="r_ga60a573d79ab7e8689ed037294ba0166c"><td class="memTemplParams" colspan="2">template&lt;Mask M, <a class="el" href="namespaceaie.html#aeaead4180c3162b66eb3947cb8b89dca">data_layout</a> Layout = data_layout::row_major&gt; <br />
+requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892aa82d89a380c790b126450e584e106179">arch::Gen2</a>, <a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892a72199092828a3e37fb99956c9de1b1fe">arch::Gen4</a>))</td></tr>
+<tr class="memitem:ga60a573d79ab7e8689ed037294ba0166c template"><td class="memItemLeft" align="right" valign="top">constexpr auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga60a573d79ab7e8689ed037294ba0166c">aie::make_tensor_descriptor</a> (const <a class="el" href="namespaceaie.html#a9c8defc1836fab8fc1649a264c04401f">contiguous_dim</a> &amp;arg)</td></tr>
+<tr class="memdesc:ga60a573d79ab7e8689ed037294ba0166c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates a tensor descriptor that is to be used to create a tensor buffer stream of <a class="el" href="group__group__basic__types.html#classaie_1_1mask" title="Type for vector element masks.">aie::mask</a> values.  <br /></td></tr>
+<tr class="memitem:ga528f7b5af25dae7cdd80ef3c19f894d2" id="r_ga528f7b5af25dae7cdd80ef3c19f894d2"><td class="memTemplParams" colspan="2">template&lt;typename T, unsigned Elems = 1u, <a class="el" href="namespaceaie.html#aeaead4180c3162b66eb3947cb8b89dca">data_layout</a> Layout = data_layout::row_major&gt; <br />
+requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892aa82d89a380c790b126450e584e106179">arch::Gen2</a>, <a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892a72199092828a3e37fb99956c9de1b1fe">arch::Gen4</a>))</td></tr>
+<tr class="memitem:ga528f7b5af25dae7cdd80ef3c19f894d2 template"><td class="memItemLeft" align="right" valign="top">constexpr auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga528f7b5af25dae7cdd80ef3c19f894d2">aie::make_tensor_descriptor</a> (const <a class="el" href="namespaceaie.html#a9c8defc1836fab8fc1649a264c04401f">contiguous_dim</a> &amp;arg)</td></tr>
+<tr class="memdesc:ga528f7b5af25dae7cdd80ef3c19f894d2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates a tensor descriptor that is to be used to create a tensor buffer stream.  <br /></td></tr>
+<tr class="memitem:gadfd9f82b2099354b31c01acccb61fd11" id="r_gadfd9f82b2099354b31c01acccb61fd11"><td class="memTemplParams" colspan="2">template&lt;Mask M, <a class="el" href="namespaceaie.html#aeaead4180c3162b66eb3947cb8b89dca">data_layout</a> Layout = data_layout::row_major, TensorDim... Args&gt; <br />
+requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892aa82d89a380c790b126450e584e106179">arch::Gen2</a>, <a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892a72199092828a3e37fb99956c9de1b1fe">arch::Gen4</a>))</td></tr>
+<tr class="memitem:gadfd9f82b2099354b31c01acccb61fd11 template"><td class="memItemLeft" align="right" valign="top">constexpr auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gadfd9f82b2099354b31c01acccb61fd11">aie::make_tensor_descriptor_bytes</a> (Args &amp;&amp;... args)</td></tr>
+<tr class="memdesc:gadfd9f82b2099354b31c01acccb61fd11"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates a tensor descriptor that is to be used to create a tensor buffer stream of <a class="el" href="group__group__basic__types.html#classaie_1_1mask" title="Type for vector element masks.">aie::mask</a> values.  <br /></td></tr>
+<tr class="memitem:gac53054a567c54585b1768514e394d429" id="r_gac53054a567c54585b1768514e394d429"><td class="memTemplParams" colspan="2">template&lt;typename T, unsigned Elems, typename Repr, <a class="el" href="namespaceaie.html#aeaead4180c3162b66eb3947cb8b89dca">data_layout</a> Layout = data_layout::row_major, TensorDim... Args&gt; <br />
+requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892aa82d89a380c790b126450e584e106179">arch::Gen2</a>, <a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892a72199092828a3e37fb99956c9de1b1fe">arch::Gen4</a>))</td></tr>
+<tr class="memitem:gac53054a567c54585b1768514e394d429 template"><td class="memItemLeft" align="right" valign="top">constexpr auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gac53054a567c54585b1768514e394d429">aie::make_tensor_descriptor_bytes</a> (Args &amp;&amp;... args)</td></tr>
+<tr class="memdesc:gac53054a567c54585b1768514e394d429"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates a tensor descriptor that is to be used to create a tensor buffer stream.  <br /></td></tr>
+<tr class="memitem:gacdc4a12e6013006f7e04ad8a235acda9" id="r_gacdc4a12e6013006f7e04ad8a235acda9"><td class="memTemplParams" colspan="2">template&lt;typename T, unsigned Elems = 1u, <a class="el" href="namespaceaie.html#aeaead4180c3162b66eb3947cb8b89dca">data_layout</a> Layout = data_layout::row_major, TensorDim... Args&gt; <br />
+requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892aa82d89a380c790b126450e584e106179">arch::Gen2</a>, <a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892a72199092828a3e37fb99956c9de1b1fe">arch::Gen4</a>))</td></tr>
+<tr class="memitem:gacdc4a12e6013006f7e04ad8a235acda9 template"><td class="memItemLeft" align="right" valign="top">constexpr auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gacdc4a12e6013006f7e04ad8a235acda9">aie::make_tensor_descriptor_bytes</a> (Args &amp;&amp;... args)</td></tr>
+<tr class="memdesc:gacdc4a12e6013006f7e04ad8a235acda9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates a tensor descriptor that is to be used to create a tensor buffer stream.  <br /></td></tr>
+<tr class="memitem:gaa86379c92548dc290899371db6d3bd71" id="r_gaa86379c92548dc290899371db6d3bd71"><td class="memTemplParams" colspan="2">template&lt;Mask M, <a class="el" href="namespaceaie.html#aeaead4180c3162b66eb3947cb8b89dca">data_layout</a> Layout = data_layout::row_major, NativeDim... Args&gt; <br />
+requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892aa82d89a380c790b126450e584e106179">arch::Gen2</a>, <a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892a72199092828a3e37fb99956c9de1b1fe">arch::Gen4</a>))</td></tr>
+<tr class="memitem:gaa86379c92548dc290899371db6d3bd71 template"><td class="memItemLeft" align="right" valign="top">constexpr auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gaa86379c92548dc290899371db6d3bd71">aie::make_tensor_descriptor_from_native</a> (Args &amp;&amp;... args)</td></tr>
+<tr class="memdesc:gaa86379c92548dc290899371db6d3bd71"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates a tensor descriptor from native dim types (int, <a class="el" href="namespaceaie.html#af49762c28b4f6e7521d784d7fcbddec7">dim_2d</a>, <a class="el" href="namespaceaie.html#aaa0f7f3faec545877d9d288582139d4e">dim_3d</a>) that is to be used to create a tensor buffer stream of <a class="el" href="group__group__basic__types.html#classaie_1_1mask" title="Type for vector element masks.">aie::mask</a> values.  <br /></td></tr>
+<tr class="memitem:gae160539efe34220e5f9848c2ccb6d00f" id="r_gae160539efe34220e5f9848c2ccb6d00f"><td class="memTemplParams" colspan="2">template&lt;typename T, unsigned Elems = 1u, <a class="el" href="namespaceaie.html#aeaead4180c3162b66eb3947cb8b89dca">data_layout</a> Layout = data_layout::row_major, NativeDim... Args&gt; <br />
+requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892aa82d89a380c790b126450e584e106179">arch::Gen2</a>, <a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892a72199092828a3e37fb99956c9de1b1fe">arch::Gen4</a>))</td></tr>
+<tr class="memitem:gae160539efe34220e5f9848c2ccb6d00f template"><td class="memItemLeft" align="right" valign="top">constexpr auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gae160539efe34220e5f9848c2ccb6d00f">aie::make_tensor_descriptor_from_native</a> (Args &amp;&amp;... args)</td></tr>
+<tr class="memdesc:gae160539efe34220e5f9848c2ccb6d00f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates a tensor descriptor from native dim types (int, <a class="el" href="namespaceaie.html#af49762c28b4f6e7521d784d7fcbddec7">dim_2d</a>, <a class="el" href="namespaceaie.html#aaa0f7f3faec545877d9d288582139d4e">dim_3d</a>) that is to be used to create a tensor buffer stream.  <br /></td></tr>
+<tr class="memitem:ga7e6820581d56e609ccba1473107da0d6" id="r_ga7e6820581d56e609ccba1473107da0d6"><td class="memTemplParams" colspan="2">template&lt;Mask M, <a class="el" href="namespaceaie.html#aeaead4180c3162b66eb3947cb8b89dca">data_layout</a> Layout = data_layout::row_major, NativeDim... Args&gt; <br />
+requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892aa82d89a380c790b126450e584e106179">arch::Gen2</a>, <a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892a72199092828a3e37fb99956c9de1b1fe">arch::Gen4</a>))</td></tr>
+<tr class="memitem:ga7e6820581d56e609ccba1473107da0d6 template"><td class="memItemLeft" align="right" valign="top">constexpr auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga7e6820581d56e609ccba1473107da0d6">aie::make_tensor_descriptor_from_native_bytes</a> (Args &amp;&amp;... args)</td></tr>
+<tr class="memdesc:ga7e6820581d56e609ccba1473107da0d6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates a tensor descriptor from native dim types (int, <a class="el" href="namespaceaie.html#af49762c28b4f6e7521d784d7fcbddec7">dim_2d</a>, <a class="el" href="namespaceaie.html#aaa0f7f3faec545877d9d288582139d4e">dim_3d</a>) that is to be used to create a tensor buffer stream of <a class="el" href="group__group__basic__types.html#classaie_1_1mask" title="Type for vector element masks.">aie::mask</a> values.  <br /></td></tr>
+<tr class="memitem:gab8ba624886a6c9aed2dec7e538f7604c" id="r_gab8ba624886a6c9aed2dec7e538f7604c"><td class="memTemplParams" colspan="2">template&lt;typename T, unsigned Elems = 1u, <a class="el" href="namespaceaie.html#aeaead4180c3162b66eb3947cb8b89dca">data_layout</a> Layout = data_layout::row_major, NativeOrSlidingDim... Args&gt; <br />
+requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892aa82d89a380c790b126450e584e106179">arch::Gen2</a>, <a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892a72199092828a3e37fb99956c9de1b1fe">arch::Gen4</a>))</td></tr>
+<tr class="memitem:gab8ba624886a6c9aed2dec7e538f7604c template"><td class="memItemLeft" align="right" valign="top">constexpr auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gab8ba624886a6c9aed2dec7e538f7604c">aie::make_tensor_descriptor_from_native_bytes</a> (Args &amp;&amp;... args)</td></tr>
+<tr class="memdesc:gab8ba624886a6c9aed2dec7e538f7604c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates a tensor descriptor from native dim types (int, <a class="el" href="namespaceaie.html#af49762c28b4f6e7521d784d7fcbddec7">dim_2d</a>, <a class="el" href="namespaceaie.html#aaa0f7f3faec545877d9d288582139d4e">dim_3d</a>) that is to be used to create a tensor buffer stream.  <br /></td></tr>
+<tr class="memitem:gad7cc069d816851eabd2257109fd44df5" id="r_gad7cc069d816851eabd2257109fd44df5"><td class="memTemplParams" colspan="2">template&lt;<a class="el" href="#ga27e1420060b652b4dd5828e4a728604d">aie_dm_resource</a> Resource = aie_dm_resource::none, <a class="el" href="namespaceaie.html#a16e54a35e18a8d42950ce9c54d026af3">tbs_mode</a> Mode = tbs_mode::default_mode, DecoratedElemBaseOrBlockType T, typename TensorDescriptor&gt; <br />
+requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892aa82d89a380c790b126450e584e106179">arch::Gen2</a>, <a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892a72199092828a3e37fb99956c9de1b1fe">arch::Gen4</a>))</td></tr>
+<tr class="memitem:gad7cc069d816851eabd2257109fd44df5 template"><td class="memItemLeft" align="right" valign="top">constexpr auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gad7cc069d816851eabd2257109fd44df5">aie::make_unaligned_tensor_buffer_stream</a> (const T *base, const TensorDescriptor &amp;tensor_desc)</td></tr>
+<tr class="memdesc:gad7cc069d816851eabd2257109fd44df5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates a constant tensor buffer stream for accessing unaligned multidimensional data with optimized memory addressing patterns.  <br /></td></tr>
+<tr class="memitem:ga64cd80001072e8ce1c59b18d96dec699" id="r_ga64cd80001072e8ce1c59b18d96dec699"><td class="memTemplParams" colspan="2">template&lt;<a class="el" href="#ga27e1420060b652b4dd5828e4a728604d">aie_dm_resource</a> Resource = aie_dm_resource::none, <a class="el" href="namespaceaie.html#a16e54a35e18a8d42950ce9c54d026af3">tbs_mode</a> Mode = tbs_mode::default_mode, DecoratedElemBaseOrBlockType T, typename TensorDescriptor&gt; <br />
+requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892a72199092828a3e37fb99956c9de1b1fe">arch::Gen4</a>))</td></tr>
+<tr class="memitem:ga64cd80001072e8ce1c59b18d96dec699 template"><td class="memItemLeft" align="right" valign="top">constexpr auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga64cd80001072e8ce1c59b18d96dec699">aie::make_unaligned_tensor_buffer_stream</a> (T *base, const TensorDescriptor &amp;tensor_desc)</td></tr>
+<tr class="memdesc:ga64cd80001072e8ce1c59b18d96dec699"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates a tensor buffer stream for accessing unaligned multidimensional data with optimized memory addressing patterns.  <br /></td></tr>
 <tr class="memitem:gaa252aef409f9ad6e44de61cb91f2ff10" id="r_gaa252aef409f9ad6e44de61cb91f2ff10"><td class="memTemplParams" colspan="2">template&lt;<a class="el" href="#ga27e1420060b652b4dd5828e4a728604d">aie_dm_resource</a> Resource = aie_dm_resource::none, DecoratedElemBaseType T1, ElemBaseType T2, unsigned Elems&gt; <br />
 requires (std::is_same_v&lt;aie_dm_resource_remove_t&lt;T1&gt;, aie_dm_resource_remove_t&lt;T2&gt;&gt;)</td></tr>
 <tr class="memitem:gaa252aef409f9ad6e44de61cb91f2ff10 template"><td class="memItemLeft" align="right" valign="top">T1 *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gaa252aef409f9ad6e44de61cb91f2ff10">aie::store_floor_bytes_v</a> (T1 *ptr, const <a class="el" href="group__group__basic__types.html#classaie_1_1vector">vector</a>&lt; T2, Elems &gt; &amp;v, size_t bytes)</td></tr>
@@ -1071,6 +1090,7 @@ template&lt;typename T, size_t Size = dynamic_extent, <a class="el" href="#ga27e
 </div><div class="memdoc">
 <div class="textblock"><div class="compoundTemplParams">template&lt;typename T, size_t Size, <a class="el" href="#ga27e1420060b652b4dd5828e4a728604d">aie_dm_resource</a> Resource = aie_dm_resource::none&gt;<br />
 class aie::random_circular_iterator&lt; T, Size, Resource &gt;</div><p>Implements an iterator that wraps around when it reaches the end or the beginning of the buffer and, thus, has no end. </p>
+<p>Hardware cyclic addressing wraps at most once per operation, so offsets passed to operator+, operator-, operator+=, operator-=, and operator[] must satisfy <span class="tt">|off| &lt;= N</span>, where <span class="tt">N</span> is the buffer size in elements.</p>
 <p>The interface meets <a href="https://en.cppreference.com/w/cpp/iterator/random_access_iterator">std::random_access_iterator</a>.</p>
 <dl class="tparams"><dt>Template Parameters</dt><dd>
   <table class="tparams">
@@ -1093,23 +1113,23 @@ class aie::random_circular_iterator&lt; T, Size, Resource &gt;</div><p>Implement
 <tr class="memitem:a6b8be3169d430eac31dfe680ae8acded" id="r_a6b8be3169d430eac31dfe680ae8acded"><td class="memItemLeft" align="right" valign="top"><a class="el" href="#ab6a469d8c087e6bc369fab1335834d46">reference</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6b8be3169d430eac31dfe680ae8acded">operator*</a> ()</td></tr>
 <tr class="memdesc:a6b8be3169d430eac31dfe680ae8acded"><td class="mdescLeft">&#160;</td><td class="mdescRight">Accesses the value in the iterator.  <br /></td></tr>
 <tr class="memitem:af9a5662a88083fd73afe7cd5847f5013" id="r_af9a5662a88083fd73afe7cd5847f5013"><td class="memItemLeft" align="right" valign="top">random_circular_iterator&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af9a5662a88083fd73afe7cd5847f5013">operator+</a> (<a class="el" href="#a95219ca62553dd658c7d54bda05fee59">difference_type</a> off) const</td></tr>
-<tr class="memdesc:af9a5662a88083fd73afe7cd5847f5013"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns a copy of the iterator that is located a number of steps ahead.  <br /></td></tr>
+<tr class="memdesc:af9a5662a88083fd73afe7cd5847f5013"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns a copy of the iterator that is located <code class="param">off</code> steps ahead.  <br /></td></tr>
 <tr class="memitem:a57d81519145031594194c18f5feb41e2" id="r_a57d81519145031594194c18f5feb41e2"><td class="memItemLeft" align="right" valign="top">random_circular_iterator &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a57d81519145031594194c18f5feb41e2">operator++</a> ()</td></tr>
 <tr class="memdesc:a57d81519145031594194c18f5feb41e2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Pre-fix increment: advances the iterator one step.  <br /></td></tr>
 <tr class="memitem:a68df94cdb0a7d29637f88913c56a115d" id="r_a68df94cdb0a7d29637f88913c56a115d"><td class="memItemLeft" align="right" valign="top">random_circular_iterator&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a68df94cdb0a7d29637f88913c56a115d">operator++</a> (int)</td></tr>
 <tr class="memdesc:a68df94cdb0a7d29637f88913c56a115d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Post-fix increment: advances the iterator one step and returns a copy of its old state.  <br /></td></tr>
 <tr class="memitem:a280663785afe5ecb9b7b35d98010feee" id="r_a280663785afe5ecb9b7b35d98010feee"><td class="memItemLeft" align="right" valign="top">random_circular_iterator&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a280663785afe5ecb9b7b35d98010feee">operator+=</a> (<a class="el" href="#a95219ca62553dd658c7d54bda05fee59">difference_type</a> off)</td></tr>
-<tr class="memdesc:a280663785afe5ecb9b7b35d98010feee"><td class="mdescLeft">&#160;</td><td class="mdescRight">Moves the iterator a number of steps forward.  <br /></td></tr>
+<tr class="memdesc:a280663785afe5ecb9b7b35d98010feee"><td class="mdescLeft">&#160;</td><td class="mdescRight">Moves the iterator <code class="param">off</code> steps forward.  <br /></td></tr>
 <tr class="memitem:a0954c1736949ee2465922cfaf8356286" id="r_a0954c1736949ee2465922cfaf8356286"><td class="memItemLeft" align="right" valign="top">random_circular_iterator&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0954c1736949ee2465922cfaf8356286">operator-</a> (<a class="el" href="#a95219ca62553dd658c7d54bda05fee59">difference_type</a> off) const</td></tr>
-<tr class="memdesc:a0954c1736949ee2465922cfaf8356286"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns a copy of the iterator that is located a number of steps behind.  <br /></td></tr>
+<tr class="memdesc:a0954c1736949ee2465922cfaf8356286"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns a copy of the iterator that is located <code class="param">off</code> steps behind.  <br /></td></tr>
 <tr class="memitem:ad697b1d623fa3c10bb7811860503e52f" id="r_ad697b1d623fa3c10bb7811860503e52f"><td class="memItemLeft" align="right" valign="top">random_circular_iterator&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad697b1d623fa3c10bb7811860503e52f">operator-=</a> (<a class="el" href="#a95219ca62553dd658c7d54bda05fee59">difference_type</a> off)</td></tr>
-<tr class="memdesc:ad697b1d623fa3c10bb7811860503e52f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Moves the iterator a number of steps back.  <br /></td></tr>
+<tr class="memdesc:ad697b1d623fa3c10bb7811860503e52f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Moves the iterator <code class="param">off</code> steps back.  <br /></td></tr>
 <tr class="memitem:a36a64e04efcf101ed0e387c878f11ac9" id="r_a36a64e04efcf101ed0e387c878f11ac9"><td class="memItemLeft" align="right" valign="top"><a class="el" href="#a754aa68c8d93c157230b9a218f8334d8">pointer</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a36a64e04efcf101ed0e387c878f11ac9">operator-&gt;</a> ()</td></tr>
 <tr class="memdesc:a36a64e04efcf101ed0e387c878f11ac9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Accesses the value in the iterator.  <br /></td></tr>
 <tr class="memitem:a40ae7dc37afa195325d1563fb71282a5" id="r_a40ae7dc37afa195325d1563fb71282a5"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a40ae7dc37afa195325d1563fb71282a5">operator==</a> (const random_circular_iterator &amp;other) const</td></tr>
 <tr class="memdesc:a40ae7dc37afa195325d1563fb71282a5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return true if the two iterators reference the same value.  <br /></td></tr>
 <tr class="memitem:ac81d159cf6b47a26844ac176616212a1" id="r_ac81d159cf6b47a26844ac176616212a1"><td class="memItemLeft" align="right" valign="top"><a class="el" href="#ab6a469d8c087e6bc369fab1335834d46">reference</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac81d159cf6b47a26844ac176616212a1">operator[]</a> (<a class="el" href="#a95219ca62553dd658c7d54bda05fee59">difference_type</a> off)</td></tr>
-<tr class="memdesc:ac81d159cf6b47a26844ac176616212a1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Accesses the value a number of steps away from the iterator.  <br /></td></tr>
+<tr class="memdesc:ac81d159cf6b47a26844ac176616212a1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Accesses the value <code class="param">off</code> steps away from the iterator.  <br /></td></tr>
 </table>
 <a name="doc-typedef-members" id="doc-typedef-members"></a><h4 id="header-doc-typedef-members" class="groupheader">Member Typedef Documentation</h4>
 <a id="a95219ca62553dd658c7d54bda05fee59" name="a95219ca62553dd658c7d54bda05fee59"></a>
@@ -1276,7 +1296,8 @@ template&lt;typename T, size_t Size, <a class="el" href="#ga27e1420060b652b4dd58
 </table>
 </div><div class="memdoc">
 
-<p>Returns a copy of the iterator that is located a number of steps ahead. </p>
+<p>Returns a copy of the iterator that is located <code class="param">off</code> steps ahead. </p>
+<p>Requires <span class="tt">|off| &lt;= N</span>. </p>
 
 </div>
 </div>
@@ -1368,7 +1389,8 @@ template&lt;typename T, size_t Size, <a class="el" href="#ga27e1420060b652b4dd58
 </table>
 </div><div class="memdoc">
 
-<p>Moves the iterator a number of steps forward. </p>
+<p>Moves the iterator <code class="param">off</code> steps forward. </p>
+<p>Requires <span class="tt">|off| &lt;= N</span>. </p>
 
 </div>
 </div>
@@ -1397,7 +1419,8 @@ template&lt;typename T, size_t Size, <a class="el" href="#ga27e1420060b652b4dd58
 </table>
 </div><div class="memdoc">
 
-<p>Returns a copy of the iterator that is located a number of steps behind. </p>
+<p>Returns a copy of the iterator that is located <code class="param">off</code> steps behind. </p>
+<p>Requires <span class="tt">|off| &lt;= N</span>. </p>
 
 </div>
 </div>
@@ -1426,7 +1449,8 @@ template&lt;typename T, size_t Size, <a class="el" href="#ga27e1420060b652b4dd58
 </table>
 </div><div class="memdoc">
 
-<p>Moves the iterator a number of steps back. </p>
+<p>Moves the iterator <code class="param">off</code> steps back. </p>
+<p>Requires <span class="tt">|off| &lt;= N</span>. </p>
 
 </div>
 </div>
@@ -1513,7 +1537,8 @@ template&lt;typename T, size_t Size, <a class="el" href="#ga27e1420060b652b4dd58
 </table>
 </div><div class="memdoc">
 
-<p>Accesses the value a number of steps away from the iterator. </p>
+<p>Accesses the value <code class="param">off</code> steps away from the iterator. </p>
+<p>Requires <span class="tt">|off| &lt;= N</span>. </p>
 
 </div>
 </div>
@@ -3945,7 +3970,7 @@ template&lt;unsigned Steps, typename T, typename... Offsets&gt; </div>
 <div class="line"> </div>
 <div class="line"><span class="keywordflow">for</span> (<span class="keywordtype">unsigned</span> i = 0; i &lt; arr.size(); ++i)</div>
 <div class="line">  printf(<span class="stringliteral">&quot;%d &quot;</span>, *it++);</div>
-<div class="ttc" id="agroup__group__memory_html_ga11dedba13e0e8d29235efaf76bd1bcad"><div class="ttname"><a href="#ga11dedba13e0e8d29235efaf76bd1bcad">aie::begin_pattern</a></div><div class="ttdeci">constexpr auto begin_pattern(T *base, Offsets &amp;&amp;... offsets)</div><div class="ttdoc">Returns a forward iterator for the array described by the given address.</div><div class="ttdef"><b>Definition</b> iterator.hpp:1332</div></div>
+<div class="ttc" id="agroup__group__memory_html_ga11dedba13e0e8d29235efaf76bd1bcad"><div class="ttname"><a href="#ga11dedba13e0e8d29235efaf76bd1bcad">aie::begin_pattern</a></div><div class="ttdeci">constexpr auto begin_pattern(T *base, Offsets &amp;&amp;... offsets)</div><div class="ttdoc">Returns a forward iterator for the array described by the given address.</div><div class="ttdef"><b>Definition</b> iterator.hpp:1333</div></div>
 </div><!-- fragment --><p>will output</p>
 <div class="fragment"><div class="line">0 2 1 3 4 6 5 7 8 10 9 11 12 14 13 15</div>
 </div><!-- fragment --><dl class="params"><dt>Parameters</dt><dd>
@@ -5542,10 +5567,11 @@ template&lt;unsigned Elems, <a class="el" href="#ga27e1420060b652b4dd5828e4a7286
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">ptr</td><td>Address data is read from </td></tr>
-    <tr><td class="paramname">aligned_elems</td><td>Number of elements the pointer is aligned to. If unspecified, the default value is 1. </td></tr>
+    <tr><td class="paramname">aligned_elems</td><td>Number of elements <code>ptr</code> is guaranteed to be aligned to (default 1, a power of two).</td></tr>
   </table>
   </dd>
 </dl>
+<dl class="section note"><dt>Note</dt><dd><code>aligned_elems</code> is a performance hint: the result is identical regardless of its value, but passing the largest value the caller can guarantee lets the API pick a faster path. On AIE (AIE1) an insufficient value forces a slow scalar load instead of a vectorized one, which can greatly increase the initiation interval (II) of pipelined loops; on AIE-ML and later it has little to no effect. Passing a value larger than the pointer's actual alignment is undefined behaviour. </dd></dl>
 
 </div>
 </div>
@@ -5577,10 +5603,11 @@ template&lt;<a class="el" href="#ga27e1420060b652b4dd5828e4a728604d">aie_dm_reso
 </div><!-- fragment --><dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">ptr</td><td>Address data is read from </td></tr>
-    <tr><td class="paramname">aligned_elems</td><td>Number of elements the pointer is aligned to. If unspecified, the default value is 1. </td></tr>
+    <tr><td class="paramname">aligned_elems</td><td>Number of elements <code>ptr</code> is guaranteed to be aligned to (default 1, a power of two).</td></tr>
   </table>
   </dd>
 </dl>
+<dl class="section note"><dt>Note</dt><dd><code>aligned_elems</code> is a performance hint: the result is identical regardless of its value, but passing the largest value the caller can guarantee lets the API pick a faster path. On AIE (AIE1) an insufficient value forces a slow scalar load instead of a vectorized one, which can greatly increase the initiation interval (II) of pipelined loops; on AIE-ML and later it has little to no effect. Passing a value larger than the pointer's actual alignment is undefined behaviour. </dd></dl>
 
 </div>
 </div>
@@ -5650,14 +5677,14 @@ template&lt;<a class="el" href="#ga27e1420060b652b4dd5828e4a728604d">aie_dm_reso
 
 </div>
 </div>
-<a id="ga07b8bc75574c405a8d414dac188efd2d" name="ga07b8bc75574c405a8d414dac188efd2d"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ga07b8bc75574c405a8d414dac188efd2d">&#9670;&#160;</a></span>make_restrict_tensor_buffer_stream()</h2>
+<a id="ga48590835ae31b148e25b50ab675a562f" name="ga48590835ae31b148e25b50ab675a562f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga48590835ae31b148e25b50ab675a562f">&#9670;&#160;</a></span>make_restrict_tensor_buffer_stream()</h2>
 
 <div class="memitem">
 <div class="memproto">
 <div class="memtemplate">
 template&lt;<a class="el" href="#ga27e1420060b652b4dd5828e4a728604d">aie_dm_resource</a> Resource = aie_dm_resource::none, <a class="el" href="namespaceaie.html#a16e54a35e18a8d42950ce9c54d026af3">tbs_mode</a> Mode = tbs_mode::default_mode, DecoratedElemBaseOrBlockType T, typename TensorDescriptor&gt; <br />
-requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892aa82d89a380c790b126450e584e106179">arch::Gen2</a>))</div>
+requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892aa82d89a380c790b126450e584e106179">arch::Gen2</a>, <a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892a72199092828a3e37fb99956c9de1b1fe">arch::Gen4</a>))</div>
 <table class="mlabels">
   <tr>
   <td class="mlabels-left">
@@ -5699,20 +5726,20 @@ requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>A restrict tensor buffer stream object that can be used to read/write vectors from/to the tensor with additional optimization opportunities due to restrict semantics.</dd></dl>
-<dl class="section see"><dt>See also</dt><dd><a class="el" href="#ga8b9eebcb38bf2da4f90ff2e76611716f" title="Creates a tensor descriptor that is to be used to create a tensor buffer stream.">make_tensor_descriptor</a> </dd>
+<dl class="section see"><dt>See also</dt><dd><a class="el" href="#ga0fcfc54418b5c3d2a8ae8a4eb599e5f2" title="Creates a tensor descriptor that is to be used to create a tensor buffer stream.">make_tensor_descriptor</a> </dd>
 <dd>
 <a class="el" href="group__group__adf.html#gadbf5d82bd3d13cb13d2eb2fbea38da96" title="Creates a tensor buffer stream for accessing multidimensional data from an ADF I/O buffer port.">make_tensor_buffer_stream</a> </dd></dl>
 
 </div>
 </div>
-<a id="ga2ae122d31c55434aee43656ac065fe2b" name="ga2ae122d31c55434aee43656ac065fe2b"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ga2ae122d31c55434aee43656ac065fe2b">&#9670;&#160;</a></span>make_tensor_buffer_stream() <span class="overload">[1/2]</span></h2>
+<a id="ga23af1efd35f413e40c3dd3b2b58644ee" name="ga23af1efd35f413e40c3dd3b2b58644ee"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga23af1efd35f413e40c3dd3b2b58644ee">&#9670;&#160;</a></span>make_tensor_buffer_stream() <span class="overload">[1/2]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
 <div class="memtemplate">
 template&lt;<a class="el" href="#ga27e1420060b652b4dd5828e4a728604d">aie_dm_resource</a> Resource = aie_dm_resource::none, <a class="el" href="namespaceaie.html#a16e54a35e18a8d42950ce9c54d026af3">tbs_mode</a> Mode = tbs_mode::default_mode, DecoratedElemBaseOrBlockType T, typename TensorDescriptor&gt; <br />
-requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892aa82d89a380c790b126450e584e106179">arch::Gen2</a>))</div>
+requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892aa82d89a380c790b126450e584e106179">arch::Gen2</a>, <a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892a72199092828a3e37fb99956c9de1b1fe">arch::Gen4</a>))</div>
 <table class="mlabels">
   <tr>
   <td class="mlabels-left">
@@ -5754,20 +5781,20 @@ requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>A constant tensor buffer stream object that can be used to read vectors from the tensor.</dd></dl>
-<dl class="section see"><dt>See also</dt><dd><a class="el" href="#ga8b9eebcb38bf2da4f90ff2e76611716f" title="Creates a tensor descriptor that is to be used to create a tensor buffer stream.">make_tensor_descriptor</a> </dd>
+<dl class="section see"><dt>See also</dt><dd><a class="el" href="#ga0fcfc54418b5c3d2a8ae8a4eb599e5f2" title="Creates a tensor descriptor that is to be used to create a tensor buffer stream.">make_tensor_descriptor</a> </dd>
 <dd>
 <a class="el" href="group__group__adf.html#ga228bb4a50e294dba3f196afa9e954b62" title="Creates a restrict tensor buffer stream for accessing multidimensional data from an ADF I/O buffer po...">make_restrict_tensor_buffer_stream</a> </dd></dl>
 
 </div>
 </div>
-<a id="ga65764350fdafee9d995dd0800c347a5b" name="ga65764350fdafee9d995dd0800c347a5b"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ga65764350fdafee9d995dd0800c347a5b">&#9670;&#160;</a></span>make_tensor_buffer_stream() <span class="overload">[2/2]</span></h2>
+<a id="gadd8430cabd2361d4e18b13d6547a9d91" name="gadd8430cabd2361d4e18b13d6547a9d91"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gadd8430cabd2361d4e18b13d6547a9d91">&#9670;&#160;</a></span>make_tensor_buffer_stream() <span class="overload">[2/2]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
 <div class="memtemplate">
 template&lt;<a class="el" href="#ga27e1420060b652b4dd5828e4a728604d">aie_dm_resource</a> Resource = aie_dm_resource::none, <a class="el" href="namespaceaie.html#a16e54a35e18a8d42950ce9c54d026af3">tbs_mode</a> Mode = tbs_mode::default_mode, DecoratedElemBaseOrBlockType T, typename TensorDescriptor&gt; <br />
-requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892aa82d89a380c790b126450e584e106179">arch::Gen2</a>))</div>
+requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892aa82d89a380c790b126450e584e106179">arch::Gen2</a>, <a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892a72199092828a3e37fb99956c9de1b1fe">arch::Gen4</a>))</div>
 <table class="mlabels">
   <tr>
   <td class="mlabels-left">
@@ -5809,20 +5836,20 @@ requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>A tensor buffer stream object that can be used to read vectors from the tensor.</dd></dl>
-<dl class="section see"><dt>See also</dt><dd><a class="el" href="#ga8b9eebcb38bf2da4f90ff2e76611716f" title="Creates a tensor descriptor that is to be used to create a tensor buffer stream.">make_tensor_descriptor</a> </dd>
+<dl class="section see"><dt>See also</dt><dd><a class="el" href="#ga0fcfc54418b5c3d2a8ae8a4eb599e5f2" title="Creates a tensor descriptor that is to be used to create a tensor buffer stream.">make_tensor_descriptor</a> </dd>
 <dd>
 <a class="el" href="group__group__adf.html#ga228bb4a50e294dba3f196afa9e954b62" title="Creates a restrict tensor buffer stream for accessing multidimensional data from an ADF I/O buffer po...">make_restrict_tensor_buffer_stream</a> </dd></dl>
 
 </div>
 </div>
-<a id="ga090a9f9f46df314bc9d5a10040ff2570" name="ga090a9f9f46df314bc9d5a10040ff2570"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ga090a9f9f46df314bc9d5a10040ff2570">&#9670;&#160;</a></span>make_tensor_descriptor() <span class="overload">[1/5]</span></h2>
+<a id="ga002640381257d396541dd47063e0aee7" name="ga002640381257d396541dd47063e0aee7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga002640381257d396541dd47063e0aee7">&#9670;&#160;</a></span>make_tensor_descriptor() <span class="overload">[1/5]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
 <div class="memtemplate">
 template&lt;Mask M, <a class="el" href="namespaceaie.html#aeaead4180c3162b66eb3947cb8b89dca">data_layout</a> Layout = data_layout::row_major, TensorDim... Args&gt; <br />
-requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892aa82d89a380c790b126450e584e106179">arch::Gen2</a>))</div>
+requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892aa82d89a380c790b126450e584e106179">arch::Gen2</a>, <a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892a72199092828a3e37fb99956c9de1b1fe">arch::Gen4</a>))</div>
 <table class="mlabels">
   <tr>
   <td class="mlabels-left">
@@ -5859,14 +5886,14 @@ requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5
 
 </div>
 </div>
-<a id="ga4f043d20bef0c028960977ca2c7554c0" name="ga4f043d20bef0c028960977ca2c7554c0"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ga4f043d20bef0c028960977ca2c7554c0">&#9670;&#160;</a></span>make_tensor_descriptor() <span class="overload">[2/5]</span></h2>
+<a id="gacfd1ff4f103167fe43501ffb4af6c328" name="gacfd1ff4f103167fe43501ffb4af6c328"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gacfd1ff4f103167fe43501ffb4af6c328">&#9670;&#160;</a></span>make_tensor_descriptor() <span class="overload">[2/5]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
 <div class="memtemplate">
 template&lt;typename T, unsigned Elems, typename Repr, <a class="el" href="namespaceaie.html#aeaead4180c3162b66eb3947cb8b89dca">data_layout</a> Layout = data_layout::row_major, TensorDim... Args&gt; <br />
-requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892aa82d89a380c790b126450e584e106179">arch::Gen2</a>))</div>
+requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892aa82d89a380c790b126450e584e106179">arch::Gen2</a>, <a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892a72199092828a3e37fb99956c9de1b1fe">arch::Gen4</a>))</div>
 <table class="mlabels">
   <tr>
   <td class="mlabels-left">
@@ -5903,19 +5930,19 @@ requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5
 </dl>
 <p>The following snippet shows a rank 6 descriptor with a custom partition of an outermost 2D stream, an inner 1D stream, which in turn has an inner 3D stream.</p>
 <div class="fragment"><div class="line"><span class="keyword">using </span>Repr = std::tuple&lt;aie::dim_2d, int, aie::dim_3d&gt;;</div>
-<div class="line"><span class="keyword">auto</span> desc = <a class="code hl_function" href="#ga8b9eebcb38bf2da4f90ff2e76611716f">aie::make_tensor_descriptor&lt;T, Elems, Repr&gt;</a>(...);</div>
+<div class="line"><span class="keyword">auto</span> desc = <a class="code hl_function" href="#ga0fcfc54418b5c3d2a8ae8a4eb599e5f2">aie::make_tensor_descriptor&lt;T, Elems, Repr&gt;</a>(...);</div>
 </div><!-- fragment --><dl class="section note"><dt>Note</dt><dd>The rank specified in Repr must match the rank specified by the args list. </dd></dl>
 
 </div>
 </div>
-<a id="ga8b9eebcb38bf2da4f90ff2e76611716f" name="ga8b9eebcb38bf2da4f90ff2e76611716f"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ga8b9eebcb38bf2da4f90ff2e76611716f">&#9670;&#160;</a></span>make_tensor_descriptor() <span class="overload">[3/5]</span></h2>
+<a id="ga0fcfc54418b5c3d2a8ae8a4eb599e5f2" name="ga0fcfc54418b5c3d2a8ae8a4eb599e5f2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga0fcfc54418b5c3d2a8ae8a4eb599e5f2">&#9670;&#160;</a></span>make_tensor_descriptor() <span class="overload">[3/5]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
 <div class="memtemplate">
 template&lt;typename T, unsigned Elems = 1u, <a class="el" href="namespaceaie.html#aeaead4180c3162b66eb3947cb8b89dca">data_layout</a> Layout = data_layout::row_major, TensorDim... Args&gt; <br />
-requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892aa82d89a380c790b126450e584e106179">arch::Gen2</a>))</div>
+requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892aa82d89a380c790b126450e584e106179">arch::Gen2</a>, <a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892a72199092828a3e37fb99956c9de1b1fe">arch::Gen4</a>))</div>
 <table class="mlabels">
   <tr>
   <td class="mlabels-left">
@@ -5953,14 +5980,14 @@ requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5
 
 </div>
 </div>
-<a id="ga254af9902484321060cafa10082ce3db" name="ga254af9902484321060cafa10082ce3db"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ga254af9902484321060cafa10082ce3db">&#9670;&#160;</a></span>make_tensor_descriptor() <span class="overload">[4/5]</span></h2>
+<a id="ga60a573d79ab7e8689ed037294ba0166c" name="ga60a573d79ab7e8689ed037294ba0166c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga60a573d79ab7e8689ed037294ba0166c">&#9670;&#160;</a></span>make_tensor_descriptor() <span class="overload">[4/5]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
 <div class="memtemplate">
 template&lt;Mask M, <a class="el" href="namespaceaie.html#aeaead4180c3162b66eb3947cb8b89dca">data_layout</a> Layout = data_layout::row_major&gt; <br />
-requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892aa82d89a380c790b126450e584e106179">arch::Gen2</a>))</div>
+requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892aa82d89a380c790b126450e584e106179">arch::Gen2</a>, <a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892a72199092828a3e37fb99956c9de1b1fe">arch::Gen4</a>))</div>
 <table class="mlabels">
   <tr>
   <td class="mlabels-left">
@@ -5997,14 +6024,14 @@ requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5
 
 </div>
 </div>
-<a id="gad507d465a848090a1777cb109a146438" name="gad507d465a848090a1777cb109a146438"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#gad507d465a848090a1777cb109a146438">&#9670;&#160;</a></span>make_tensor_descriptor() <span class="overload">[5/5]</span></h2>
+<a id="ga528f7b5af25dae7cdd80ef3c19f894d2" name="ga528f7b5af25dae7cdd80ef3c19f894d2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga528f7b5af25dae7cdd80ef3c19f894d2">&#9670;&#160;</a></span>make_tensor_descriptor() <span class="overload">[5/5]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
 <div class="memtemplate">
 template&lt;typename T, unsigned Elems = 1u, <a class="el" href="namespaceaie.html#aeaead4180c3162b66eb3947cb8b89dca">data_layout</a> Layout = data_layout::row_major&gt; <br />
-requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892aa82d89a380c790b126450e584e106179">arch::Gen2</a>))</div>
+requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892aa82d89a380c790b126450e584e106179">arch::Gen2</a>, <a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892a72199092828a3e37fb99956c9de1b1fe">arch::Gen4</a>))</div>
 <table class="mlabels">
   <tr>
   <td class="mlabels-left">
@@ -6042,14 +6069,14 @@ requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5
 
 </div>
 </div>
-<a id="gafbcfab6477fb20d1dd9f23451ff15c96" name="gafbcfab6477fb20d1dd9f23451ff15c96"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#gafbcfab6477fb20d1dd9f23451ff15c96">&#9670;&#160;</a></span>make_tensor_descriptor_bytes() <span class="overload">[1/3]</span></h2>
+<a id="gadfd9f82b2099354b31c01acccb61fd11" name="gadfd9f82b2099354b31c01acccb61fd11"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gadfd9f82b2099354b31c01acccb61fd11">&#9670;&#160;</a></span>make_tensor_descriptor_bytes() <span class="overload">[1/3]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
 <div class="memtemplate">
 template&lt;Mask M, <a class="el" href="namespaceaie.html#aeaead4180c3162b66eb3947cb8b89dca">data_layout</a> Layout = data_layout::row_major, TensorDim... Args&gt; <br />
-requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892aa82d89a380c790b126450e584e106179">arch::Gen2</a>))</div>
+requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892aa82d89a380c790b126450e584e106179">arch::Gen2</a>, <a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892a72199092828a3e37fb99956c9de1b1fe">arch::Gen4</a>))</div>
 <table class="mlabels">
   <tr>
   <td class="mlabels-left">
@@ -6086,14 +6113,14 @@ requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5
 
 </div>
 </div>
-<a id="ga337eacdd063a4d4d8414d535e2c6669e" name="ga337eacdd063a4d4d8414d535e2c6669e"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ga337eacdd063a4d4d8414d535e2c6669e">&#9670;&#160;</a></span>make_tensor_descriptor_bytes() <span class="overload">[2/3]</span></h2>
+<a id="gac53054a567c54585b1768514e394d429" name="gac53054a567c54585b1768514e394d429"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gac53054a567c54585b1768514e394d429">&#9670;&#160;</a></span>make_tensor_descriptor_bytes() <span class="overload">[2/3]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
 <div class="memtemplate">
 template&lt;typename T, unsigned Elems, typename Repr, <a class="el" href="namespaceaie.html#aeaead4180c3162b66eb3947cb8b89dca">data_layout</a> Layout = data_layout::row_major, TensorDim... Args&gt; <br />
-requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892aa82d89a380c790b126450e584e106179">arch::Gen2</a>))</div>
+requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892aa82d89a380c790b126450e584e106179">arch::Gen2</a>, <a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892a72199092828a3e37fb99956c9de1b1fe">arch::Gen4</a>))</div>
 <table class="mlabels">
   <tr>
   <td class="mlabels-left">
@@ -6130,19 +6157,19 @@ requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5
 </dl>
 <p>The following snippet shows a rank 6 descriptor with a custom partition of an outermost 2D stream, an inner 1D stream, which in turn has an inner 3D stream.</p>
 <div class="fragment"><div class="line"><span class="keyword">using </span>Repr = std::tuple&lt;aie::dim_2d, int, aie::dim_3d&gt;;</div>
-<div class="line"><span class="keyword">auto</span> desc = <a class="code hl_function" href="#ga8b9eebcb38bf2da4f90ff2e76611716f">aie::make_tensor_descriptor&lt;T, Elems, Repr&gt;</a>(...);</div>
+<div class="line"><span class="keyword">auto</span> desc = <a class="code hl_function" href="#ga0fcfc54418b5c3d2a8ae8a4eb599e5f2">aie::make_tensor_descriptor&lt;T, Elems, Repr&gt;</a>(...);</div>
 </div><!-- fragment --><dl class="section note"><dt>Note</dt><dd>The rank specified in Repr must match the rank specified by the args list. </dd></dl>
 
 </div>
 </div>
-<a id="gae214bcbb17af78cb4d0297ef82e058d8" name="gae214bcbb17af78cb4d0297ef82e058d8"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#gae214bcbb17af78cb4d0297ef82e058d8">&#9670;&#160;</a></span>make_tensor_descriptor_bytes() <span class="overload">[3/3]</span></h2>
+<a id="gacdc4a12e6013006f7e04ad8a235acda9" name="gacdc4a12e6013006f7e04ad8a235acda9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gacdc4a12e6013006f7e04ad8a235acda9">&#9670;&#160;</a></span>make_tensor_descriptor_bytes() <span class="overload">[3/3]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
 <div class="memtemplate">
 template&lt;typename T, unsigned Elems = 1u, <a class="el" href="namespaceaie.html#aeaead4180c3162b66eb3947cb8b89dca">data_layout</a> Layout = data_layout::row_major, TensorDim... Args&gt; <br />
-requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892aa82d89a380c790b126450e584e106179">arch::Gen2</a>))</div>
+requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892aa82d89a380c790b126450e584e106179">arch::Gen2</a>, <a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892a72199092828a3e37fb99956c9de1b1fe">arch::Gen4</a>))</div>
 <table class="mlabels">
   <tr>
   <td class="mlabels-left">
@@ -6180,14 +6207,14 @@ requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5
 
 </div>
 </div>
-<a id="ga09ad5c04d3a446309f8e4a32e68c6705" name="ga09ad5c04d3a446309f8e4a32e68c6705"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ga09ad5c04d3a446309f8e4a32e68c6705">&#9670;&#160;</a></span>make_tensor_descriptor_from_native() <span class="overload">[1/2]</span></h2>
+<a id="gaa86379c92548dc290899371db6d3bd71" name="gaa86379c92548dc290899371db6d3bd71"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gaa86379c92548dc290899371db6d3bd71">&#9670;&#160;</a></span>make_tensor_descriptor_from_native() <span class="overload">[1/2]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
 <div class="memtemplate">
 template&lt;Mask M, <a class="el" href="namespaceaie.html#aeaead4180c3162b66eb3947cb8b89dca">data_layout</a> Layout = data_layout::row_major, NativeDim... Args&gt; <br />
-requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892aa82d89a380c790b126450e584e106179">arch::Gen2</a>))</div>
+requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892aa82d89a380c790b126450e584e106179">arch::Gen2</a>, <a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892a72199092828a3e37fb99956c9de1b1fe">arch::Gen4</a>))</div>
 <table class="mlabels">
   <tr>
   <td class="mlabels-left">
@@ -6226,14 +6253,14 @@ requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5
 
 </div>
 </div>
-<a id="ga7ac35877fa9caceea7386b95a7462081" name="ga7ac35877fa9caceea7386b95a7462081"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ga7ac35877fa9caceea7386b95a7462081">&#9670;&#160;</a></span>make_tensor_descriptor_from_native() <span class="overload">[2/2]</span></h2>
+<a id="gae160539efe34220e5f9848c2ccb6d00f" name="gae160539efe34220e5f9848c2ccb6d00f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gae160539efe34220e5f9848c2ccb6d00f">&#9670;&#160;</a></span>make_tensor_descriptor_from_native() <span class="overload">[2/2]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
 <div class="memtemplate">
 template&lt;typename T, unsigned Elems = 1u, <a class="el" href="namespaceaie.html#aeaead4180c3162b66eb3947cb8b89dca">data_layout</a> Layout = data_layout::row_major, NativeDim... Args&gt; <br />
-requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892aa82d89a380c790b126450e584e106179">arch::Gen2</a>))</div>
+requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892aa82d89a380c790b126450e584e106179">arch::Gen2</a>, <a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892a72199092828a3e37fb99956c9de1b1fe">arch::Gen4</a>))</div>
 <table class="mlabels">
   <tr>
   <td class="mlabels-left">
@@ -6272,14 +6299,14 @@ requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5
 
 </div>
 </div>
-<a id="ga6f74ca1dead68063f2c4d0dd029946be" name="ga6f74ca1dead68063f2c4d0dd029946be"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ga6f74ca1dead68063f2c4d0dd029946be">&#9670;&#160;</a></span>make_tensor_descriptor_from_native_bytes() <span class="overload">[1/2]</span></h2>
+<a id="ga7e6820581d56e609ccba1473107da0d6" name="ga7e6820581d56e609ccba1473107da0d6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga7e6820581d56e609ccba1473107da0d6">&#9670;&#160;</a></span>make_tensor_descriptor_from_native_bytes() <span class="overload">[1/2]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
 <div class="memtemplate">
 template&lt;Mask M, <a class="el" href="namespaceaie.html#aeaead4180c3162b66eb3947cb8b89dca">data_layout</a> Layout = data_layout::row_major, NativeDim... Args&gt; <br />
-requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892aa82d89a380c790b126450e584e106179">arch::Gen2</a>))</div>
+requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892aa82d89a380c790b126450e584e106179">arch::Gen2</a>, <a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892a72199092828a3e37fb99956c9de1b1fe">arch::Gen4</a>))</div>
 <table class="mlabels">
   <tr>
   <td class="mlabels-left">
@@ -6318,14 +6345,14 @@ requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5
 
 </div>
 </div>
-<a id="gafbdd58cc1f547d7c0b5fcc183172a01b" name="gafbdd58cc1f547d7c0b5fcc183172a01b"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#gafbdd58cc1f547d7c0b5fcc183172a01b">&#9670;&#160;</a></span>make_tensor_descriptor_from_native_bytes() <span class="overload">[2/2]</span></h2>
+<a id="gab8ba624886a6c9aed2dec7e538f7604c" name="gab8ba624886a6c9aed2dec7e538f7604c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gab8ba624886a6c9aed2dec7e538f7604c">&#9670;&#160;</a></span>make_tensor_descriptor_from_native_bytes() <span class="overload">[2/2]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
 <div class="memtemplate">
 template&lt;typename T, unsigned Elems = 1u, <a class="el" href="namespaceaie.html#aeaead4180c3162b66eb3947cb8b89dca">data_layout</a> Layout = data_layout::row_major, NativeOrSlidingDim... Args&gt; <br />
-requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892aa82d89a380c790b126450e584e106179">arch::Gen2</a>))</div>
+requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892aa82d89a380c790b126450e584e106179">arch::Gen2</a>, <a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892a72199092828a3e37fb99956c9de1b1fe">arch::Gen4</a>))</div>
 <table class="mlabels">
   <tr>
   <td class="mlabels-left">
@@ -6364,14 +6391,14 @@ requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5
 
 </div>
 </div>
-<a id="ga1099cf2016f4a6bf365030c28869b025" name="ga1099cf2016f4a6bf365030c28869b025"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ga1099cf2016f4a6bf365030c28869b025">&#9670;&#160;</a></span>make_unaligned_tensor_buffer_stream()</h2>
+<a id="gad7cc069d816851eabd2257109fd44df5" name="gad7cc069d816851eabd2257109fd44df5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gad7cc069d816851eabd2257109fd44df5">&#9670;&#160;</a></span>make_unaligned_tensor_buffer_stream() <span class="overload">[1/2]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
 <div class="memtemplate">
 template&lt;<a class="el" href="#ga27e1420060b652b4dd5828e4a728604d">aie_dm_resource</a> Resource = aie_dm_resource::none, <a class="el" href="namespaceaie.html#a16e54a35e18a8d42950ce9c54d026af3">tbs_mode</a> Mode = tbs_mode::default_mode, DecoratedElemBaseOrBlockType T, typename TensorDescriptor&gt; <br />
-requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892aa82d89a380c790b126450e584e106179">arch::Gen2</a>))</div>
+requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892aa82d89a380c790b126450e584e106179">arch::Gen2</a>, <a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892a72199092828a3e37fb99956c9de1b1fe">arch::Gen4</a>))</div>
 <table class="mlabels">
   <tr>
   <td class="mlabels-left">
@@ -6413,7 +6440,62 @@ requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>A constant tensor buffer stream object that can be used to read vectors from the tensor.</dd></dl>
-<dl class="section see"><dt>See also</dt><dd><a class="el" href="#ga8b9eebcb38bf2da4f90ff2e76611716f" title="Creates a tensor descriptor that is to be used to create a tensor buffer stream.">make_tensor_descriptor</a> </dd>
+<dl class="section see"><dt>See also</dt><dd><a class="el" href="#ga0fcfc54418b5c3d2a8ae8a4eb599e5f2" title="Creates a tensor descriptor that is to be used to create a tensor buffer stream.">make_tensor_descriptor</a> </dd>
+<dd>
+<a class="el" href="group__group__adf.html#ga228bb4a50e294dba3f196afa9e954b62" title="Creates a restrict tensor buffer stream for accessing multidimensional data from an ADF I/O buffer po...">make_restrict_tensor_buffer_stream</a> </dd></dl>
+
+</div>
+</div>
+<a id="ga64cd80001072e8ce1c59b18d96dec699" name="ga64cd80001072e8ce1c59b18d96dec699"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga64cd80001072e8ce1c59b18d96dec699">&#9670;&#160;</a></span>make_unaligned_tensor_buffer_stream() <span class="overload">[2/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;<a class="el" href="#ga27e1420060b652b4dd5828e4a728604d">aie_dm_resource</a> Resource = aie_dm_resource::none, <a class="el" href="namespaceaie.html#a16e54a35e18a8d42950ce9c54d026af3">tbs_mode</a> Mode = tbs_mode::default_mode, DecoratedElemBaseOrBlockType T, typename TensorDescriptor&gt; <br />
+requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892a72199092828a3e37fb99956c9de1b1fe">arch::Gen4</a>))</div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">auto aie::make_unaligned_tensor_buffer_stream </td>
+          <td>(</td>
+          <td class="paramtype">T *</td>          <td class="paramname"><span class="paramname"><em>base</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const TensorDescriptor &amp;</td>          <td class="paramname"><span class="paramname"><em>tensor_desc</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Creates a tensor buffer stream for accessing unaligned multidimensional data with optimized memory addressing patterns. </p>
+<p>Tensor buffer streams provide hardware-accelerated multidimensional memory access with automatic address computation for complex access patterns. They support up to 3D addressing natively, with higher-dimensional tensors automatically partitioned into nested streams.</p>
+<dl class="tparams"><dt>Template Parameters</dt><dd>
+  <table class="tparams">
+    <tr><td class="paramname">Resource</td><td>Data Memory resource to be used for the access when reading from the buffer. Defaults to none. If not specified, the resource will be extracted from the pointer type if available. </td></tr>
+    <tr><td class="paramname">Mode</td><td>Tensor buffer stream mode. Defaults to default_mode. </td></tr>
+    <tr><td class="paramname">T</td><td>Type of the elements in the tensor. Can be a base element type or block type. </td></tr>
+    <tr><td class="paramname">TensorDescriptor</td><td>Type of the tensor descriptor (automatically deduced).</td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">base</td><td>Starting address for the tensor buffer stream. </td></tr>
+    <tr><td class="paramname">tensor_desc</td><td>Tensor descriptor created with make_tensor_descriptor that describes the shape and stride of the multidimensional tensor.</td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>A tensor buffer stream object that can be used to read vectors from the tensor.</dd></dl>
+<dl class="section see"><dt>See also</dt><dd><a class="el" href="#ga0fcfc54418b5c3d2a8ae8a4eb599e5f2" title="Creates a tensor descriptor that is to be used to create a tensor buffer stream.">make_tensor_descriptor</a> </dd>
 <dd>
 <a class="el" href="group__group__adf.html#ga228bb4a50e294dba3f196afa9e954b62" title="Creates a restrict tensor buffer stream for accessing multidimensional data from an ADF I/O buffer po...">make_restrict_tensor_buffer_stream</a> </dd></dl>
 
@@ -6534,10 +6616,11 @@ requires (std::is_same_v&lt;T2, aie_dm_resource_remove_t&lt;T1&gt;&gt;)</div>
   <table class="params">
     <tr><td class="paramname">ptr</td><td>Address data is written to </td></tr>
     <tr><td class="paramname">v</td><td><a class="el" href="conceptaie_1_1Vector.html" title="Concept for vector types.">Vector</a> to be written to memory </td></tr>
-    <tr><td class="paramname">aligned_elems</td><td>Number of elements the pointer is aligned to. If unspecified, the default value is 1. </td></tr>
+    <tr><td class="paramname">aligned_elems</td><td>Number of elements <code>ptr</code> is guaranteed to be aligned to (default 1, a power of two).</td></tr>
   </table>
   </dd>
 </dl>
+<dl class="section note"><dt>Note</dt><dd><code>aligned_elems</code> is a performance hint: the data written is identical regardless of its value, but passing the largest value the caller can guarantee lets the API pick a faster path. On AIE (AIE1) an insufficient value forces a slow scalar store instead of a vectorized one, which can greatly increase the initiation interval (II) of pipelined loops; on AIE-ML and later it has little to no effect. Passing a value larger than the pointer's actual alignment is undefined behaviour. </dd></dl>
 
 </div>
 </div>
@@ -6604,7 +6687,7 @@ requires (std::is_same_v&lt;aie_dm_resource_remove_t&lt;T1&gt;, aie_dm_resource_
 <div class="line"><a class="code hl_class" href="group__group__basic__types.html#classaie_1_1vector">aie::vector&lt;int32, 8&gt;</a> v;</div>
 <div class="line">v = <a class="code hl_function" href="#ga1d143988d732069ef3c66dc6d2ae3ea9">aie::load_v&lt;8&gt;</a>(data);</div>
 <div class="line">v.<a class="code hl_function" href="group__group__basic__types.html#ae33097dedff2896533e5c0d19dda3fb4">store</a>(data);</div>
-<div class="ttc" id="agroup__group__basic__types_html_ae33097dedff2896533e5c0d19dda3fb4"><div class="ttname"><a href="group__group__basic__types.html#ae33097dedff2896533e5c0d19dda3fb4">aie::vector::store</a></div><div class="ttdeci">void store(T2 *ptr) const</div><div class="ttdoc">Writes the contents of the vector into the given memory address.</div><div class="ttdef"><b>Definition</b> vector.hpp:571</div></div>
+<div class="ttc" id="agroup__group__basic__types_html_ae33097dedff2896533e5c0d19dda3fb4"><div class="ttname"><a href="group__group__basic__types.html#ae33097dedff2896533e5c0d19dda3fb4">aie::vector::store</a></div><div class="ttdeci">void store(T2 *ptr) const</div><div class="ttdoc">Writes the contents of the vector into the given memory address.</div><div class="ttdef"><b>Definition</b> vector.hpp:576</div></div>
 <div class="ttc" id="atypes_8hpp_html_a3271a6f688eb2ba4047a2982ff49919a"><div class="ttname"><a href="types_8hpp.html#a3271a6f688eb2ba4047a2982ff49919a">int32</a></div><div class="ttdeci">int32_t int32</div><div class="ttdef"><b>Definition</b> types.hpp:22</div></div>
 </div><!-- fragment --><dl class="section see"><dt>See also</dt><dd><a class="el" href="#ga1d143988d732069ef3c66dc6d2ae3ea9">aie::load_v</a> </dd>
 <dd>

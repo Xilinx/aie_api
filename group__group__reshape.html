@@ -186,7 +186,7 @@ requires (<a class="el" href="namespaceaie.html#a33e8eaf5b5498a9e56eb727132ebe88
 <tr class="memdesc:ga837af84180a54a03bdc5941c9b18fcc6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns a vector whose contents are the same as the input vector, but shifted down by n.  <br /></td></tr>
 <tr class="memitem:gaa2893f4d8c015299d249851854d8fbfb" id="r_gaa2893f4d8c015299d249851854d8fbfb"><td class="memTemplParams" colspan="2">template&lt;Vector Vec&gt; </td></tr>
 <tr class="memitem:gaa2893f4d8c015299d249851854d8fbfb template"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gaa2893f4d8c015299d249851854d8fbfb">aie::shuffle_down_rotate</a> (const Vec &amp;v, unsigned n) -&gt; aie_dm_resource_remove_t&lt; Vec &gt;</td></tr>
-<tr class="memdesc:gaa2893f4d8c015299d249851854d8fbfb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns a vector whose contents are the same as the input vector, but shifted down by n (elements wrap around):  <br /></td></tr>
+<tr class="memdesc:gaa2893f4d8c015299d249851854d8fbfb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns a vector whose contents are the same as the input vector, but shifted down by n.  <br /></td></tr>
 <tr class="memitem:ga92c3c5c59b8a9810af3e9b930ce06efb" id="r_ga92c3c5c59b8a9810af3e9b930ce06efb"><td class="memTemplParams" colspan="2">template&lt;Vector Vec&gt; </td></tr>
 <tr class="memitem:ga92c3c5c59b8a9810af3e9b930ce06efb template"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga92c3c5c59b8a9810af3e9b930ce06efb">aie::shuffle_up</a> (const Vec &amp;v, unsigned n) -&gt; aie_dm_resource_remove_t&lt; Vec &gt;</td></tr>
 <tr class="memdesc:ga92c3c5c59b8a9810af3e9b930ce06efb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns a vector whose contents are the same as the input vector, but shifted up by n.  <br /></td></tr>
@@ -198,7 +198,7 @@ requires (<a class="el" href="namespaceaie.html#a33e8eaf5b5498a9e56eb727132ebe88
 <tr class="memdesc:gae5bf35c997fc4695b6add658bf17cd84"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns a vector whose contents are the same as the input vector, but shifted up by n.  <br /></td></tr>
 <tr class="memitem:gad014e5eb2f54fc73e379628f1af4adc7" id="r_gad014e5eb2f54fc73e379628f1af4adc7"><td class="memTemplParams" colspan="2">template&lt;Vector Vec&gt; </td></tr>
 <tr class="memitem:gad014e5eb2f54fc73e379628f1af4adc7 template"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gad014e5eb2f54fc73e379628f1af4adc7">aie::shuffle_up_rotate</a> (const Vec &amp;v, unsigned n) -&gt; aie_dm_resource_remove_t&lt; Vec &gt;</td></tr>
-<tr class="memdesc:gad014e5eb2f54fc73e379628f1af4adc7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns a vector whose contents are the same as the input vector, but shifted up by n (elements wrap around):  <br /></td></tr>
+<tr class="memdesc:gad014e5eb2f54fc73e379628f1af4adc7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns a vector whose contents are the same as the input vector, but shifted up by n.  <br /></td></tr>
 <tr class="memitem:ga6833d69dd91b9cb0f03bd2576a73cc00" id="r_ga6833d69dd91b9cb0f03bd2576a73cc00"><td class="memTemplParams" colspan="2">template&lt;Vector Vec&gt; </td></tr>
 <tr class="memitem:ga6833d69dd91b9cb0f03bd2576a73cc00 template"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga6833d69dd91b9cb0f03bd2576a73cc00">aie::transpose</a> (const Vec &amp;v, unsigned Row, unsigned Col) -&gt; aie_dm_resource_remove_t&lt; Vec &gt;</td></tr>
 <tr class="memdesc:ga6833d69dd91b9cb0f03bd2576a73cc00"><td class="mdescLeft">&#160;</td><td class="mdescRight">The input vector is interpreted as a row-major matrix of the dimensions specified by Row and Col, the function returns a vector ordered as the transpose of the specified matrix.  <br /></td></tr>
@@ -224,11 +224,11 @@ class aie::filter_mode&lt; T, Elems &gt;</div><p>Enables precomputation of the f
 <div class="line">                  : <a class="code hl_namespace" href="namespaceaie.html">aie</a>::filter_mode&lt;<a class="code hl_typedef" href="types_8hpp.html#a3626f2f93183532b6e8b19234cc5c4d3">int8</a>, 64&gt;::<a class="code hl_function" href="#a19392680dd17be984521207f1e62d4be">even</a>(2);</div>
 <div class="line"><a class="code hl_class" href="group__group__basic__types.html#classaie_1_1vector">aie::vector&lt;int8, 128&gt;</a> v = ...;</div>
 <div class="line">aie::vector&lt;<a class="code hl_typedef" href="types_8hpp.html#a3626f2f93183532b6e8b19234cc5c4d3">int8</a>, 64&gt; w = <a class="code hl_function" href="#ga7dfeba667f965b1270cd23c3ecab919f">aie::filter</a>(v, f);</div>
-<div class="ttc" id="agroup__group__basic__types_html_classaie_1_1vector"><div class="ttname"><a href="group__group__basic__types.html#classaie_1_1vector">aie::vector</a></div><div class="ttdoc">Type for vector registers.</div><div class="ttdef"><b>Definition</b> vector.hpp:75</div></div>
-<div class="ttc" id="agroup__group__reshape_html_a19392680dd17be984521207f1e62d4be"><div class="ttname"><a href="#a19392680dd17be984521207f1e62d4be">aie::filter_mode::even</a></div><div class="ttdeci">static constexpr filter_mode even(unsigned chunk_size) noexcept</div><div class="ttdoc">Construts a filter_mode object that specifies the same pattern used in filter_even.</div><div class="ttdef"><b>Definition</b> aie.hpp:3246</div></div>
-<div class="ttc" id="agroup__group__reshape_html_a574c4774377491c899d73388d15838c9"><div class="ttname"><a href="#a574c4774377491c899d73388d15838c9">aie::filter_mode::odd</a></div><div class="ttdeci">static constexpr filter_mode odd(unsigned chunk_size) noexcept</div><div class="ttdoc">Construts a filter_mode object that specifies the same pattern used in filter_odd.</div><div class="ttdef"><b>Definition</b> aie.hpp:3229</div></div>
-<div class="ttc" id="agroup__group__reshape_html_ga7dfeba667f965b1270cd23c3ecab919f"><div class="ttname"><a href="#ga7dfeba667f965b1270cd23c3ecab919f">aie::filter</a></div><div class="ttdeci">auto filter(const Vec &amp;v, filter_mode&lt; T, Elems &gt; mode) -&gt; vector&lt; T, Elems/2 &gt;</div><div class="ttdoc">Returns a vector of half the size.</div><div class="ttdef"><b>Definition</b> aie.hpp:3273</div></div>
-<div class="ttc" id="anamespaceaie_html"><div class="ttname"><a href="namespaceaie.html">aie</a></div><div class="ttdoc">Base namespace for AIE operations and types.</div><div class="ttdef"><b>Definition</b> accum.hpp:34</div></div>
+<div class="ttc" id="agroup__group__basic__types_html_classaie_1_1vector"><div class="ttname"><a href="group__group__basic__types.html#classaie_1_1vector">aie::vector</a></div><div class="ttdoc">Type for vector registers.</div><div class="ttdef"><b>Definition</b> vector.hpp:80</div></div>
+<div class="ttc" id="agroup__group__reshape_html_a19392680dd17be984521207f1e62d4be"><div class="ttname"><a href="#a19392680dd17be984521207f1e62d4be">aie::filter_mode::even</a></div><div class="ttdeci">static constexpr filter_mode even(unsigned chunk_size) noexcept</div><div class="ttdoc">Construts a filter_mode object that specifies the same pattern used in filter_even.</div><div class="ttdef"><b>Definition</b> aie.hpp:3410</div></div>
+<div class="ttc" id="agroup__group__reshape_html_a574c4774377491c899d73388d15838c9"><div class="ttname"><a href="#a574c4774377491c899d73388d15838c9">aie::filter_mode::odd</a></div><div class="ttdeci">static constexpr filter_mode odd(unsigned chunk_size) noexcept</div><div class="ttdoc">Construts a filter_mode object that specifies the same pattern used in filter_odd.</div><div class="ttdef"><b>Definition</b> aie.hpp:3393</div></div>
+<div class="ttc" id="agroup__group__reshape_html_ga7dfeba667f965b1270cd23c3ecab919f"><div class="ttname"><a href="#ga7dfeba667f965b1270cd23c3ecab919f">aie::filter</a></div><div class="ttdeci">auto filter(const Vec &amp;v, filter_mode&lt; T, Elems &gt; mode) -&gt; vector&lt; T, Elems/2 &gt;</div><div class="ttdoc">Returns a vector of half the size.</div><div class="ttdef"><b>Definition</b> aie.hpp:3437</div></div>
+<div class="ttc" id="anamespaceaie_html"><div class="ttname"><a href="namespaceaie.html">aie</a></div><div class="ttdoc">Base namespace for AIE operations and types.</div><div class="ttdef"><b>Definition</b> accum.hpp:38</div></div>
 <div class="ttc" id="atypes_8hpp_html_a3626f2f93183532b6e8b19234cc5c4d3"><div class="ttname"><a href="types_8hpp.html#a3626f2f93183532b6e8b19234cc5c4d3">int8</a></div><div class="ttdeci">int8_t int8</div><div class="ttdef"><b>Definition</b> types.hpp:20</div></div>
 </div><!-- fragment --><dl class="tparams"><dt>Template Parameters</dt><dd>
   <table class="tparams">
@@ -378,9 +378,9 @@ class aie::interleave_unzip_mode&lt; T, Elems &gt;</div><p>Enables precomputatio
 <div class="line">                  : <a class="code hl_namespace" href="namespaceaie.html">aie</a>::<a class="code hl_function" href="#ad9acf9d726ecf0bc0c8acbd0c823dea4">interleave_unzip_mode</a>&lt;<a class="code hl_typedef" href="types_8hpp.html#a3626f2f93183532b6e8b19234cc5c4d3">int8</a>, 64&gt;(2);</div>
 <div class="line"><a class="code hl_class" href="group__group__basic__types.html#classaie_1_1vector">aie::vector&lt;int8, 64&gt;</a> v = ..., w = ...;</div>
 <div class="line">auto [even, odd] = <a class="code hl_function" href="#ga87ca1c50ee0039879af94f0d267f1c6b">aie::interleave_unzip</a>(v, w, m);</div>
-<div class="ttc" id="agroup__group__reshape_html_ad9acf9d726ecf0bc0c8acbd0c823dea4"><div class="ttname"><a href="#ad9acf9d726ecf0bc0c8acbd0c823dea4">aie::interleave_unzip_mode::interleave_unzip_mode</a></div><div class="ttdeci">constexpr interleave_unzip_mode(unsigned chunk_size) noexcept</div><div class="ttdoc">Constructor for class interleave_unzip_mode.</div><div class="ttdef"><b>Definition</b> aie.hpp:2983</div></div>
-<div class="ttc" id="agroup__group__reshape_html_classaie_1_1interleave__unzip__mode"><div class="ttname"><a href="#classaie_1_1interleave__unzip__mode">aie::interleave_unzip_mode</a></div><div class="ttdoc">Enables precomputation of the interleave element selection.</div><div class="ttdef"><b>Definition</b> aie.hpp:2973</div></div>
-<div class="ttc" id="agroup__group__reshape_html_ga87ca1c50ee0039879af94f0d267f1c6b"><div class="ttname"><a href="#ga87ca1c50ee0039879af94f0d267f1c6b">aie::interleave_unzip</a></div><div class="ttdeci">auto interleave_unzip(const Vec1 &amp;v, const Vec2 &amp;w, unsigned chunk_size) -&gt; std::pair&lt; aie_dm_resource_remove_t&lt; Vec1 &gt;, aie_dm_resource_remove_t&lt; Vec1 &gt; &gt;</div><div class="ttdoc">Picks elements sequentially from the input vectors and writes them alternatively into the output vect...</div><div class="ttdef"><b>Definition</b> aie.hpp:3069</div></div>
+<div class="ttc" id="agroup__group__reshape_html_ad9acf9d726ecf0bc0c8acbd0c823dea4"><div class="ttname"><a href="#ad9acf9d726ecf0bc0c8acbd0c823dea4">aie::interleave_unzip_mode::interleave_unzip_mode</a></div><div class="ttdeci">constexpr interleave_unzip_mode(unsigned chunk_size) noexcept</div><div class="ttdoc">Constructor for class interleave_unzip_mode.</div><div class="ttdef"><b>Definition</b> aie.hpp:3147</div></div>
+<div class="ttc" id="agroup__group__reshape_html_classaie_1_1interleave__unzip__mode"><div class="ttname"><a href="#classaie_1_1interleave__unzip__mode">aie::interleave_unzip_mode</a></div><div class="ttdoc">Enables precomputation of the interleave element selection.</div><div class="ttdef"><b>Definition</b> aie.hpp:3137</div></div>
+<div class="ttc" id="agroup__group__reshape_html_ga87ca1c50ee0039879af94f0d267f1c6b"><div class="ttname"><a href="#ga87ca1c50ee0039879af94f0d267f1c6b">aie::interleave_unzip</a></div><div class="ttdeci">auto interleave_unzip(const Vec1 &amp;v, const Vec2 &amp;w, unsigned chunk_size) -&gt; std::pair&lt; aie_dm_resource_remove_t&lt; Vec1 &gt;, aie_dm_resource_remove_t&lt; Vec1 &gt; &gt;</div><div class="ttdoc">Picks elements sequentially from the input vectors and writes them alternatively into the output vect...</div><div class="ttdef"><b>Definition</b> aie.hpp:3233</div></div>
 </div><!-- fragment --><dl class="tparams"><dt>Template Parameters</dt><dd>
   <table class="tparams">
     <tr><td class="paramname">T</td><td>Element type of the input vectors to be used in the interleave. </td></tr>
@@ -488,9 +488,9 @@ class aie::interleave_zip_mode&lt; T, Elems &gt;</div><p>Enables precomputation 
 <div class="line">                  : <a class="code hl_namespace" href="namespaceaie.html">aie</a>::<a class="code hl_function" href="#ac1541afe85990fe986dad2b2e6cd7f46">interleave_zip_mode</a>&lt;<a class="code hl_typedef" href="types_8hpp.html#a3626f2f93183532b6e8b19234cc5c4d3">int8</a>, 64&gt;(2);</div>
 <div class="line"><a class="code hl_class" href="group__group__basic__types.html#classaie_1_1vector">aie::vector&lt;int8, 64&gt;</a> v = ..., w = ...;</div>
 <div class="line">auto [low, high] = <a class="code hl_function" href="#ga88a182aac4704b1ad640383356008524">aie::interleave_zip</a>(v, w, m);</div>
-<div class="ttc" id="agroup__group__reshape_html_ac1541afe85990fe986dad2b2e6cd7f46"><div class="ttname"><a href="#ac1541afe85990fe986dad2b2e6cd7f46">aie::interleave_zip_mode::interleave_zip_mode</a></div><div class="ttdeci">constexpr interleave_zip_mode(unsigned chunk_size) noexcept</div><div class="ttdoc">Constructor for class interleave_zip_mode.</div><div class="ttdef"><b>Definition</b> aie.hpp:2934</div></div>
-<div class="ttc" id="agroup__group__reshape_html_classaie_1_1interleave__zip__mode"><div class="ttname"><a href="#classaie_1_1interleave__zip__mode">aie::interleave_zip_mode</a></div><div class="ttdoc">Enables precomputation of the interleave element selection.</div><div class="ttdef"><b>Definition</b> aie.hpp:2924</div></div>
-<div class="ttc" id="agroup__group__reshape_html_ga88a182aac4704b1ad640383356008524"><div class="ttname"><a href="#ga88a182aac4704b1ad640383356008524">aie::interleave_zip</a></div><div class="ttdeci">auto interleave_zip(const Vec1 &amp;v, const Vec2 &amp;w, unsigned chunk_size) -&gt; std::pair&lt; aie_dm_resource_remove_t&lt; Vec1 &gt;, aie_dm_resource_remove_t&lt; Vec1 &gt; &gt;</div><div class="ttdoc">Picks elements alternatively from the input vectors and writes them sequentially into the output vect...</div><div class="ttdef"><b>Definition</b> aie.hpp:3011</div></div>
+<div class="ttc" id="agroup__group__reshape_html_ac1541afe85990fe986dad2b2e6cd7f46"><div class="ttname"><a href="#ac1541afe85990fe986dad2b2e6cd7f46">aie::interleave_zip_mode::interleave_zip_mode</a></div><div class="ttdeci">constexpr interleave_zip_mode(unsigned chunk_size) noexcept</div><div class="ttdoc">Constructor for class interleave_zip_mode.</div><div class="ttdef"><b>Definition</b> aie.hpp:3098</div></div>
+<div class="ttc" id="agroup__group__reshape_html_classaie_1_1interleave__zip__mode"><div class="ttname"><a href="#classaie_1_1interleave__zip__mode">aie::interleave_zip_mode</a></div><div class="ttdoc">Enables precomputation of the interleave element selection.</div><div class="ttdef"><b>Definition</b> aie.hpp:3088</div></div>
+<div class="ttc" id="agroup__group__reshape_html_ga88a182aac4704b1ad640383356008524"><div class="ttname"><a href="#ga88a182aac4704b1ad640383356008524">aie::interleave_zip</a></div><div class="ttdeci">auto interleave_zip(const Vec1 &amp;v, const Vec2 &amp;w, unsigned chunk_size) -&gt; std::pair&lt; aie_dm_resource_remove_t&lt; Vec1 &gt;, aie_dm_resource_remove_t&lt; Vec1 &gt; &gt;</div><div class="ttdoc">Picks elements alternatively from the input vectors and writes them sequentially into the output vect...</div><div class="ttdef"><b>Definition</b> aie.hpp:3175</div></div>
 </div><!-- fragment --><dl class="tparams"><dt>Template Parameters</dt><dd>
   <table class="tparams">
     <tr><td class="paramname">T</td><td>Element type of the input vectors to be used in the interleave. </td></tr>
@@ -642,7 +642,7 @@ template&lt;Vector Vec&gt; </div>
 </div><!-- fragment --><p>For example</p>
 <div class="fragment"><div class="line"><a class="code hl_function" href="#gacaff9b63a0499a2549d93873f4d2516b">aie::filter_even</a>(v, 1) = { v[0], v[2], ... }</div>
 <div class="line"><a class="code hl_function" href="#gacaff9b63a0499a2549d93873f4d2516b">aie::filter_even</a>(v, 2) = { v[0], v[1], v[4], v[5], ... }</div>
-<div class="ttc" id="agroup__group__reshape_html_gacaff9b63a0499a2549d93873f4d2516b"><div class="ttname"><a href="#gacaff9b63a0499a2549d93873f4d2516b">aie::filter_even</a></div><div class="ttdeci">auto filter_even(const Vec &amp;v, unsigned chunk_size=1) -&gt; vector&lt; typename Vec::value_type, Vec::size()/2 &gt;</div><div class="ttdoc">Returns a vector of half the size whose contents follow the following pattern.</div><div class="ttdef"><b>Definition</b> aie.hpp:3339</div></div>
+<div class="ttc" id="agroup__group__reshape_html_gacaff9b63a0499a2549d93873f4d2516b"><div class="ttname"><a href="#gacaff9b63a0499a2549d93873f4d2516b">aie::filter_even</a></div><div class="ttdeci">auto filter_even(const Vec &amp;v, unsigned chunk_size=1) -&gt; vector&lt; typename Vec::value_type, Vec::size()/2 &gt;</div><div class="ttdoc">Returns a vector of half the size whose contents follow the following pattern.</div><div class="ttdef"><b>Definition</b> aie.hpp:3503</div></div>
 </div><!-- fragment --><dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">v</td><td>Input vector. Must meet <a class="el" href="conceptaie_1_1Vector.html">aie::Vector</a>. </td></tr>
@@ -682,7 +682,7 @@ template&lt;Vector Vec&gt; </div>
 </div><!-- fragment --><p>For example</p>
 <div class="fragment"><div class="line"><a class="code hl_function" href="#gae30977ff03f577797bd8afe4ec12ca0b">aie::filter_odd</a>(v, 1) = { v[1], v[3], ... }</div>
 <div class="line"><a class="code hl_function" href="#gae30977ff03f577797bd8afe4ec12ca0b">aie::filter_odd</a>(v, 2) = { v[2], v[3], v[6], v[7], ... }</div>
-<div class="ttc" id="agroup__group__reshape_html_gae30977ff03f577797bd8afe4ec12ca0b"><div class="ttname"><a href="#gae30977ff03f577797bd8afe4ec12ca0b">aie::filter_odd</a></div><div class="ttdeci">auto filter_odd(const Vec &amp;v, unsigned chunk_size=1) -&gt; vector&lt; typename Vec::value_type, Vec::size()/2 &gt;</div><div class="ttdoc">Returns a vector of half the size whose contents follow the following pattern.</div><div class="ttdef"><b>Definition</b> aie.hpp:3302</div></div>
+<div class="ttc" id="agroup__group__reshape_html_gae30977ff03f577797bd8afe4ec12ca0b"><div class="ttname"><a href="#gae30977ff03f577797bd8afe4ec12ca0b">aie::filter_odd</a></div><div class="ttdeci">auto filter_odd(const Vec &amp;v, unsigned chunk_size=1) -&gt; vector&lt; typename Vec::value_type, Vec::size()/2 &gt;</div><div class="ttdoc">Returns a vector of half the size whose contents follow the following pattern.</div><div class="ttdef"><b>Definition</b> aie.hpp:3466</div></div>
 </div><!-- fragment --><dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">v</td><td>Input vector. Must meet <a class="el" href="conceptaie_1_1Vector.html">aie::Vector</a>. </td></tr>
@@ -1029,8 +1029,8 @@ requires (<a class="el" href="namespaceaie.html#a33e8eaf5b5498a9e56eb727132ebe88
 <p>Combines the values of the input vector and value into a vector of the same size by using a mask that specifies which is the source input for each element of the output vector. </p>
 <div class="fragment"><div class="line"><span class="keywordflow">for</span> (<span class="keywordtype">unsigned</span> i = 0; i &lt; Elems; ++i)</div>
 <div class="line">    out[i] = m[i] == 0? <a class="code hl_enumvalue" href="group__group__memory.html#gga27e1420060b652b4dd5828e4a728604da0cc175b9c0f1b6a831c399e269772661">a</a> : <a class="code hl_enumvalue" href="group__group__memory.html#gga27e1420060b652b4dd5828e4a728604da92eb5ffee6ae2fec3ad71c777531578f">b</a>;</div>
-<div class="ttc" id="agroup__group__memory_html_gga27e1420060b652b4dd5828e4a728604da0cc175b9c0f1b6a831c399e269772661"><div class="ttname"><a href="group__group__memory.html#gga27e1420060b652b4dd5828e4a728604da0cc175b9c0f1b6a831c399e269772661">aie_dm_resource::a</a></div><div class="ttdeci">@ a</div><div class="ttdoc">Memory access is bound to resource a.</div><div class="ttdef"><b>Definition</b> aie_doc.hpp:1380</div></div>
-<div class="ttc" id="agroup__group__memory_html_gga27e1420060b652b4dd5828e4a728604da92eb5ffee6ae2fec3ad71c777531578f"><div class="ttname"><a href="group__group__memory.html#gga27e1420060b652b4dd5828e4a728604da92eb5ffee6ae2fec3ad71c777531578f">aie_dm_resource::b</a></div><div class="ttdeci">@ b</div><div class="ttdoc">Memory access is bound to resource b.</div><div class="ttdef"><b>Definition</b> aie_doc.hpp:1381</div></div>
+<div class="ttc" id="agroup__group__memory_html_gga27e1420060b652b4dd5828e4a728604da0cc175b9c0f1b6a831c399e269772661"><div class="ttname"><a href="group__group__memory.html#gga27e1420060b652b4dd5828e4a728604da0cc175b9c0f1b6a831c399e269772661">aie_dm_resource::a</a></div><div class="ttdeci">@ a</div><div class="ttdoc">Memory access is bound to resource a.</div><div class="ttdef"><b>Definition</b> aie_doc.hpp:1459</div></div>
+<div class="ttc" id="agroup__group__memory_html_gga27e1420060b652b4dd5828e4a728604da92eb5ffee6ae2fec3ad71c777531578f"><div class="ttname"><a href="group__group__memory.html#gga27e1420060b652b4dd5828e4a728604da92eb5ffee6ae2fec3ad71c777531578f">aie_dm_resource::b</a></div><div class="ttdeci">@ b</div><div class="ttdoc">Memory access is bound to resource b.</div><div class="ttdef"><b>Definition</b> aie_doc.hpp:1460</div></div>
 </div><!-- fragment --><dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">a</td><td>Input value. The type must meet <a class="el" href="conceptaie_1_1Elem.html">aie::Elem</a>. </td></tr>
@@ -1303,13 +1303,22 @@ template&lt;Vector Vec&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p>Returns a vector whose contents are the same as the input vector, but shifted down by n (elements wrap around): </p>
-<div class="fragment"><div class="line"><span class="keywordflow">for</span> (<span class="keywordtype">unsigned</span> i = 0; i &lt; Elems; ++i)</div>
-<div class="line">    out[i] = in[(i + n) % Elems]</div>
+<p>Returns a vector whose contents are the same as the input vector, but shifted down by n. </p>
+<p>Elements that shift past the bottom wrap around to the top.</p>
+<p>The rotate (wrap-around) is implemented by reading from an offset within the vector. Because the source index must fall inside the vector bounds, n is restricted to [0, Elems]. Values of n larger than Elems would produce source indices outside the vector range, making the wrap-around undefined.</p>
+<div class="fragment"><div class="line"><span class="keywordflow">for</span> (<span class="keywordtype">unsigned</span> i = 0; i &lt; Elems - n; ++i)</div>
+<div class="line">    out[i] = in[i + n]</div>
+<div class="line"> </div>
+<div class="line"><span class="keywordflow">for</span> (<span class="keywordtype">unsigned</span> i = 0; i &lt; n; ++i)</div>
+<div class="line">    out[i + Elems - n] = in[i]</div>
+<div class="line"> </div>
+<div class="line"><span class="comment">// Example: Elems = 8, n = 3</span></div>
+<div class="line"><span class="comment">// in  = { a, b, c, d, e, f, g, h }</span></div>
+<div class="line"><span class="comment">// out = { d, e, f, g, h, a, b, c }</span></div>
 </div><!-- fragment --><dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">v</td><td>Input vector. The type must meet <a class="el" href="conceptaie_1_1Vector.html">aie::Vector</a>. </td></tr>
-    <tr><td class="paramname">n</td><td>Distance for the elements to be shifted. </td></tr>
+    <tr><td class="paramname">n</td><td>Distance for the elements to be shifted. Must be in the range [0, Elems]. </td></tr>
   </table>
   </dd>
 </dl>
@@ -1454,13 +1463,22 @@ template&lt;Vector Vec&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p>Returns a vector whose contents are the same as the input vector, but shifted up by n (elements wrap around): </p>
-<div class="fragment"><div class="line"><span class="keywordflow">for</span> (<span class="keywordtype">unsigned</span> i = 0; i &lt; Elems; ++i)</div>
-<div class="line">    out[i] = in[(i - n) % Elems]</div>
+<p>Returns a vector whose contents are the same as the input vector, but shifted up by n. </p>
+<p>Elements that shift past the top wrap around to the bottom.</p>
+<p>The rotate (wrap-around) is implemented by reading from an offset within the vector. Because the source index must fall inside the vector bounds, n is restricted to [0, Elems]. Values of n larger than Elems would produce source indices outside the vector range, making the wrap-around undefined.</p>
+<div class="fragment"><div class="line"><span class="keywordflow">for</span> (<span class="keywordtype">unsigned</span> i = 0; i &lt; Elems - n; ++i)</div>
+<div class="line">    out[i + n] = in[i]</div>
+<div class="line"> </div>
+<div class="line"><span class="keywordflow">for</span> (<span class="keywordtype">unsigned</span> i = 0; i &lt; n; ++i)</div>
+<div class="line">    out[i] = in[i + Elems - n]</div>
+<div class="line"> </div>
+<div class="line"><span class="comment">// Example: Elems = 8, n = 3</span></div>
+<div class="line"><span class="comment">// in  = { a, b, c, d, e, f, g, h }</span></div>
+<div class="line"><span class="comment">// out = { f, g, h, a, b, c, d, e }</span></div>
 </div><!-- fragment --><dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">v</td><td>Input vector. The type must meet <a class="el" href="conceptaie_1_1Vector.html">aie::Vector</a>. </td></tr>
-    <tr><td class="paramname">n</td><td>Distance for the elements to be shifted. </td></tr>
+    <tr><td class="paramname">n</td><td>Distance for the elements to be shifted. Must be in the range [0, Elems]. </td></tr>
   </table>
   </dd>
 </dl>

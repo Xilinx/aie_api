@@ -151,8 +151,8 @@ template&lt;unsigned Reg = (unsigned)-1, <a class="el" href="namespaceaie_1_1uti
 </dl>
 <p>Example: </p><div class="fragment"><div class="line"><a class="code hl_class" href="group__group__basic__types.html#classaie_1_1vector">aie::vector&lt;int32, 16&gt;</a> v;</div>
 <div class="line"><a class="code hl_function" href="#ga0862c0a13b7df5639bfc36c3ebdfc49c">aie::utils::locate_in_register&lt;4&gt;</a>(v)</div>
-<div class="ttc" id="agroup__group__basic__types_html_classaie_1_1vector"><div class="ttname"><a href="group__group__basic__types.html#classaie_1_1vector">aie::vector</a></div><div class="ttdoc">Type for vector registers.</div><div class="ttdef"><b>Definition</b> vector.hpp:75</div></div>
-<div class="ttc" id="agroup__group__utility__pinning_html_ga0862c0a13b7df5639bfc36c3ebdfc49c"><div class="ttname"><a href="#ga0862c0a13b7df5639bfc36c3ebdfc49c">aie::utils::locate_in_register</a></div><div class="ttdeci">auto locate_in_register(T &amp;&amp;val)</div><div class="ttdoc">Binds a value to a specified register.</div><div class="ttdef"><b>Definition</b> utils.hpp:1144</div></div>
+<div class="ttc" id="agroup__group__basic__types_html_classaie_1_1vector"><div class="ttname"><a href="group__group__basic__types.html#classaie_1_1vector">aie::vector</a></div><div class="ttdoc">Type for vector registers.</div><div class="ttdef"><b>Definition</b> vector.hpp:80</div></div>
+<div class="ttc" id="agroup__group__utility__pinning_html_ga0862c0a13b7df5639bfc36c3ebdfc49c"><div class="ttname"><a href="#ga0862c0a13b7df5639bfc36c3ebdfc49c">aie::utils::locate_in_register</a></div><div class="ttdeci">auto locate_in_register(T &amp;&amp;val)</div><div class="ttdoc">Binds a value to a specified register.</div><div class="ttdef"><b>Definition</b> utils.hpp:1238</div></div>
 </div><!-- fragment --><p>This will bind <span class="tt">v</span> to register <span class="tt">x4</span> on AIE-ML:</p><ul>
 <li><span class="tt">Reg</span> template parameter is set to <span class="tt">4</span>.</li>
 <li><span class="tt">v</span> is a vector of 512bit, so it will bind to a <span class="tt">x</span> 512bit vector register. </li>

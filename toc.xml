@@ -1,6 +1,7 @@
 <toc label="AI Engine API User Guide" topic="index.html">
   <topic label="Overview" href="index.html"/>
   <topic label="Changelog" href="changelog.html">
+    <topic label="Vitis 2026.2" href="changelog.html#vitis_2026_2"/>
     <topic label="Vitis 2026.1" href="changelog.html#vitis_2026_1"/>
     <topic label="Vitis 2025.2" href="changelog.html#vitis_2025_2"/>
     <topic label="Vitis 2025.1" href="changelog.html#vitis_2025_1"/>
@@ -22,7 +23,7 @@
         <topic label="aie::pack" href="group__group__basic__types__conversion.html#gaf3f25330d0452939e04a1d700357d583"/>
         <topic label="aie::to_vector" href="group__group__basic__types__conversion.html#ga066276174c2059372b446c995a73eaf8"/>
         <topic label="aie::unpack" href="group__group__basic__types__conversion.html#ga9240ae806c19fa5880d108815991f611"/>
-        <topic label="aie::vector_cast" href="group__group__basic__types__conversion.html#ga010c48d23252b7c45bc4096bdd15fdfe"/>
+        <topic label="aie::vector_cast" href="group__group__basic__types__conversion.html#ga53ebe0d9612548b5fb30cea1e2468119"/>
         <topic label="aie::vector_cast" href="group__group__basic__types__conversion.html#ga0d47594768da879dc0f3d699f326202e"/>
       </topic>
       <topic label="Concepts for Basic Types" href="group__group__basic__types__concepts.html">
@@ -188,6 +189,8 @@
         <topic label="is_floating_point" href="group__group__basic__types.html#aee181f9fb7e175bb6d1fd009ee547e95"/>
         <topic label="is_integral" href="group__group__basic__types.html#a4c7c8aa2e1b695a2393dda911b18a250"/>
         <topic label="is_signed" href="group__group__basic__types.html#a02b21ee2a58616c73345bd12047e3415"/>
+        <topic label="mask_group_elems" href="group__group__basic__types.html#accf16348dc56cd8e7b350d0743a8bb85"/>
+        <topic label="mask_groups" href="group__group__basic__types.html#ac22648f30296b79f1e23c6ce8470aff6"/>
         <topic label="memory_bytes" href="group__group__basic__types.html#acc553b470e0f534b5b687650c4dbfeca"/>
         <topic label="operator native_type" href="group__group__basic__types.html#abbac063127559a29fab308c04e75a31e"/>
         <topic label="size" href="group__group__basic__types.html#af05e525453c3b497b34edf9bb9e2eabf"/>
@@ -248,12 +251,12 @@
         <topic label="vector_elem_const_ref" href="group__group__basic__types.html#a98af5dcef2ff87b5d399b4be0c52d897"/>
         <topic label="get" href="group__group__basic__types.html#aea6b5498026fdc9f3bc6a2e415a0bf9b"/>
         <topic label="operator value_type" href="group__group__basic__types.html#a43822ca556ecc5cb154321155066bbc9"/>
-        <topic label="operator!=" href="group__group__basic__types.html#a621ef338acb315b78b6e53c439543e94"/>
-        <topic label="operator&lt;" href="group__group__basic__types.html#a7405aebe1766e198da282e0d0666ebce"/>
-        <topic label="operator&lt;=" href="group__group__basic__types.html#a4973aec3d107bfa6165443f0891435dd"/>
-        <topic label="operator==" href="group__group__basic__types.html#a0dce1f42bf019b0b79da95614eff70ee"/>
-        <topic label="operator&gt;" href="group__group__basic__types.html#ac81fdf69f1485d713f43bf8a6d2513a8"/>
-        <topic label="operator&gt;=" href="group__group__basic__types.html#a8ba37d44e3d3e83f012f9a58d2be97eb"/>
+        <topic label="operator!=" href="group__group__basic__types.html#a99eb47380cd1ee6e7f3a45251e011168"/>
+        <topic label="operator&lt;" href="group__group__basic__types.html#aecff3a94a8b199edc12667f35fb02730"/>
+        <topic label="operator&lt;=" href="group__group__basic__types.html#ac06dfa1c7039e01f58857ed9d31d8dd6"/>
+        <topic label="operator==" href="group__group__basic__types.html#a84c2e93bb02962f99a57945dbc8183e5"/>
+        <topic label="operator&gt;" href="group__group__basic__types.html#a90ff8f43348b27a649d04d5b4ff61838"/>
+        <topic label="operator&gt;=" href="group__group__basic__types.html#a11afcd18d88f7847ebe73dcfa175f7bf"/>
         <topic label="offset" href="group__group__basic__types.html#a2dc80f43e6f96878acd7e492445cb236"/>
         <topic label="parent" href="group__group__basic__types.html#a98c3ecf5979423e0ae74ad63e4452b1a"/>
       </topic>
@@ -263,15 +266,15 @@
         <topic label="vector_type" href="group__group__basic__types.html#a34ddec91e0fd525cf9ab6285aaa6c7a4"/>
         <topic label="get" href="group__group__basic__types.html#acd39ca169cad9fa5b03c283af37d07c6"/>
         <topic label="operator value_type" href="group__group__basic__types.html#a3383e049195721c0eb1708d0251886f5"/>
-        <topic label="operator!=" href="group__group__basic__types.html#a15fe6d53676cfaad328d389f326120b3"/>
-        <topic label="operator&lt;" href="group__group__basic__types.html#a0dbfc3b79ed5f47178bbef072aa2f1ef"/>
-        <topic label="operator&lt;=" href="group__group__basic__types.html#a1e4ec2516e6406e6c4def900021caeae"/>
+        <topic label="operator!=" href="group__group__basic__types.html#aa762ce5edf80a61be5dacb66d5c4d431"/>
+        <topic label="operator&lt;" href="group__group__basic__types.html#a871c8b0ee119542054422242af484adc"/>
+        <topic label="operator&lt;=" href="group__group__basic__types.html#aca684b6c01fb71ab26391c98fcd0b007"/>
         <topic label="operator=" href="group__group__basic__types.html#aabcd0b4d6ceb847d5d706968e1bf0a0c"/>
         <topic label="operator=" href="group__group__basic__types.html#ac6c2adfd9272b95ad45c50676f716368"/>
         <topic label="operator=" href="group__group__basic__types.html#aafb3c2048c9ca494039690f37d633e50"/>
-        <topic label="operator==" href="group__group__basic__types.html#aba533303ffee4d69b1d5b3bc875a0995"/>
-        <topic label="operator&gt;" href="group__group__basic__types.html#a2273c51b0b6975f395e90f67247c4fed"/>
-        <topic label="operator&gt;=" href="group__group__basic__types.html#a2b9a09cce89d909e1aa4a183a9a3065c"/>
+        <topic label="operator==" href="group__group__basic__types.html#a48e56b3a6882cae3dceb7ef9dbb11189"/>
+        <topic label="operator&gt;" href="group__group__basic__types.html#a177c4a68896fe41b704a7952ed3650fb"/>
+        <topic label="operator&gt;=" href="group__group__basic__types.html#a73176bc6b3890e150d18421fb4f0ee0e"/>
         <topic label="offset" href="group__group__basic__types.html#a17da886a792f5b9e2724130f75bc2b98"/>
         <topic label="parent" href="group__group__basic__types.html#abc4332fc1c232474af0e0cbda01abe6c"/>
       </topic>
@@ -300,6 +303,7 @@
       <topic label="aie::tile::global_id" href="group__group__config.html#ga17d8a9cb7f8f02fce252b22ad5ab41f1"/>
       <topic label="aie::tile::id" href="group__group__config.html#gabe73d07f0454838471332f85d32ebde0"/>
       <topic label="aie::set_rounding" href="group__group__config.html#ga388de96a2fda2a9caf109691e45fd497"/>
+      <topic label="aie::set_rounding_seeds" href="group__group__config.html#ga60aec228613ff5e53a05ff6cdc6b7468"/>
       <topic label="aie::set_saturation" href="group__group__config.html#gadf338d5d9f10e4d6598249a88972aba9"/>
       <topic label="aie::swap_rounding" href="group__group__config.html#ga499e55754c2881c8dd9ee91afc61ab59"/>
       <topic label="aie::swap_saturation" href="group__group__config.html#ga6c370b907e583082fdb645d00202a59e"/>
@@ -485,22 +489,23 @@
       <topic label="aie::load_unaligned_v" href="group__group__memory.html#gabf9241284a5d7f94e51ab8260ec2539a"/>
       <topic label="aie::load_v" href="group__group__memory.html#ga1d143988d732069ef3c66dc6d2ae3ea9"/>
       <topic label="aie::load_v" href="group__group__memory.html#ga6170e03f2657deaafca5f3fe7604b178"/>
-      <topic label="aie::make_restrict_tensor_buffer_stream" href="group__group__memory.html#ga07b8bc75574c405a8d414dac188efd2d"/>
-      <topic label="aie::make_tensor_buffer_stream" href="group__group__memory.html#ga2ae122d31c55434aee43656ac065fe2b"/>
-      <topic label="aie::make_tensor_buffer_stream" href="group__group__memory.html#ga65764350fdafee9d995dd0800c347a5b"/>
-      <topic label="aie::make_tensor_descriptor" href="group__group__memory.html#ga090a9f9f46df314bc9d5a10040ff2570"/>
-      <topic label="aie::make_tensor_descriptor" href="group__group__memory.html#ga4f043d20bef0c028960977ca2c7554c0"/>
-      <topic label="aie::make_tensor_descriptor" href="group__group__memory.html#ga8b9eebcb38bf2da4f90ff2e76611716f"/>
-      <topic label="aie::make_tensor_descriptor" href="group__group__memory.html#ga254af9902484321060cafa10082ce3db"/>
-      <topic label="aie::make_tensor_descriptor" href="group__group__memory.html#gad507d465a848090a1777cb109a146438"/>
-      <topic label="aie::make_tensor_descriptor_bytes" href="group__group__memory.html#gafbcfab6477fb20d1dd9f23451ff15c96"/>
-      <topic label="aie::make_tensor_descriptor_bytes" href="group__group__memory.html#ga337eacdd063a4d4d8414d535e2c6669e"/>
-      <topic label="aie::make_tensor_descriptor_bytes" href="group__group__memory.html#gae214bcbb17af78cb4d0297ef82e058d8"/>
-      <topic label="aie::make_tensor_descriptor_from_native" href="group__group__memory.html#ga09ad5c04d3a446309f8e4a32e68c6705"/>
-      <topic label="aie::make_tensor_descriptor_from_native" href="group__group__memory.html#ga7ac35877fa9caceea7386b95a7462081"/>
-      <topic label="aie::make_tensor_descriptor_from_native_bytes" href="group__group__memory.html#ga6f74ca1dead68063f2c4d0dd029946be"/>
-      <topic label="aie::make_tensor_descriptor_from_native_bytes" href="group__group__memory.html#gafbdd58cc1f547d7c0b5fcc183172a01b"/>
-      <topic label="aie::make_unaligned_tensor_buffer_stream" href="group__group__memory.html#ga1099cf2016f4a6bf365030c28869b025"/>
+      <topic label="aie::make_restrict_tensor_buffer_stream" href="group__group__memory.html#ga48590835ae31b148e25b50ab675a562f"/>
+      <topic label="aie::make_tensor_buffer_stream" href="group__group__memory.html#ga23af1efd35f413e40c3dd3b2b58644ee"/>
+      <topic label="aie::make_tensor_buffer_stream" href="group__group__memory.html#gadd8430cabd2361d4e18b13d6547a9d91"/>
+      <topic label="aie::make_tensor_descriptor" href="group__group__memory.html#ga002640381257d396541dd47063e0aee7"/>
+      <topic label="aie::make_tensor_descriptor" href="group__group__memory.html#gacfd1ff4f103167fe43501ffb4af6c328"/>
+      <topic label="aie::make_tensor_descriptor" href="group__group__memory.html#ga0fcfc54418b5c3d2a8ae8a4eb599e5f2"/>
+      <topic label="aie::make_tensor_descriptor" href="group__group__memory.html#ga60a573d79ab7e8689ed037294ba0166c"/>
+      <topic label="aie::make_tensor_descriptor" href="group__group__memory.html#ga528f7b5af25dae7cdd80ef3c19f894d2"/>
+      <topic label="aie::make_tensor_descriptor_bytes" href="group__group__memory.html#gadfd9f82b2099354b31c01acccb61fd11"/>
+      <topic label="aie::make_tensor_descriptor_bytes" href="group__group__memory.html#gac53054a567c54585b1768514e394d429"/>
+      <topic label="aie::make_tensor_descriptor_bytes" href="group__group__memory.html#gacdc4a12e6013006f7e04ad8a235acda9"/>
+      <topic label="aie::make_tensor_descriptor_from_native" href="group__group__memory.html#gaa86379c92548dc290899371db6d3bd71"/>
+      <topic label="aie::make_tensor_descriptor_from_native" href="group__group__memory.html#gae160539efe34220e5f9848c2ccb6d00f"/>
+      <topic label="aie::make_tensor_descriptor_from_native_bytes" href="group__group__memory.html#ga7e6820581d56e609ccba1473107da0d6"/>
+      <topic label="aie::make_tensor_descriptor_from_native_bytes" href="group__group__memory.html#gab8ba624886a6c9aed2dec7e538f7604c"/>
+      <topic label="aie::make_unaligned_tensor_buffer_stream" href="group__group__memory.html#gad7cc069d816851eabd2257109fd44df5"/>
+      <topic label="aie::make_unaligned_tensor_buffer_stream" href="group__group__memory.html#ga64cd80001072e8ce1c59b18d96dec699"/>
       <topic label="aie::store_floor_bytes_v" href="group__group__memory.html#gaa252aef409f9ad6e44de61cb91f2ff10"/>
       <topic label="aie::store_floor_v" href="group__group__memory.html#gab3802e73e7c1a10925fdfca13508bda3"/>
       <topic label="aie::store_unaligned_v" href="group__group__memory.html#ga8b750a16fa9d84ae0c20e190962d97e1"/>
@@ -510,21 +515,23 @@
       <topic label="aie::vector_ldst_align_v" href="group__group__memory.html#gacabd4a61a97035597a9f430deb27df9a"/>
     </topic>
     <topic label="Initialization" href="group__group__init.html">
-      <topic label="aie::broadcast" href="group__group__init.html#ga58166b1074dfb7bc6e3d1610ac308ab9"/>
+      <topic label="aie::broadcast" href="group__group__init.html#gae74f919bbc5620db4d34453443e33815"/>
       <topic label="aie::broadcast" href="group__group__init.html#gad5018353bad946389f8fdd5f28609a66"/>
-      <topic label="aie::broadcast_vector" href="group__group__init.html#ga0d6edc221b81cd3ce61781604c92c119"/>
+      <topic label="aie::broadcast_vector" href="group__group__init.html#ga06113ca867587231dcbb963dea692ad2"/>
       <topic label="aie::concat" href="group__group__init.html#ga75f2a7582895781f923158f40dbaed3c"/>
       <topic label="aie::concat" href="group__group__init.html#gae32f448279ddef64366a5b53b2f6e1cf"/>
+      <topic label="aie::iota" href="group__group__init.html#ga02031a5f93105cd217c945a67bb815cc"/>
+      <topic label="aie::ones" href="group__group__init.html#gabcff70e204cf2b695c72b67b0147ec1b"/>
       <topic label="aie::zeros" href="group__group__init.html#gacb979d2a6a761089ac4a479b6cabbb5e"/>
     </topic>
     <topic label="Arithmetic" href="group__group__arithmetic.html">
       <topic label="aie::abs" href="group__group__arithmetic.html#ga66a7452722b5ba7fde5575cab45bd98d"/>
       <topic label="aie::abs" href="group__group__arithmetic.html#ga17773cd42e9ade49a2b43d7564d28db2"/>
-      <topic label="aie::abs_square" href="group__group__arithmetic.html#gabde1b2bece2d2baa8fade9c5a35145ff"/>
+      <topic label="aie::abs_square" href="group__group__arithmetic.html#ga2ad086b9a794aa190d6f41d4b6922778"/>
       <topic label="aie::abs_square" href="group__group__arithmetic.html#gada326bd4667e38eec6a935843154ad83"/>
       <topic label="aie::add" href="group__group__arithmetic.html#gafd9f3351ca16d4398e29251c6b903663"/>
       <topic label="aie::add" href="group__group__arithmetic.html#ga64cd0aa88dbcddf9456f84d788984775"/>
-      <topic label="aie::add" href="group__group__arithmetic.html#ga60396818cac5fb4aa6fa590c355889e7"/>
+      <topic label="aie::add" href="group__group__arithmetic.html#ga2eeb15e074a383e3e06e33b9bda0740a"/>
       <topic label="aie::add" href="group__group__arithmetic.html#ga4a275bd015733f51d2fa25b894f77da9"/>
       <topic label="aie::add" href="group__group__arithmetic.html#ga9617379444e0c56c89d2e46bf3de66df"/>
       <topic label="aie::add" href="group__group__arithmetic.html#ga960d8e5ec423e7dc654a8e084a2ce5dc"/>
@@ -550,7 +557,7 @@
       <topic label="aie::mul" href="group__group__arithmetic.html#gaccb18c8f730a8df605a2f483f6642a6b"/>
       <topic label="aie::mul_square" href="group__group__arithmetic.html#ga9ded1a3f13df7d68d98471b0d7460319"/>
       <topic label="aie::mul_square" href="group__group__arithmetic.html#ga4c49cf4cbc1a4749ecd6f2736baff27a"/>
-      <topic label="aie::neg" href="group__group__arithmetic.html#ga3eb0056c5f146d013b0c1df7fd10b193"/>
+      <topic label="aie::neg" href="group__group__arithmetic.html#ga23802bf63ff8ee68906d03bc7c3792e2"/>
       <topic label="aie::neg" href="group__group__arithmetic.html#gab179b6c69b23831efaede37942f4f40b"/>
       <topic label="aie::neg" href="group__group__arithmetic.html#ga0ac4acce9273fc84e7b8bcc7c90c2507"/>
       <topic label="aie::negmul" href="group__group__arithmetic.html#gab92bbb99da7f9e9f508b295ff4e8a22f"/>
@@ -568,7 +575,7 @@
       <topic label="aie::saturating_sub" href="group__group__arithmetic.html#gabbac55376c863a1329f58e8bca8d2328"/>
       <topic label="aie::sub" href="group__group__arithmetic.html#gac64f0d27ae9232e90665cf122c9cc9c8"/>
       <topic label="aie::sub" href="group__group__arithmetic.html#ga6cb4643c18fa8c9e4af5bd5b66027501"/>
-      <topic label="aie::sub" href="group__group__arithmetic.html#ga8df76bdd7baa067ec4f908e71378134e"/>
+      <topic label="aie::sub" href="group__group__arithmetic.html#gaf5d82ed21fccaa9b076735a7105e1f1d"/>
       <topic label="aie::sub" href="group__group__arithmetic.html#gae2c6cadaf8d63f0eb7dc8259aebc8e08"/>
       <topic label="aie::sub" href="group__group__arithmetic.html#gafa937a70d9aa0bc2949378899eecb30e"/>
       <topic label="aie::sub" href="group__group__arithmetic.html#ga3ab90d0e095c7c62b226d6566fde9279"/>
@@ -607,23 +614,23 @@
       <topic label="aie::lt" href="group__group__compare.html#gaec5a853cd8690532b3b00e2e48e882fe"/>
       <topic label="aie::lt" href="group__group__compare.html#ga3e2d74c1892ddfe71e312c994bb67c9b"/>
       <topic label="aie::max" href="group__group__compare.html#ga4e448d49e097753e97e6749de4af70cb"/>
-      <topic label="aie::max" href="group__group__compare.html#ga004047e1c82d91a650b01a1cb0488238"/>
+      <topic label="aie::max" href="group__group__compare.html#ga4b615568eb1cb9b8c0b6a10138430eda"/>
       <topic label="aie::max" href="group__group__compare.html#ga5da43c58c4c499157c49bcbf3beaacce"/>
-      <topic label="aie::max" href="group__group__compare.html#ga893417e2c4916135829afb5b232655ea"/>
+      <topic label="aie::max" href="group__group__compare.html#ga8adbb9eb79ea6a4a1c7b8fc179f175ba"/>
       <topic label="aie::max" href="group__group__compare.html#ga26dee9a76799b5eed2f0933cdb38cea3"/>
-      <topic label="aie::max" href="group__group__compare.html#ga1350ecd95561d5f2ae414d408dff2f94"/>
+      <topic label="aie::max" href="group__group__compare.html#ga24f51917fbb6ba3ecf8fab5588e214fe"/>
       <topic label="aie::maxdiff" href="group__group__compare.html#gacdcef3be34774af90662af0618e3bf00"/>
-      <topic label="aie::maxdiff" href="group__group__compare.html#gaeff09c834b298713d2779774921bf8f7"/>
+      <topic label="aie::maxdiff" href="group__group__compare.html#gaaceb7bdb82456d4db2c951286c576ef7"/>
       <topic label="aie::maxdiff" href="group__group__compare.html#gaea40650eb1319134f7e682b5ba6ca7c4"/>
-      <topic label="aie::maxdiff" href="group__group__compare.html#gaf475407bc87f7ffb4cdb118b40d1e883"/>
+      <topic label="aie::maxdiff" href="group__group__compare.html#ga05ffe3ae1c63260efb8ca4b0d0a931c4"/>
       <topic label="aie::maxdiff" href="group__group__compare.html#gadd9e40fdcc85adf338cd396270e70fce"/>
-      <topic label="aie::maxdiff" href="group__group__compare.html#ga2469eca2b9017069b54a48d79ab2e497"/>
+      <topic label="aie::maxdiff" href="group__group__compare.html#gace976f3f017b0efd2eb13fa5ed107456"/>
       <topic label="aie::min" href="group__group__compare.html#gad659d07fb5a6ce32d28daf2123095980"/>
-      <topic label="aie::min" href="group__group__compare.html#ga7b81004129f2abc783358423184be2f5"/>
+      <topic label="aie::min" href="group__group__compare.html#ga45b93daabf8123532565df944997925a"/>
       <topic label="aie::min" href="group__group__compare.html#gab896fdda4a984d602571c7ca8512e483"/>
-      <topic label="aie::min" href="group__group__compare.html#gae85f6e38b55171cfc2ac55f73b7e5fb3"/>
+      <topic label="aie::min" href="group__group__compare.html#ga8f59555f8e1db1c866c2b0f2c7d89352"/>
       <topic label="aie::min" href="group__group__compare.html#gaf1815726afcc1b295dbe3c62c5fdd592"/>
-      <topic label="aie::min" href="group__group__compare.html#ga0ecbc551f3b1937b4e8e6f2fcebe1cd8"/>
+      <topic label="aie::min" href="group__group__compare.html#gae82c1d42c01a96d631ba073efbc24f01"/>
       <topic label="aie::neq" href="group__group__compare.html#gacaa85a7de24fa192c0567e925df15f68"/>
       <topic label="aie::neq" href="group__group__compare.html#gae6602b3b841805675bddbb29aa640d00"/>
       <topic label="aie::neq" href="group__group__compare.html#gaec0b0ceebee5031241adc35f014156e6"/>
@@ -634,7 +641,9 @@
     <topic label="Reduction" href="group__group__reduce.html">
       <topic label="aie::reduce_add" href="group__group__reduce.html#ga93b8a32df2a33d549b0aaab3d16dfc9c"/>
       <topic label="aie::reduce_add" href="group__group__reduce.html#gab4b74d8fbc820e6899075fdd5b627ab2"/>
+      <topic label="aie::reduce_max" href="group__group__reduce.html#ga6f07dfa596b1fcd66705dc994ce170a3"/>
       <topic label="aie::reduce_max" href="group__group__reduce.html#gaa76b524ab8ffa3070184336d8a8806d7"/>
+      <topic label="aie::reduce_min" href="group__group__reduce.html#gaa49b9f6a1620cc60d76baa0a3302f3b9"/>
       <topic label="aie::reduce_min" href="group__group__reduce.html#gae9d24cb34f40f3660078411e952c8ce9"/>
       <topic label="aie::reduce_mul" href="group__group__reduce.html#ga42417ad58181e98f527c669196d5909f"/>
     </topic>
@@ -680,16 +689,16 @@
     </topic>
     <topic label="Floating-point Conversion" href="group__group__fp__conversion.html">
       <topic label="aie::to_fixed" href="group__group__fp__conversion.html#gac9ba34fd7f144fab635a24eb3b3bc173"/>
-      <topic label="aie::to_fixed" href="group__group__fp__conversion.html#gaeb828ace5865cd118ef68b76079b9496"/>
+      <topic label="aie::to_fixed" href="group__group__fp__conversion.html#ga50cd071cc391f6cec6930d98be3d8cb2"/>
       <topic label="aie::to_fixed" href="group__group__fp__conversion.html#ga4efd22614c80121221a674ea86e79d4e"/>
-      <topic label="aie::to_fixed" href="group__group__fp__conversion.html#ga212c390380acd5681846167aae664457"/>
-      <topic label="aie::to_fixed" href="group__group__fp__conversion.html#gae264a25e0221e70b2c052b323091372d"/>
+      <topic label="aie::to_fixed" href="group__group__fp__conversion.html#gae741f2f41cc604c8444001a992d7eda9"/>
+      <topic label="aie::to_fixed" href="group__group__fp__conversion.html#gaa946c78bcea8cd887ad1d5c0e2876740"/>
       <topic label="aie::to_fixed" href="group__group__fp__conversion.html#ga0e5c3df9e2fe544bcc0967cb9bbd9a70"/>
-      <topic label="aie::to_fixed_floor" href="group__group__fp__conversion.html#gae91aabffb08e999c04fb1f2dd52bcd15"/>
-      <topic label="aie::to_fixed_sign" href="group__group__fp__conversion.html#ga962e90395e84996a286b9ca60cd95d95"/>
-      <topic label="aie::to_fixed_sign" href="group__group__fp__conversion.html#ga42f14a0fc41e8d4c1f53c1a83393e534"/>
-      <topic label="aie::to_float" href="group__group__fp__conversion.html#ga45b0f60dca28fc8f3f3eaf68fafd6d33"/>
-      <topic label="aie::to_float" href="group__group__fp__conversion.html#ga11da22dc782a7cf85ad3e852efcba435"/>
+      <topic label="aie::to_fixed_floor" href="group__group__fp__conversion.html#gacadb1ce5182acadf7419568bf238950c"/>
+      <topic label="aie::to_fixed_sign" href="group__group__fp__conversion.html#gad3a99e697e1501d973ba5de8ce9abd36"/>
+      <topic label="aie::to_fixed_sign" href="group__group__fp__conversion.html#ga1086a41eb6d4788d04c0e7c660954baf"/>
+      <topic label="aie::to_float" href="group__group__fp__conversion.html#ga0184bd634541230ffff12d45f26546a9"/>
+      <topic label="aie::to_float" href="group__group__fp__conversion.html#ga82969249f376a57636b013f2ecfc04a7"/>
       <topic label="aie::to_float" href="group__group__fp__conversion.html#gaa4974ab6aee54bd4821aab85ebb39757"/>
       <topic label="aie::to_float" href="group__group__fp__conversion.html#ga82e79a92e7eb4ade14df07e431a6b9d2"/>
       <topic label="aie::to_float" href="group__group__fp__conversion.html#ga741c6de01f495ffe11461ecc7f6603a8"/>
@@ -708,7 +717,8 @@
       <topic label="aie::abs_square" href="group__group__elementary.html#ga62a630800ae0fcdbc125f8f12dc17023"/>
       <topic label="aie::cos" href="group__group__elementary.html#ga40ff325aff372d961b13e459f9c3089e"/>
       <topic label="aie::cos" href="group__group__elementary.html#ga377ab679db35dbfc7742e1008fa7698e"/>
-      <topic label="aie::exp2" href="group__group__elementary.html#ga947e277ec4f3da6ff7c67bf20a9a406d"/>
+      <topic label="aie::exp2" href="group__group__elementary.html#gae18c2f8ec4e0c941383e0ab0a13516fa"/>
+      <topic label="aie::exp2" href="group__group__elementary.html#ga8c5fcf69f6843e640f96f76a29b91a31"/>
       <topic label="aie::inv" href="group__group__elementary.html#gacc3216f94a4641c8a75ce27d5fa3f89d"/>
       <topic label="aie::inv" href="group__group__elementary.html#ga7c339c30df70ee7ca1e66a1f0db99a8b"/>
       <topic label="aie::inv" href="group__group__elementary.html#gaf661511064b5fc3d0add1341357c8667"/>
@@ -725,24 +735,58 @@
       <topic label="aie::sqrt" href="group__group__elementary.html#ga57798736af9c333219a8282bac4d5021"/>
       <topic label="aie::sqrt" href="group__group__elementary.html#gaf9e1845c989a47729a6514141afc408f"/>
       <topic label="aie::sqrt" href="group__group__elementary.html#gacb853f072edc409685f7a93b68101ca9"/>
-      <topic label="aie::tanh" href="group__group__elementary.html#ga23f9577ea921254f77a4389c772d2149"/>
+      <topic label="aie::tanh" href="group__group__elementary.html#gacffb5c73d8b1fd391ef11bc790b98e20"/>
+      <topic label="aie::tanh" href="group__group__elementary.html#ga22625a272da95d8eb27349d971c1dfdc"/>
     </topic>
     <topic label="Matrix Multiplication" href="group__group__mmul.html">
+      <topic label="aie::mmac_callbacks&lt; Fn1, Fn2 &gt;" href="group__group__mmul.html#structaie_1_1mmac__callbacks">
+        <topic label="post" href="group__group__mmul.html#afb9685ad14dd706f5a124074c3431985"/>
+        <topic label="pre" href="group__group__mmul.html#aeb3cfbde0ae89d8cce9af2ef0504db4e"/>
+      </topic>
+      <topic label="aie::mmac_opts" href="group__group__mmul.html#structaie_1_1mmac__opts">
+        <topic label="callback_conf" href="group__group__mmul.html#ae530349c5507f01206a8c8d681133698"/>
+        <topic label="commit_b" href="group__group__mmul.html#a30aa0d622fb2c47d9a4cac0a0242d0de"/>
+        <topic label="invoke_callback" href="group__group__mmul.html#a24ac969946faea705af9fedc85b9acd6"/>
+        <topic label="invoke_pre_callback" href="group__group__mmul.html#ab604621094a161ceac3b4b01f9a17b24"/>
+        <topic label="load_b" href="group__group__mmul.html#afbb963ad7d3867febcd2bb396f7de609"/>
+        <topic label="prefetch_b" href="group__group__mmul.html#a7fd6fd48a79fc36b2ad2b0046e817061"/>
+      </topic>
+      <topic label="aie::mmac_prime_opts" href="group__group__mmul.html#structaie_1_1mmac__prime__opts">
+        <topic label="callback_conf" href="group__group__mmul.html#aedac38b9a21190b5fffe346739aac076"/>
+        <topic label="invoke_callback" href="group__group__mmul.html#a2cd6d73553d9d7a5fb3fae6f5ea0d32e"/>
+      </topic>
       <topic label="aie::mmul&lt; M_Elems, K_Elems, N_Elems, TypeA, TypeB, AccumTag, Ownership &gt;" href="group__group__mmul.html#structaie_1_1mmul">
         <topic label="accum_type" href="group__group__mmul.html#a60bd565ece0d50cfc09bc7c92a1b533b"/>
         <topic label="mmul_impl" href="group__group__mmul.html#ac235fd1d9f021218e10630971e457ae4"/>
         <topic label="mmul" href="group__group__mmul.html#a83615d7006a414c141eff831790e77d2"/>
         <topic label="mmul" href="group__group__mmul.html#ac1725c24f1d6eb4365f1090d399fda38"/>
         <topic label="mmul" href="group__group__mmul.html#a4e4856b35aed372afd4edd00b36cab01"/>
+        <topic label="mmul" href="group__group__mmul.html#a4c20c2f4cd7386b742e5a9a5328f1e82"/>
         <topic label="mmul" href="group__group__mmul.html#ad1729130e161a913e2796b3f5e22b8ba"/>
         <topic label="mmul" href="group__group__mmul.html#a1b43d9d0a0c0a01325c21c3aba0271f8"/>
         <topic label="mmul" href="group__group__mmul.html#a3ca3a8368f750f3b196847f59fbdc96b"/>
+        <topic label="clear" href="group__group__mmul.html#aa2781d4a1ad38e8968685277150a42d3"/>
+        <topic label="commit_b" href="group__group__mmul.html#a9d49703aef4e86e812b079a09051e8d4"/>
+        <topic label="get_accum_block" href="group__group__mmul.html#a7ffa50d07edb1c6a0ab1f4a3e096f1f2"/>
+        <topic label="load_b" href="group__group__mmul.html#aedbbdd0dd3c4a00f66ae910850bb4be5"/>
+        <topic label="mac" href="group__group__mmul.html#aa4299e0739137043b6be7dfcbf87a43e"/>
+        <topic label="mac" href="group__group__mmul.html#a5dc381a2fa035578d20df862a0aac0b6"/>
+        <topic label="mac" href="group__group__mmul.html#aae8f6e095298f83bd613c1cdccf7effc"/>
+        <topic label="mac" href="group__group__mmul.html#ac2e4a741623777a1ae67497ee67ff007"/>
         <topic label="mac" href="group__group__mmul.html#a9f87b8f4e1e7d4f09b10f09a059070fe"/>
         <topic label="mac" href="group__group__mmul.html#aa2c451b9b35cf518e124a3f4caa3195b"/>
+        <topic label="mul" href="group__group__mmul.html#a7f88aa0b6031c97bd8710a9245d4b9ae"/>
+        <topic label="mul" href="group__group__mmul.html#a344a6d87aaceb96839b24945a2dc6d34"/>
+        <topic label="mul" href="group__group__mmul.html#a18c8d926482c5373442b9126a68402b2"/>
+        <topic label="mul" href="group__group__mmul.html#a58012e88385742b9bf7204d4b0789853"/>
         <topic label="mul" href="group__group__mmul.html#a43e34a5e85146d0019a415a2436cafda"/>
         <topic label="mul" href="group__group__mmul.html#a807e5bdfd929d917d13cbebf95d107e8"/>
         <topic label="operator accum_type" href="group__group__mmul.html#a64698ae856a1220a218c4e4dc16c176e"/>
         <topic label="operator=" href="group__group__mmul.html#accfe11950cd4dc4f5f4aa05c828f4afd"/>
+        <topic label="prime" href="group__group__mmul.html#ab942c662a4d9e4b93076fc34a84b5b6f"/>
+        <topic label="prime" href="group__group__mmul.html#aa332ca8ba5ee79a72acd43648fe48098"/>
+        <topic label="set_b" href="group__group__mmul.html#a3e5319d43b13c9e01579809132becd94"/>
+        <topic label="set_b" href="group__group__mmul.html#ac88f2389ed54666d11d9722f99724251"/>
         <topic label="size" href="group__group__mmul.html#a6f6b0b43feeb025aaf5fc74892465b11"/>
         <topic label="to_accum" href="group__group__mmul.html#a2eb3a6e34cd87cc833626f4645cb7de8"/>
         <topic label="to_vector" href="group__group__mmul.html#ae5eea293310a793651aa24532f053cd5"/>
@@ -752,15 +796,27 @@
         <topic label="size_A" href="group__group__mmul.html#a07140c71ac30a0f8256729cd15c2c0ad"/>
         <topic label="size_B" href="group__group__mmul.html#a5553c21db0c211b83638c018975c0250"/>
         <topic label="size_C" href="group__group__mmul.html#ab6a580c2a2413af7cfaf7d7768aedbaa"/>
+        <topic label="staging_elems" href="group__group__mmul.html#ad11cc6727f122c365ac051270c4f08a0"/>
       </topic>
       <topic label="Matrix Multiplication Modes" href="group__group__mmul.html#group_mmul_page_supported_modes">
         <topic label="Supported Matrix Multiplication Modes" href="group__group__mmul.html#group_mmul_page_supported_regular_modes"/>
         <topic label="GEMM leveraging multidimensional addressing" href="group__group__mmul.html#group_mmul_page_multidim_gemm"/>
+        <topic label="MMAC API" href="group__group__mmul.html#group_mmul_page_mmac_api"/>
         <topic label="Supported Sparse Matrix Multiplication Modes" href="group__group__mmul.html#group_mmul_page_supported_sparse_modes">
           <topic label="Supported Matrix Multiplication Modes" href="group__group__mmul.html#group_mmul_page_supported_regular_modes"/>
           <topic label="GEMM leveraging multidimensional addressing" href="group__group__mmul.html#group_mmul_page_multidim_gemm"/>
+          <topic label="MMAC API" href="group__group__mmul.html#group_mmul_page_mmac_api"/>
           <topic label="Supported Sparse Matrix Multiplication Modes" href="group__group__mmul.html#group_mmul_page_supported_sparse_modes"/>
         </topic>
+      </topic>
+      <topic label="aie::mmac_callback_conf" href="group__group__mmul.html#gabaa19c7df64854238309852d343f1518">
+        <topic label="aie::mmac_callback_conf::one_per_op" href="group__group__mmul.html#ggabaa19c7df64854238309852d343f1518afdf185210d1004fbe49adf4765156b21"/>
+        <topic label="aie::mmac_callback_conf::one_per_two_ops" href="group__group__mmul.html#ggabaa19c7df64854238309852d343f1518a08eea56cfe1a259cd356c988195766a0"/>
+      </topic>
+      <topic label="aie::mmac_mode" href="group__group__mmul.html#ga7bb4fb69e9c22330b90ea765dbfb35fa">
+        <topic label="aie::mmac_mode::default_mode" href="group__group__mmul.html#gga7bb4fb69e9c22330b90ea765dbfb35faaa6da201fe424304c8489ef6c9897377b"/>
+        <topic label="aie::mmac_mode::bcast_8x8" href="group__group__mmul.html#gga7bb4fb69e9c22330b90ea765dbfb35faab1aa47d514ec3299056a8c2ad2dcc672"/>
+        <topic label="aie::mmac_mode::bcast_convo" href="group__group__mmul.html#gga7bb4fb69e9c22330b90ea765dbfb35faa5962c0c8243d1f0ea5d1e0a982a0afbb"/>
       </topic>
     </topic>
     <topic label="Fast Fourier Transform (FFT)" href="group__group__fft.html">
@@ -933,7 +989,7 @@
       </topic>
     </topic>
     <topic label="Operator Overloading" href="group__group__operators.html">
-      <topic label="aie::operators::operator!=" href="group__group__operators.html#ga55ec04dee886a4c582ee8ce20dccdfe0"/>
+      <topic label="aie::operators::operator!=" href="group__group__operators.html#ga20554aa92b80ac50441c0d57e75c48fc"/>
       <topic label="aie::operators::operator&amp;" href="group__group__operators.html#gab30f90647cec4449cfdb87fef90846e8"/>
       <topic label="aie::operators::operator+" href="group__group__operators.html#gaade8e7d509aba2905d88fd4161f6b7f7"/>
       <topic label="aie::operators::operator+=" href="group__group__operators.html#ga611f6494c7c1543a0ff14e94ebe01602"/>
@@ -943,7 +999,7 @@
       <topic label="aie::operators::operator&lt;" href="group__group__operators.html#ga35ee37cffcaf5697f59f4c77d9df74cf"/>
       <topic label="aie::operators::operator&lt;&lt;" href="group__group__operators.html#gafb67f4c9da909c32c78b76a9c23a7340"/>
       <topic label="aie::operators::operator&lt;=" href="group__group__operators.html#ga18bccf118a73e9212354f08f1870ddbe"/>
-      <topic label="aie::operators::operator==" href="group__group__operators.html#ga9a82ff9001e0e28a653493d85c01c980"/>
+      <topic label="aie::operators::operator==" href="group__group__operators.html#ga5ccf6072465b9c5cc356b5a45489fc27"/>
       <topic label="aie::operators::operator&gt;" href="group__group__operators.html#ga198cb478ff63d5c7af10b643c0b644c0"/>
       <topic label="aie::operators::operator&gt;=" href="group__group__operators.html#ga03e0fa36255452ff13687cc8aaa4afaf"/>
       <topic label="aie::operators::operator&gt;&gt;" href="group__group__operators.html#ga9b7af4f699976ebd3f3ba97a671ff4c4"/>
@@ -987,6 +1043,12 @@
       <topic label="aie::cbegin_vector_random_circular" href="group__group__adf.html#gaae9dd95f68196812c8ef2ccc2da41c38"/>
       <topic label="aie::make_restrict_tensor_buffer_stream" href="group__group__adf.html#ga228bb4a50e294dba3f196afa9e954b62"/>
       <topic label="aie::make_tensor_buffer_stream" href="group__group__adf.html#gad5dda5f14a76b912b726f0ec49380e12"/>
+      <topic label="aie::make_tensor_buffer_stream" href="group__group__adf.html#ga7b792d39e0f5505d59bea1711835d48a"/>
+      <topic label="aie::make_tensor_buffer_stream" href="group__group__adf.html#gae4a975c3218dc0c59e0a21b6f0852289"/>
+      <topic label="aie::make_tensor_buffer_stream" href="group__group__adf.html#ga35b298a24c4a00569b231da11912c8e4"/>
+      <topic label="aie::make_tensor_buffer_stream" href="group__group__adf.html#gaadc85c453b2baab020b7c88ea87adcc9"/>
+      <topic label="aie::make_tensor_buffer_stream" href="group__group__adf.html#gaf0e12d8e00b9d3b3ec7c96578444bf9c"/>
+      <topic label="aie::make_tensor_buffer_stream" href="group__group__adf.html#gac4b13477c6340d3977b7a47e85b62477"/>
       <topic label="aie::make_tensor_buffer_stream" href="group__group__adf.html#gadbf5d82bd3d13cb13d2eb2fbea38da96"/>
       <topic label="aie::make_unaligned_tensor_buffer_stream" href="group__group__adf.html#ga99b6c98c3104d3b018271373cb25c0b6"/>
       <topic label="aie::make_unaligned_tensor_buffer_stream" href="group__group__adf.html#ga3ad59c20fc6b5a6e79ca3f541e49cb92"/>
@@ -1038,12 +1100,15 @@
           <topic label="ArchGeneration" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892">
             <topic label="Gen1" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892a5df134d1df2adbf29f9ffea94d9e8f3f"/>
             <topic label="Gen2" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892aa82d89a380c790b126450e584e106179"/>
+            <topic label="Gen4" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892a72199092828a3e37fb99956c9de1b1fe"/>
           </topic>
           <topic label="ArchVersion" href="group__group__utility__arch.html#a671c2b8e3def407f9379ded985d3e5f5">
             <topic label="AIE" href="group__group__utility__arch.html#a671c2b8e3def407f9379ded985d3e5f5ab8b3a8da1cd5229bb8d392de190b3cb3"/>
             <topic label="AIE_ML" href="group__group__utility__arch.html#a671c2b8e3def407f9379ded985d3e5f5ad1eb15b0e4782d2a7bf8b1f7a69cc774"/>
             <topic label="XDNA2" href="group__group__utility__arch.html#a671c2b8e3def407f9379ded985d3e5f5a4c0dfab5627183e3fb196c5b1cac484a"/>
             <topic label="AIE_MLv2" href="group__group__utility__arch.html#a671c2b8e3def407f9379ded985d3e5f5aba7ee404eeaee8e1820403b6e1fe8c4e"/>
+            <topic label="AIE_4A" href="group__group__utility__arch.html#a671c2b8e3def407f9379ded985d3e5f5a5fd4f5497eb5e5a214571b9cda576bcd"/>
+            <topic label="XDNA3" href="group__group__utility__arch.html#a671c2b8e3def407f9379ded985d3e5f5ac2ddc272345050392c2cfb0993bcc82a"/>
           </topic>
           <topic label="is" href="group__group__utility__arch.html#a11e83c008f44078b83bc5b7799887b79"/>
           <topic label="is" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a"/>
@@ -1071,9 +1136,12 @@
             <topic label="preamble_offset" href="group__group__utility__pipelining.html#abb5f534b3428322d5eb3850bdb44faa2"/>
           </topic>
           <topic label="aie::peeled_loop" href="group__group__utility__pipelining.html#ga95aa639a2545012216470ba1916fd497"/>
+          <topic label="aie::pipelined_loop" href="group__group__utility__pipelining.html#ga0d1a1aeb16131ff84c68f2d74caf0ed7"/>
           <topic label="aie::pipelined_loop" href="group__group__utility__pipelining.html#ga9f34927e63067fe91619fc39d112a1e1"/>
           <topic label="aie::pipelined_loops" href="group__group__utility__pipelining.html#ga9e2872d48b31073fd47c2141b23eba76"/>
+          <topic label="aie::pipelined_loops" href="group__group__utility__pipelining.html#gae25c21b1e0e494fbb99020ca4fe12d00"/>
           <topic label="aie::pipelined_loops" href="group__group__utility__pipelining.html#gaff54b7977227802eae21d085a9f41a06"/>
+          <topic label="aie::pipelined_loops" href="group__group__utility__pipelining.html#gac4490e1df6bd410a68001886834252dc"/>
         </topic>
       </topic>
       <topic label="Non-portable optimizations" href="group__group__utility__non__portable.html">

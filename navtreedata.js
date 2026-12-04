@@ -27,6 +27,7 @@ var NAVTREE =
   [ "AI Engine API User Guide", "index.html", [
     [ "Overview", "index.html", null ],
     [ "Changelog", "changelog.html", [
+      [ "Vitis 2026.2", "changelog.html#vitis_2026_2", null ],
       [ "Vitis 2026.1", "changelog.html#vitis_2026_1", null ],
       [ "Vitis 2025.2", "changelog.html#vitis_2025_2", null ],
       [ "Vitis 2025.1", "changelog.html#vitis_2025_1", null ],
@@ -46,10 +47,10 @@ var NAVTREE =
 var NAVTREEINDEX =
 [
 "changelog.html",
-"group__group__basic__types.html#a5fc15480526f2c31aac3e059d2a14108",
-"group__group__fft.html#ga009c088fea4608539064a3a9a3211568",
-"group__group__memory.html#gga27e1420060b652b4dd5828e4a728604da8277e0910d750195b448797616e091ad",
-"group__group__utility__print.html#gad47c2c065fd0c9a9b979504329f959f3"
+"group__group__basic__types.html#a59157356cc642d1c7ea8a7c532d7ad80",
+"group__group__elementary.html#ga856062e8a7733269407d6ce9a11ca9c7",
+"group__group__memory.html#gae160539efe34220e5f9848c2ccb6d00f",
+"group__group__reshape.html#classaie_1_1interleave__zip__mode"
 ];
 
 var SYNCONMSG = 'click to disable panel synchronization';

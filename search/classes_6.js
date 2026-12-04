@@ -1,8 +1,19 @@
 var searchData=
 [
   ['mask_0',['mask',['../group__group__basic__types.html#classaie_1_1mask',1,'aie']]],
-  ['mmul_1',['mmul',['../group__group__mmul.html#structaie_1_1mmul',1,'aie']]],
-  ['mx4_2',['mx4',['../types_8hpp.html#structmx4',1,'']]],
-  ['mx6_3',['mx6',['../types_8hpp.html#structmx6',1,'']]],
-  ['mx9_4',['mx9',['../types_8hpp.html#structmx9',1,'']]]
+  ['mmac_5fcallbacks_1',['mmac_callbacks',['../group__group__mmul.html#structaie_1_1mmac__callbacks',1,'aie']]],
+  ['mmac_5fopts_2',['mmac_opts',['../group__group__mmul.html#structaie_1_1mmac__opts',1,'aie']]],
+  ['mmac_5fprime_5fopts_3',['mmac_prime_opts',['../group__group__mmul.html#structaie_1_1mmac__prime__opts',1,'aie']]],
+  ['mmul_4',['mmul',['../group__group__mmul.html#structaie_1_1mmul',1,'aie']]],
+  ['mx4_5',['mx4',['../types_8hpp.html#structmx4',1,'']]],
+  ['mx6_6',['mx6',['../types_8hpp.html#structmx6',1,'']]],
+  ['mx6b_7',['mx6b',['../types_8hpp.html#structmx6b',1,'']]],
+  ['mx9_8',['mx9',['../types_8hpp.html#structmx9',1,'']]],
+  ['mxfp4_9',['mxfp4',['../types_8hpp.html#structmxfp4',1,'']]],
+  ['mxfp6_10',['mxfp6',['../types_8hpp.html#structmxfp6',1,'']]],
+  ['mxfp8_11',['mxfp8',['../types_8hpp.html#structmxfp8',1,'']]],
+  ['mxint8_12',['mxint8',['../types_8hpp.html#structmxint8',1,'']]],
+  ['mxint8_5febs16_13',['mxint8_ebs16',['../types_8hpp.html#structmxint8__ebs16',1,'']]],
+  ['mxint8_5febs32_14',['mxint8_ebs32',['../types_8hpp.html#structmxint8__ebs32',1,'']]],
+  ['mxint8_5febs8_15',['mxint8_ebs8',['../types_8hpp.html#structmxint8__ebs8',1,'']]]
 ];

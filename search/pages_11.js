@@ -14,5 +14,6 @@ var searchData=
   ['vitis_202024_202_11',['Vitis 2024.2',['../changelog.html#vitis_2024_2',1,'']]],
   ['vitis_202025_201_12',['Vitis 2025.1',['../changelog.html#vitis_2025_1',1,'']]],
   ['vitis_202025_202_13',['Vitis 2025.2',['../changelog.html#vitis_2025_2',1,'']]],
-  ['vitis_202026_201_14',['Vitis 2026.1',['../changelog.html#vitis_2026_1',1,'']]]
+  ['vitis_202026_201_14',['Vitis 2026.1',['../changelog.html#vitis_2026_1',1,'']]],
+  ['vitis_202026_202_15',['Vitis 2026.2',['../changelog.html#vitis_2026_2',1,'']]]
 ];

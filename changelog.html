@@ -104,7 +104,72 @@ $(function(){initNavTree('changelog.html','',''); });
   <div class="headertitle"><div class="title">Changelog </div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><h1 class="doxsection"><a class="anchor" id="vitis_2026_1"></a>
+<div class="textblock"><h1 class="doxsection"><a class="anchor" id="vitis_2026_2"></a>
+Vitis 2026.2</h1>
+<h3>Documentation changes</h3>
+<ul>
+<li>
+Document wrapping behavior of abs, neg, and maxdiff </li>
+<li>
+Document the |offset| &lt;= N limit on random_circular_iterator </li>
+<li>
+Document that to_float() ignores <a class="el" href="group__group__config.html#ga388de96a2fda2a9caf109691e45fd497" title="Set the rounding mode used in narrowing accumulator-to-vector conversions.">aie::set_rounding()</a> and always rounds to nearest even </li>
+<li>
+Clarify the aligned_elems performance hint on unaligned access </li>
+</ul>
+<h3>Global AIE API changes</h3>
+<ul>
+<li>
+Blank Chess attributes when compiling with Peano (<b>AIECC</b>) </li>
+</ul>
+<h3>Changes to data types</h3>
+<ul>
+<li>
+vector: Deprecate comparison operators unless using namespace <a class="el" href="namespaceaie_1_1operators.html">aie::operators</a> </li>
+<li>
+accum: Fix operator=(const vector&amp;) on AIE-ML </li>
+<li>
+<p class="startli">fifo_buffer_stream: Fix <a class="el" href="group__group__memory.html#ga27e1420060b652b4dd5828e4a728604d" title="Specifies a memory resource to bind a specific memory access (load, store, ...).">aie_dm_resource</a> propagation</p>
+<p class="endli"></p>
+</li>
+</ul>
+<h3>Changes to operations</h3>
+<ul>
+<li>
+div: Fix cint16/cint32 results that were (0,0) for non-unit divisors </li>
+<li>
+mmul: Reject <a class="el" href="group__group__basic__types__ops.html#gac8b489668f504443a25c740a04fc5b3b" title="Returns a conjugate operation modifier for the given complex vector or element.">aie::op_conj</a> in mul and mac with static_assert </li>
+<li>
+parallel_lookup: Fix float8/bfloat8 fetch on AIE-MLv2 </li>
+<li>
+interleave_custom: Accept Elems*2 runtime select arguments </li>
+<li>
+Add <a class="el" href="group__group__init.html#ga02031a5f93105cd217c945a67bb815cc" title="Returns a vector initialized to a linear sequence starting at start and increasing by step for each e...">aie::iota</a> and <a class="el" href="group__group__init.html#gabcff70e204cf2b695c72b67b0147ec1b" title="Returns a vector whose elements are initialized to one.">aie::ones</a> vector constructors </li>
+<li>
+abs: Restrict to real types and reject complex inputs </li>
+<li>
+broadcast: Fix the 64-bit broadcast argument type on AIE-ML </li>
+<li>
+tanh/exp2: Add scalar overloads on XDNA2 and AIE-MLv2 </li>
+<li>
+fft: Remove unnecessary restrict from AIE-ML DIT iterators </li>
+<li>
+to_fixed_floor: Add <a class="el" href="types_8hpp.html#structfloat16">float16</a> to int16/int32 support on AIE-MLv2, with a vectorized floor correction on the safe path </li>
+<li>
+mul: Handle length-2 float vectors separately on AIE </li>
+<li>
+abs_square: Default <a class="el" href="types_8hpp.html#structcbfloat16">cbfloat16</a> output to <a class="el" href="types_8hpp.html#structbfloat16">bfloat16</a> </li>
+<li>
+sliding_mul: Add float8/bfloat8 support on AIE-MLv2 </li>
+<li>
+mul/mac: Use non-configurable intrinsics for bfloat16/float16 element-wise ops on AIE-MLv2 when no modifiers are active </li>
+</ul>
+<h3>ADF integration</h3>
+<ul>
+<li>
+io_buffer: Wrap circular iterators over circular_wrap_extent() for rotating margin </li>
+</ul>
+<h1 class="doxsection"><a class="anchor" id="vitis_2026_1"></a>
 Vitis 2026.1</h1>
 <h3>Documentation changes</h3>
 <ul>

@@ -118,9 +118,10 @@ $(function(){initNavTree('group__group__operators.html','',''); });
 </div><!-- fragment --> <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
-<tr class="memitem:ga55ec04dee886a4c582ee8ce20dccdfe0" id="r_ga55ec04dee886a4c582ee8ce20dccdfe0"><td class="memTemplParams" colspan="2">template&lt;ArithmeticType T1, ArithmeticType T2&gt; </td></tr>
-<tr class="memitem:ga55ec04dee886a4c582ee8ce20dccdfe0 template"><td class="memItemLeft" align="right" valign="top">constexpr auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga55ec04dee886a4c582ee8ce20dccdfe0">aie::operators::operator!=</a> (const T1 &amp;a, const T2 &amp;b)</td></tr>
-<tr class="memdesc:ga55ec04dee886a4c582ee8ce20dccdfe0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Not equal to comparison operator.  <br /></td></tr>
+<tr class="memitem:ga20554aa92b80ac50441c0d57e75c48fc" id="r_ga20554aa92b80ac50441c0d57e75c48fc"><td class="memTemplParams" colspan="2">template&lt;ArithmeticType T1, ArithmeticType T2&gt; <br />
+requires (!(detail::is_vector_v&lt;T1&gt; &amp;&amp; detail::is_vector_v&lt;T2&gt;) &amp;&amp; !(detail::is_vector_elem_ref_v&lt;T1&gt; &amp;&amp; !detail::is_vector_v&lt;T2&gt;) &amp;&amp; !(detail::is_vector_elem_ref_v&lt;T2&gt; &amp;&amp; !detail::is_vector_v&lt;T1&gt;))</td></tr>
+<tr class="memitem:ga20554aa92b80ac50441c0d57e75c48fc template"><td class="memItemLeft" align="right" valign="top">constexpr auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga20554aa92b80ac50441c0d57e75c48fc">aie::operators::operator!=</a> (const T1 &amp;a, const T2 &amp;b)</td></tr>
+<tr class="memdesc:ga20554aa92b80ac50441c0d57e75c48fc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Not equal to comparison operator.  <br /></td></tr>
 <tr class="memitem:gab30f90647cec4449cfdb87fef90846e8" id="r_gab30f90647cec4449cfdb87fef90846e8"><td class="memTemplParams" colspan="2">template&lt;ArithmeticType T1, ArithmeticType T2&gt; </td></tr>
 <tr class="memitem:gab30f90647cec4449cfdb87fef90846e8 template"><td class="memItemLeft" align="right" valign="top">constexpr auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gab30f90647cec4449cfdb87fef90846e8">aie::operators::operator&amp;</a> (const T1 &amp;a, const T2 &amp;b)</td></tr>
 <tr class="memdesc:gab30f90647cec4449cfdb87fef90846e8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Bitwise AND operation.  <br /></td></tr>
@@ -148,9 +149,10 @@ Functions</h2></td></tr>
 <tr class="memitem:ga18bccf118a73e9212354f08f1870ddbe" id="r_ga18bccf118a73e9212354f08f1870ddbe"><td class="memTemplParams" colspan="2">template&lt;ArithmeticType T1, ArithmeticType T2&gt; </td></tr>
 <tr class="memitem:ga18bccf118a73e9212354f08f1870ddbe template"><td class="memItemLeft" align="right" valign="top">constexpr auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga18bccf118a73e9212354f08f1870ddbe">aie::operators::operator&lt;=</a> (const T1 &amp;a, const T2 &amp;b)</td></tr>
 <tr class="memdesc:ga18bccf118a73e9212354f08f1870ddbe"><td class="mdescLeft">&#160;</td><td class="mdescRight">Less than or equal comparison operator.  <br /></td></tr>
-<tr class="memitem:ga9a82ff9001e0e28a653493d85c01c980" id="r_ga9a82ff9001e0e28a653493d85c01c980"><td class="memTemplParams" colspan="2">template&lt;ArithmeticType T1, ArithmeticType T2&gt; </td></tr>
-<tr class="memitem:ga9a82ff9001e0e28a653493d85c01c980 template"><td class="memItemLeft" align="right" valign="top">constexpr auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga9a82ff9001e0e28a653493d85c01c980">aie::operators::operator==</a> (const T1 &amp;a, const T2 &amp;b)</td></tr>
-<tr class="memdesc:ga9a82ff9001e0e28a653493d85c01c980"><td class="mdescLeft">&#160;</td><td class="mdescRight">Equal to comparison operator.  <br /></td></tr>
+<tr class="memitem:ga5ccf6072465b9c5cc356b5a45489fc27" id="r_ga5ccf6072465b9c5cc356b5a45489fc27"><td class="memTemplParams" colspan="2">template&lt;ArithmeticType T1, ArithmeticType T2&gt; <br />
+requires (!(detail::is_vector_v&lt;T1&gt; &amp;&amp; detail::is_vector_v&lt;T2&gt;) &amp;&amp; !(detail::is_vector_elem_ref_v&lt;T1&gt; &amp;&amp; !detail::is_vector_v&lt;T2&gt;) &amp;&amp; !(detail::is_vector_elem_ref_v&lt;T2&gt; &amp;&amp; !detail::is_vector_v&lt;T1&gt;))</td></tr>
+<tr class="memitem:ga5ccf6072465b9c5cc356b5a45489fc27 template"><td class="memItemLeft" align="right" valign="top">constexpr auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga5ccf6072465b9c5cc356b5a45489fc27">aie::operators::operator==</a> (const T1 &amp;a, const T2 &amp;b)</td></tr>
+<tr class="memdesc:ga5ccf6072465b9c5cc356b5a45489fc27"><td class="mdescLeft">&#160;</td><td class="mdescRight">Equal to comparison operator.  <br /></td></tr>
 <tr class="memitem:ga198cb478ff63d5c7af10b643c0b644c0" id="r_ga198cb478ff63d5c7af10b643c0b644c0"><td class="memTemplParams" colspan="2">template&lt;ArithmeticType T1, ArithmeticType T2&gt; </td></tr>
 <tr class="memitem:ga198cb478ff63d5c7af10b643c0b644c0 template"><td class="memItemLeft" align="right" valign="top">constexpr auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga198cb478ff63d5c7af10b643c0b644c0">aie::operators::operator&gt;</a> (const T1 &amp;a, const T2 &amp;b)</td></tr>
 <tr class="memdesc:ga198cb478ff63d5c7af10b643c0b644c0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Greater than comparison operator.  <br /></td></tr>
@@ -171,13 +173,14 @@ Functions</h2></td></tr>
 <tr class="memdesc:ga92cfb3412823d590d5698ab9c1a54c9e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Bitwise NOT operation.  <br /></td></tr>
 </table>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
-<a id="ga55ec04dee886a4c582ee8ce20dccdfe0" name="ga55ec04dee886a4c582ee8ce20dccdfe0"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ga55ec04dee886a4c582ee8ce20dccdfe0">&#9670;&#160;</a></span>operator!=()</h2>
+<a id="ga20554aa92b80ac50441c0d57e75c48fc" name="ga20554aa92b80ac50441c0d57e75c48fc"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga20554aa92b80ac50441c0d57e75c48fc">&#9670;&#160;</a></span>operator!=()</h2>
 
 <div class="memitem">
 <div class="memproto">
 <div class="memtemplate">
-template&lt;ArithmeticType T1, ArithmeticType T2&gt; </div>
+template&lt;ArithmeticType T1, ArithmeticType T2&gt; <br />
+requires (!(detail::is_vector_v&lt;T1&gt; &amp;&amp; detail::is_vector_v&lt;T2&gt;) &amp;&amp; !(detail::is_vector_elem_ref_v&lt;T1&gt; &amp;&amp; !detail::is_vector_v&lt;T2&gt;) &amp;&amp; !(detail::is_vector_elem_ref_v&lt;T2&gt; &amp;&amp; !detail::is_vector_v&lt;T1&gt;))</div>
 <table class="mlabels">
   <tr>
   <td class="mlabels-left">
@@ -505,13 +508,14 @@ template&lt;ArithmeticType T1, ArithmeticType T2&gt; </div>
 
 </div>
 </div>
-<a id="ga9a82ff9001e0e28a653493d85c01c980" name="ga9a82ff9001e0e28a653493d85c01c980"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ga9a82ff9001e0e28a653493d85c01c980">&#9670;&#160;</a></span>operator==()</h2>
+<a id="ga5ccf6072465b9c5cc356b5a45489fc27" name="ga5ccf6072465b9c5cc356b5a45489fc27"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga5ccf6072465b9c5cc356b5a45489fc27">&#9670;&#160;</a></span>operator==()</h2>
 
 <div class="memitem">
 <div class="memproto">
 <div class="memtemplate">
-template&lt;ArithmeticType T1, ArithmeticType T2&gt; </div>
+template&lt;ArithmeticType T1, ArithmeticType T2&gt; <br />
+requires (!(detail::is_vector_v&lt;T1&gt; &amp;&amp; detail::is_vector_v&lt;T2&gt;) &amp;&amp; !(detail::is_vector_elem_ref_v&lt;T1&gt; &amp;&amp; !detail::is_vector_v&lt;T2&gt;) &amp;&amp; !(detail::is_vector_elem_ref_v&lt;T2&gt; &amp;&amp; !detail::is_vector_v&lt;T1&gt;))</div>
 <table class="mlabels">
   <tr>
   <td class="mlabels-left">

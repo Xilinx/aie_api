@@ -339,8 +339,8 @@ template&lt;typename ResourceType, ResourceType Resource, <a class="el" href="na
 
 </div>
 </div>
-<a id="a5e3d8c3a0bc4764f287f0b5f195718f4" name="a5e3d8c3a0bc4764f287f0b5f195718f4"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a5e3d8c3a0bc4764f287f0b5f195718f4">&#9670;&#160;</a></span>make_restrict_tensor_buffer_stream</h2>
+<a id="aaf1a9bf18e269f0f02b86b0a0e023dce" name="aaf1a9bf18e269f0f02b86b0a0e023dce"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aaf1a9bf18e269f0f02b86b0a0e023dce">&#9670;&#160;</a></span>make_restrict_tensor_buffer_stream</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -348,7 +348,7 @@ template&lt;typename ResourceType, ResourceType Resource, <a class="el" href="na
 template&lt;unsigned Rank, typename T, unsigned Elems, <a class="el" href="namespaceaie.html#aeaead4180c3162b66eb3947cb8b89dca">data_layout</a> Layout = data_layout::row_major, typename Repr = detail::default_repr_t&lt;Rank&gt;, bool ByteSteps = false&gt; </div>
 <div class="memtemplate">
 template&lt;<a class="el" href="group__group__memory.html#ga27e1420060b652b4dd5828e4a728604d">aie_dm_resource</a> Resource, <a class="el" href="namespaceaie.html#a16e54a35e18a8d42950ce9c54d026af3">tbs_mode</a> Mode, DecoratedElemBaseOrBlockType T2, typename TensorDescriptor&gt; <br />
-requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892aa82d89a380c790b126450e584e106179">arch::Gen2</a>))</div>
+requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892aa82d89a380c790b126450e584e106179">arch::Gen2</a>, <a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892a72199092828a3e37fb99956c9de1b1fe">arch::Gen4</a>))</div>
 <table class="mlabels">
   <tr>
   <td class="mlabels-left">
@@ -373,8 +373,8 @@ requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5
 
 </div>
 </div>
-<a id="a7e50c604233dadbcd90c701f913d988f" name="a7e50c604233dadbcd90c701f913d988f"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a7e50c604233dadbcd90c701f913d988f">&#9670;&#160;</a></span>make_tensor_buffer_stream <span class="overload">[1/2]</span></h2>
+<a id="ad219e93d2eca5402986e93e14469ea13" name="ad219e93d2eca5402986e93e14469ea13"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad219e93d2eca5402986e93e14469ea13">&#9670;&#160;</a></span>make_tensor_buffer_stream <span class="overload">[1/2]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -382,7 +382,7 @@ requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5
 template&lt;unsigned Rank, typename T, unsigned Elems, <a class="el" href="namespaceaie.html#aeaead4180c3162b66eb3947cb8b89dca">data_layout</a> Layout = data_layout::row_major, typename Repr = detail::default_repr_t&lt;Rank&gt;, bool ByteSteps = false&gt; </div>
 <div class="memtemplate">
 template&lt;<a class="el" href="group__group__memory.html#ga27e1420060b652b4dd5828e4a728604d">aie_dm_resource</a> Resource, <a class="el" href="namespaceaie.html#a16e54a35e18a8d42950ce9c54d026af3">tbs_mode</a> Mode, DecoratedElemBaseOrBlockType T2, typename TensorDescriptor&gt; <br />
-requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892aa82d89a380c790b126450e584e106179">arch::Gen2</a>))</div>
+requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892aa82d89a380c790b126450e584e106179">arch::Gen2</a>, <a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892a72199092828a3e37fb99956c9de1b1fe">arch::Gen4</a>))</div>
 <table class="mlabels">
   <tr>
   <td class="mlabels-left">
@@ -407,8 +407,8 @@ requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5
 
 </div>
 </div>
-<a id="a5387cfc76ff9380b5c72912c476d7ce2" name="a5387cfc76ff9380b5c72912c476d7ce2"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a5387cfc76ff9380b5c72912c476d7ce2">&#9670;&#160;</a></span>make_tensor_buffer_stream <span class="overload">[2/2]</span></h2>
+<a id="a29cd57073a029154c1afd4183169471d" name="a29cd57073a029154c1afd4183169471d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a29cd57073a029154c1afd4183169471d">&#9670;&#160;</a></span>make_tensor_buffer_stream <span class="overload">[2/2]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -416,7 +416,7 @@ requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5
 template&lt;unsigned Rank, typename T, unsigned Elems, <a class="el" href="namespaceaie.html#aeaead4180c3162b66eb3947cb8b89dca">data_layout</a> Layout = data_layout::row_major, typename Repr = detail::default_repr_t&lt;Rank&gt;, bool ByteSteps = false&gt; </div>
 <div class="memtemplate">
 template&lt;<a class="el" href="group__group__memory.html#ga27e1420060b652b4dd5828e4a728604d">aie_dm_resource</a> Resource, <a class="el" href="namespaceaie.html#a16e54a35e18a8d42950ce9c54d026af3">tbs_mode</a> Mode, DecoratedElemBaseOrBlockType T2, typename TensorDescriptor&gt; <br />
-requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892aa82d89a380c790b126450e584e106179">arch::Gen2</a>))</div>
+requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892aa82d89a380c790b126450e584e106179">arch::Gen2</a>, <a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892a72199092828a3e37fb99956c9de1b1fe">arch::Gen4</a>))</div>
 <table class="mlabels">
   <tr>
   <td class="mlabels-left">
@@ -441,8 +441,8 @@ requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5
 
 </div>
 </div>
-<a id="a5782099e4390c089929ab323d999ec91" name="a5782099e4390c089929ab323d999ec91"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a5782099e4390c089929ab323d999ec91">&#9670;&#160;</a></span>make_tensor_descriptor_from_native</h2>
+<a id="aa24a3582c4d8ceb16809eb0990242fcc" name="aa24a3582c4d8ceb16809eb0990242fcc"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa24a3582c4d8ceb16809eb0990242fcc">&#9670;&#160;</a></span>make_tensor_descriptor_from_native</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -450,7 +450,7 @@ requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5
 template&lt;unsigned Rank, typename T, unsigned Elems, <a class="el" href="namespaceaie.html#aeaead4180c3162b66eb3947cb8b89dca">data_layout</a> Layout = data_layout::row_major, typename Repr = detail::default_repr_t&lt;Rank&gt;, bool ByteSteps = false&gt; </div>
 <div class="memtemplate">
 template&lt;typename T2, unsigned Elems2, <a class="el" href="namespaceaie.html#aeaead4180c3162b66eb3947cb8b89dca">data_layout</a> Layout2, NativeDim... Args&gt; <br />
-requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892aa82d89a380c790b126450e584e106179">arch::Gen2</a>))</div>
+requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892aa82d89a380c790b126450e584e106179">arch::Gen2</a>, <a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892a72199092828a3e37fb99956c9de1b1fe">arch::Gen4</a>))</div>
 <table class="mlabels">
   <tr>
   <td class="mlabels-left">
@@ -504,8 +504,8 @@ requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5
 
 </div>
 </div>
-<a id="ad4ba3ab1885269d3a51fb97ac30885d9" name="ad4ba3ab1885269d3a51fb97ac30885d9"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ad4ba3ab1885269d3a51fb97ac30885d9">&#9670;&#160;</a></span>make_tensor_descriptor_from_native_bytes</h2>
+<a id="aacd98b56c1646ec99c87eca75845dc4b" name="aacd98b56c1646ec99c87eca75845dc4b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aacd98b56c1646ec99c87eca75845dc4b">&#9670;&#160;</a></span>make_tensor_descriptor_from_native_bytes</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -513,7 +513,7 @@ requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5
 template&lt;unsigned Rank, typename T, unsigned Elems, <a class="el" href="namespaceaie.html#aeaead4180c3162b66eb3947cb8b89dca">data_layout</a> Layout = data_layout::row_major, typename Repr = detail::default_repr_t&lt;Rank&gt;, bool ByteSteps = false&gt; </div>
 <div class="memtemplate">
 template&lt;typename T2, unsigned Elems2, <a class="el" href="namespaceaie.html#aeaead4180c3162b66eb3947cb8b89dca">data_layout</a> Layout2, NativeOrSlidingDim... Args&gt; <br />
-requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892aa82d89a380c790b126450e584e106179">arch::Gen2</a>))</div>
+requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892aa82d89a380c790b126450e584e106179">arch::Gen2</a>, <a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892a72199092828a3e37fb99956c9de1b1fe">arch::Gen4</a>))</div>
 <table class="mlabels">
   <tr>
   <td class="mlabels-left">
@@ -567,6 +567,108 @@ requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5
 
 </div>
 </div>
+<a id="aa684d93c4a82ad105d7ade9f5e9dafdd" name="aa684d93c4a82ad105d7ade9f5e9dafdd"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa684d93c4a82ad105d7ade9f5e9dafdd">&#9670;&#160;</a></span>make_unaligned_restrict_tensor_buffer_stream</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;unsigned Rank, typename T, unsigned Elems, <a class="el" href="namespaceaie.html#aeaead4180c3162b66eb3947cb8b89dca">data_layout</a> Layout = data_layout::row_major, typename Repr = detail::default_repr_t&lt;Rank&gt;, bool ByteSteps = false&gt; </div>
+<div class="memtemplate">
+template&lt;<a class="el" href="group__group__memory.html#ga27e1420060b652b4dd5828e4a728604d">aie_dm_resource</a> Resource, <a class="el" href="namespaceaie.html#a16e54a35e18a8d42950ce9c54d026af3">tbs_mode</a> Mode, DecoratedElemBaseOrBlockType T2, typename TensorDescriptor&gt; <br />
+requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892a72199092828a3e37fb99956c9de1b1fe">arch::Gen4</a>))</div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">auto make_unaligned_restrict_tensor_buffer_stream </td>
+          <td>(</td>
+          <td class="paramtype">T2 *</td>          <td class="paramname"><span class="paramname"><em>base</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const TensorDescriptor &amp;</td>          <td class="paramname"><span class="paramname"><em>dims</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel friend">friend</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a2b87823e9e46d0faf368bcb501bde7f6" name="a2b87823e9e46d0faf368bcb501bde7f6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2b87823e9e46d0faf368bcb501bde7f6">&#9670;&#160;</a></span>make_unaligned_tensor_buffer_stream <span class="overload">[1/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;unsigned Rank, typename T, unsigned Elems, <a class="el" href="namespaceaie.html#aeaead4180c3162b66eb3947cb8b89dca">data_layout</a> Layout = data_layout::row_major, typename Repr = detail::default_repr_t&lt;Rank&gt;, bool ByteSteps = false&gt; </div>
+<div class="memtemplate">
+template&lt;<a class="el" href="group__group__memory.html#ga27e1420060b652b4dd5828e4a728604d">aie_dm_resource</a> Resource, <a class="el" href="namespaceaie.html#a16e54a35e18a8d42950ce9c54d026af3">tbs_mode</a> Mode, DecoratedElemBaseOrBlockType T2, typename TensorDescriptor&gt; <br />
+requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892a72199092828a3e37fb99956c9de1b1fe">arch::Gen4</a>))</div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">auto make_unaligned_tensor_buffer_stream </td>
+          <td>(</td>
+          <td class="paramtype">const T2 *</td>          <td class="paramname"><span class="paramname"><em>base</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const TensorDescriptor &amp;</td>          <td class="paramname"><span class="paramname"><em>dims</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel friend">friend</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="add2c34f3dca5d4f71cc1cdf1705d2815" name="add2c34f3dca5d4f71cc1cdf1705d2815"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#add2c34f3dca5d4f71cc1cdf1705d2815">&#9670;&#160;</a></span>make_unaligned_tensor_buffer_stream <span class="overload">[2/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;unsigned Rank, typename T, unsigned Elems, <a class="el" href="namespaceaie.html#aeaead4180c3162b66eb3947cb8b89dca">data_layout</a> Layout = data_layout::row_major, typename Repr = detail::default_repr_t&lt;Rank&gt;, bool ByteSteps = false&gt; </div>
+<div class="memtemplate">
+template&lt;<a class="el" href="group__group__memory.html#ga27e1420060b652b4dd5828e4a728604d">aie_dm_resource</a> Resource, <a class="el" href="namespaceaie.html#a16e54a35e18a8d42950ce9c54d026af3">tbs_mode</a> Mode, DecoratedElemBaseOrBlockType T2, typename TensorDescriptor&gt; <br />
+requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892a72199092828a3e37fb99956c9de1b1fe">arch::Gen4</a>))</div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">auto make_unaligned_tensor_buffer_stream </td>
+          <td>(</td>
+          <td class="paramtype">T2 *</td>          <td class="paramname"><span class="paramname"><em>base</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const TensorDescriptor &amp;</td>          <td class="paramname"><span class="paramname"><em>dims</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel friend">friend</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
 <a id="a89251101979893a8f866483174b493b9" name="a89251101979893a8f866483174b493b9"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a89251101979893a8f866483174b493b9">&#9670;&#160;</a></span>elems</h2>
@@ -615,10 +717,10 @@ template&lt;unsigned Rank, typename T, unsigned Elems, <a class="el" href="names
 </div><div class="memdoc">
 <b>Initial value:</b><div class="fragment"><div class="line">= detail::utils::is_one_of_v&lt;std::tuple_element_t&lt;<a class="code hl_variable" href="#a8323f7ce1ee69fc136ff42ce2827e7cf">num_levels</a> - 1, Repr&gt;,</div>
 <div class="line">                                                                                 <a class="code hl_typedef" href="namespaceaie.html#aa3fe0a4fb5c48b0873d3954071c47f9c">sliding_window_dim_1d</a>, <a class="code hl_typedef" href="namespaceaie.html#adb1c404b5e8869db903fda5c332dfa7c">sliding_window_dim_2d</a>, <a class="code hl_typedef" href="namespaceaie.html#a8234dc3686c4ef6930e193168514fb67">sliding_window_dim_3d</a>&gt;</div>
-<div class="ttc" id="aclassaie_1_1tensor__descriptor_html_a8323f7ce1ee69fc136ff42ce2827e7cf"><div class="ttname"><a href="#a8323f7ce1ee69fc136ff42ce2827e7cf">aie::tensor_descriptor::num_levels</a></div><div class="ttdeci">static constexpr unsigned num_levels</div><div class="ttdef"><b>Definition</b> iterator.hpp:1770</div></div>
-<div class="ttc" id="anamespaceaie_html_a8234dc3686c4ef6930e193168514fb67"><div class="ttname"><a href="namespaceaie.html#a8234dc3686c4ef6930e193168514fb67">aie::sliding_window_dim_3d</a></div><div class="ttdeci">detail::sliding_window_dim_3d sliding_window_dim_3d</div><div class="ttdef"><b>Definition</b> iterator.hpp:1741</div></div>
-<div class="ttc" id="anamespaceaie_html_aa3fe0a4fb5c48b0873d3954071c47f9c"><div class="ttname"><a href="namespaceaie.html#aa3fe0a4fb5c48b0873d3954071c47f9c">aie::sliding_window_dim_1d</a></div><div class="ttdeci">detail::sliding_window_dim_1d sliding_window_dim_1d</div><div class="ttdef"><b>Definition</b> iterator.hpp:1739</div></div>
-<div class="ttc" id="anamespaceaie_html_adb1c404b5e8869db903fda5c332dfa7c"><div class="ttname"><a href="namespaceaie.html#adb1c404b5e8869db903fda5c332dfa7c">aie::sliding_window_dim_2d</a></div><div class="ttdeci">detail::sliding_window_dim_2d sliding_window_dim_2d</div><div class="ttdef"><b>Definition</b> iterator.hpp:1740</div></div>
+<div class="ttc" id="aclassaie_1_1tensor__descriptor_html_a8323f7ce1ee69fc136ff42ce2827e7cf"><div class="ttname"><a href="#a8323f7ce1ee69fc136ff42ce2827e7cf">aie::tensor_descriptor::num_levels</a></div><div class="ttdeci">static constexpr unsigned num_levels</div><div class="ttdef"><b>Definition</b> iterator.hpp:1771</div></div>
+<div class="ttc" id="anamespaceaie_html_a8234dc3686c4ef6930e193168514fb67"><div class="ttname"><a href="namespaceaie.html#a8234dc3686c4ef6930e193168514fb67">aie::sliding_window_dim_3d</a></div><div class="ttdeci">detail::sliding_window_dim_3d sliding_window_dim_3d</div><div class="ttdef"><b>Definition</b> iterator.hpp:1742</div></div>
+<div class="ttc" id="anamespaceaie_html_aa3fe0a4fb5c48b0873d3954071c47f9c"><div class="ttname"><a href="namespaceaie.html#aa3fe0a4fb5c48b0873d3954071c47f9c">aie::sliding_window_dim_1d</a></div><div class="ttdeci">detail::sliding_window_dim_1d sliding_window_dim_1d</div><div class="ttdef"><b>Definition</b> iterator.hpp:1740</div></div>
+<div class="ttc" id="anamespaceaie_html_adb1c404b5e8869db903fda5c332dfa7c"><div class="ttname"><a href="namespaceaie.html#adb1c404b5e8869db903fda5c332dfa7c">aie::sliding_window_dim_2d</a></div><div class="ttdeci">detail::sliding_window_dim_2d sliding_window_dim_2d</div><div class="ttdef"><b>Definition</b> iterator.hpp:1741</div></div>
 </div><!-- fragment -->
 </div>
 </div>

@@ -122,7 +122,7 @@ Functions</h2></td></tr>
 <tr class="memitem:gac35d4805375a1f5e2f9f20277a1eba61" id="r_gac35d4805375a1f5e2f9f20277a1eba61"><td class="memItemLeft" align="right" valign="top">uint64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gac35d4805375a1f5e2f9f20277a1eba61">aie::tile::cycles</a> () const</td></tr>
 <tr class="memdesc:gac35d4805375a1f5e2f9f20277a1eba61"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return the elapsed number of cycles.  <br /></td></tr>
 <tr class="memitem:ga89e1709219d5640b67d4f94f8dcf7acd" id="r_ga89e1709219d5640b67d4f94f8dcf7acd"><td class="memItemLeft" align="right" valign="top">static <a class="el" href="#ga2f5a93422bf82f6144037f0c37071119">rounding_mode</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga89e1709219d5640b67d4f94f8dcf7acd">aie::get_rounding</a> ()</td></tr>
-<tr class="memdesc:ga89e1709219d5640b67d4f94f8dcf7acd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get the current rounding mode used in accumulator to vector conversions.  <br /></td></tr>
+<tr class="memdesc:ga89e1709219d5640b67d4f94f8dcf7acd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get the current rounding mode used in narrowing accumulator-to-vector conversions.  <br /></td></tr>
 <tr class="memitem:gad4a27d7f6500f970995a4d6000bed468" id="r_gad4a27d7f6500f970995a4d6000bed468"><td class="memItemLeft" align="right" valign="top">static <a class="el" href="#gabc8cc57188006447fc810b66d05e1ad8">saturation_mode</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gad4a27d7f6500f970995a4d6000bed468">aie::get_saturation</a> ()</td></tr>
 <tr class="memdesc:gad4a27d7f6500f970995a4d6000bed468"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get the current saturation mode.  <br /></td></tr>
 <tr class="memitem:ga17d8a9cb7f8f02fce252b22ad5ab41f1" id="r_ga17d8a9cb7f8f02fce252b22ad5ab41f1"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespaceaie.html#structaie_1_1tile__id">tile_id</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga17d8a9cb7f8f02fce252b22ad5ab41f1">aie::tile::global_id</a> () const</td></tr>
@@ -130,11 +130,15 @@ Functions</h2></td></tr>
 <tr class="memitem:gabe73d07f0454838471332f85d32ebde0" id="r_gabe73d07f0454838471332f85d32ebde0"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespaceaie.html#structaie_1_1tile__id">tile_id</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gabe73d07f0454838471332f85d32ebde0">aie::tile::id</a> () const</td></tr>
 <tr class="memdesc:gabe73d07f0454838471332f85d32ebde0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return the tile id.  <br /></td></tr>
 <tr class="memitem:ga388de96a2fda2a9caf109691e45fd497" id="r_ga388de96a2fda2a9caf109691e45fd497"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga388de96a2fda2a9caf109691e45fd497">aie::set_rounding</a> (<a class="el" href="#ga2f5a93422bf82f6144037f0c37071119">rounding_mode</a> m)</td></tr>
-<tr class="memdesc:ga388de96a2fda2a9caf109691e45fd497"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set the rounding mode used in accumulator to vector conversions.  <br /></td></tr>
+<tr class="memdesc:ga388de96a2fda2a9caf109691e45fd497"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set the rounding mode used in narrowing accumulator-to-vector conversions.  <br /></td></tr>
+<tr class="memitem:ga60aec228613ff5e53a05ff6cdc6b7468" id="r_ga60aec228613ff5e53a05ff6cdc6b7468"><td class="memTemplParams" colspan="2">template&lt;Vector SeedVec&gt; <br />
+requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#a671c2b8e3def407f9379ded985d3e5f5ac2ddc272345050392c2cfb0993bcc82a">arch::XDNA3</a>) &amp;&amp; SeedVec::bits() == 256u)</td></tr>
+<tr class="memitem:ga60aec228613ff5e53a05ff6cdc6b7468 template"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga60aec228613ff5e53a05ff6cdc6b7468">aie::set_rounding_seeds</a> (SeedVec seeds)</td></tr>
+<tr class="memdesc:ga60aec228613ff5e53a05ff6cdc6b7468"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set the rounding seeds used in accumulator to vector conversions when stochastic rounding is set.  <br /></td></tr>
 <tr class="memitem:gadf338d5d9f10e4d6598249a88972aba9" id="r_gadf338d5d9f10e4d6598249a88972aba9"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gadf338d5d9f10e4d6598249a88972aba9">aie::set_saturation</a> (<a class="el" href="#gabc8cc57188006447fc810b66d05e1ad8">saturation_mode</a> m)</td></tr>
 <tr class="memdesc:gadf338d5d9f10e4d6598249a88972aba9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set the saturation mode.  <br /></td></tr>
 <tr class="memitem:ga499e55754c2881c8dd9ee91afc61ab59" id="r_ga499e55754c2881c8dd9ee91afc61ab59"><td class="memItemLeft" align="right" valign="top">static <a class="el" href="#ga2f5a93422bf82f6144037f0c37071119">rounding_mode</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga499e55754c2881c8dd9ee91afc61ab59">aie::swap_rounding</a> (<a class="el" href="#ga2f5a93422bf82f6144037f0c37071119">rounding_mode</a> m)</td></tr>
-<tr class="memdesc:ga499e55754c2881c8dd9ee91afc61ab59"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set the rounding mode used in accumulator to vector conversions and return the previously set mode.  <br /></td></tr>
+<tr class="memdesc:ga499e55754c2881c8dd9ee91afc61ab59"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set the rounding mode used in narrowing accumulator-to-vector conversions and return the previously set mode.  <br /></td></tr>
 <tr class="memitem:ga6c370b907e583082fdb645d00202a59e" id="r_ga6c370b907e583082fdb645d00202a59e"><td class="memItemLeft" align="right" valign="top">static <a class="el" href="#gabc8cc57188006447fc810b66d05e1ad8">saturation_mode</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga6c370b907e583082fdb645d00202a59e">aie::swap_saturation</a> (<a class="el" href="#gabc8cc57188006447fc810b66d05e1ad8">saturation_mode</a> m)</td></tr>
 <tr class="memdesc:ga6c370b907e583082fdb645d00202a59e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set the saturation mode and return the previously set mode.  <br /></td></tr>
 </table>
@@ -293,7 +297,7 @@ Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Get the current rounding mode used in accumulator to vector conversions. </p>
+<p>Get the current rounding mode used in narrowing accumulator-to-vector conversions. </p>
 
 </div>
 </div>
@@ -401,10 +405,47 @@ Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Set the rounding mode used in accumulator to vector conversions. </p>
+<p>Set the rounding mode used in narrowing accumulator-to-vector conversions. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">m</td><td>Rounding mode to be set </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="ga60aec228613ff5e53a05ff6cdc6b7468" name="ga60aec228613ff5e53a05ff6cdc6b7468"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga60aec228613ff5e53a05ff6cdc6b7468">&#9670;&#160;</a></span>set_rounding_seeds()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;Vector SeedVec&gt; <br />
+requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#a671c2b8e3def407f9379ded985d3e5f5ac2ddc272345050392c2cfb0993bcc82a">arch::XDNA3</a>) &amp;&amp; SeedVec::bits() == 256u)</div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void aie::set_rounding_seeds </td>
+          <td>(</td>
+          <td class="paramtype">SeedVec</td>          <td class="paramname"><span class="paramname"><em>seeds</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Set the rounding seeds used in accumulator to vector conversions when stochastic rounding is set. </p>
+<dl class="section see"><dt>See also</dt><dd>aie::rounding_mode::stochastic</dd></dl>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">seed</td><td>Set of random seeds </td></tr>
   </table>
   </dd>
 </dl>
@@ -435,6 +476,7 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Set the saturation mode. </p>
+<p>Applies to narrowing accumulator-to-vector conversions only, not to integer accum add/mul or same-width to_vector.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">m</td><td>Saturation mode to be set </td></tr>
@@ -467,7 +509,7 @@ Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Set the rounding mode used in accumulator to vector conversions and return the previously set mode. </p>
+<p>Set the rounding mode used in narrowing accumulator-to-vector conversions and return the previously set mode. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">m</td><td>Rounding mode to be set </td></tr>

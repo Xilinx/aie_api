@@ -138,6 +138,9 @@ XDNA1 </th><td>acc32 </td><td>acc32 </td><td>acc32 </td><td>acc32 </td><td>acc64
 <th>XDNA2 </th><td>acc32 </td><td>acc32 </td><td>acc32 </td><td>acc32 </td><td>acc64 </td><td>acc64<sup>a</sup> </td><td>cacc64 </td><td>cacc64 </td><td>cacc64 </td><td>cacc64 </td><td>cacc64 </td><td>cacc64 <sup>a</sup></td><td>cacc64<sup>a</sup> </td></tr>
 <tr>
 <th>AIE-MLv2 </th><td>acc32 </td><td>acc32 </td><td>acc32 </td><td>acc32 </td><td>acc64 </td><td>acc64<sup>a</sup> </td><td>cacc64 </td><td>cacc64 </td><td>cacc64 </td><td>cacc64 </td><td>cacc64 </td><td>cacc64 <sup>a</sup></td><td>cacc64<sup>a</sup> </td></tr>
+<tr>
+<th>AIE4a<br  />
+XDNA3 </th><td>acc32 </td><td>acc32 </td><td>acc32 </td><td>acc32 </td><td>acc64 </td><td>acc64 </td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
 </table>
 <dl class="section note"><dt>Note</dt><dd><dl class="footnote">
 <dt>a</dt>
@@ -147,20 +150,21 @@ XDNA1 </th><td>acc32 </td><td>acc32 </td><td>acc32 </td><td>acc32 </td><td>acc64
 <table class="doxtable">
 <caption>Default accumulator tag for different floating point factor types</caption>
 <tr>
-<th>Type1 </th><td>float8 </td><td>bfloat8 </td><td>float16 </td><td>bfloat16 </td><td>bfloat16 </td><td>cbfloat16 </td><td>float </td><td>float </td><td>cfloat </td><td><a class="el" href="types_8hpp.html#structbfp16ebs8">bfp16ebs8</a> </td><td><a class="el" href="types_8hpp.html#structbfp16ebs16">bfp16ebs16</a> </td><td>mx4 </td><td>mx6 </td><td>mx9 </td></tr>
+<th>Type1 </th><td>float8 </td><td>bfloat8 </td><td>float16 </td><td>bfloat16 </td><td>bfloat16 </td><td>cbfloat16 </td><td>float </td><td>float </td><td>cfloat </td><td>bfp16ebs{8,16} </td><td>mx{4,6,9} </td><td>mx6{,b} </td><td>mxint8_ebs{8,16,32} </td><td>mxfp{4,6,8} </td></tr>
 <tr>
-<th>Type2 </th><td>float8 </td><td>bfloat8 </td><td>float16 </td><td>bfloat16 </td><td>cbfloat16 </td><td>cbfloat16 </td><td>float </td><td>cfloat </td><td>cfloat </td><td><a class="el" href="types_8hpp.html#structbfp16ebs8">bfp16ebs8</a> </td><td><a class="el" href="types_8hpp.html#structbfp16ebs16">bfp16ebs16</a> </td><td>mx4 </td><td>mx6 </td><td>mx9 </td></tr>
+<th>Type2 </th><td>float8 </td><td>bfloat8 </td><td>float16 </td><td>bfloat16 </td><td>cbfloat16 </td><td>cbfloat16 </td><td>float </td><td>cfloat </td><td>cfloat </td><td>bfp16ebs{8,16} </td><td>mx{4,6,9} </td><td>mx6{,b} </td><td>mxint8_ebs{8,16,32} </td><td>mxfp{4,6,8} </td></tr>
 <tr>
-<th>AIE </th><td></td><td></td><td></td><td></td><td></td><td></td><td>accfloat </td><td>caccfloat </td><td>caccfloat </td><td></td><td></td><td></td><td></td><td><br  />
- </td></tr>
+<th>AIE </th><td></td><td></td><td></td><td></td><td></td><td></td><td>accfloat </td><td>caccfloat </td><td>caccfloat </td><td></td><td></td><td></td><td></td><td></td></tr>
 <tr>
 <th>AIE-ML<br  />
-XDNA1 </th><td></td><td></td><td></td><td>accfloat </td><td>caccfloat </td><td>caccfloat </td><td>accfloat<sup>a</sup> </td><td>caccfloat<sup>a</sup> </td><td>caccfloat<sup>a</sup> </td><td></td><td></td><td></td><td></td><td><br  />
- </td></tr>
+XDNA1 </th><td></td><td></td><td></td><td>accfloat </td><td>caccfloat </td><td>caccfloat </td><td>accfloat<sup>a</sup> </td><td>caccfloat<sup>a</sup> </td><td>caccfloat<sup>a</sup> </td><td></td><td></td><td></td><td></td><td></td></tr>
 <tr>
-<th>XDNA2 </th><td></td><td></td><td></td><td>accfloat </td><td>caccfloat </td><td>caccfloat </td><td>accfloat<sup>a</sup> </td><td>caccfloat<sup>a</sup> </td><td>caccfloat<sup>a</sup> </td><td>accfloat </td><td>accfloat </td><td></td><td></td><td></td></tr>
+<th>XDNA2 </th><td></td><td></td><td></td><td>accfloat </td><td>caccfloat </td><td>caccfloat </td><td>accfloat<sup>a</sup> </td><td>caccfloat<sup>a</sup> </td><td>caccfloat<sup>a</sup> </td><td>accfloat </td><td></td><td></td><td></td><td></td></tr>
 <tr>
-<th>AIE-MLv2 </th><td>accfloat </td><td>accfloat </td><td>accfloat </td><td>accfloat </td><td>caccfloat </td><td>caccfloat </td><td>accfloat<sup>a</sup> </td><td>caccfloat<sup>a</sup> </td><td>caccfloat<sup>a</sup> </td><td></td><td></td><td>accfloat </td><td>accfloat </td><td>accfloat </td></tr>
+<th>AIE-MLv2 </th><td>accfloat </td><td>accfloat </td><td>accfloat </td><td>accfloat </td><td>caccfloat </td><td>caccfloat </td><td>accfloat<sup>a</sup> </td><td>caccfloat<sup>a</sup> </td><td>caccfloat<sup>a</sup> </td><td></td><td>accfloat </td><td></td><td></td><td></td></tr>
+<tr>
+<th>AIE4a<br  />
+XDNA3 </th><td>accfloat </td><td></td><td>accfloat </td><td>accfloat </td><td></td><td></td><td>accfloat </td><td></td><td></td><td></td><td></td><td>accfloat </td><td>accfloat </td><td>accfloat </td></tr>
 </table>
 <dl class="section note"><dt>Note</dt><dd><dl class="footnote">
 <dt>a</dt>
@@ -176,21 +180,21 @@ XDNA1 </th><td></td><td></td><td></td><td>accfloat </td><td>caccfloat </td><td>c
 <div class="line"> </div>
 <div class="line"><span class="comment">// For multiply-add operations, the API uses the same accumulation as the given accumulator (cannot be overriden)</span></div>
 <div class="line"><span class="keyword">auto</span> acc2 = <a class="code hl_function" href="#gaf56db067d71355ecab1b3fd9e406cd55">aie::mac</a>(acc, v1, v2);</div>
-<div class="ttc" id="agroup__group__arithmetic_html_gac7ff4236ae3cbc544f118df14881ee4e"><div class="ttname"><a href="#gac7ff4236ae3cbc544f118df14881ee4e">aie::mul</a></div><div class="ttdeci">constexpr auto mul(const Vec1 &amp;v1, const Vec2 &amp;v2) -&gt; accum&lt; AccumTag, Vec1::size()&gt;</div><div class="ttdoc">Returns an accumulator of the requested type with the element-wise multiplication of the two input ve...</div><div class="ttdef"><b>Definition</b> aie.hpp:4671</div></div>
-<div class="ttc" id="agroup__group__arithmetic_html_gaf56db067d71355ecab1b3fd9e406cd55"><div class="ttname"><a href="#gaf56db067d71355ecab1b3fd9e406cd55">aie::mac</a></div><div class="ttdeci">constexpr auto mac(const Acc &amp;acc, const Vec1 &amp;v1, const Vec2 &amp;v2) -&gt; operand_base_type_t&lt; Acc &gt;</div><div class="ttdoc">Returns an accumulator with the element-wise multiply-add of the two input vectors and accumulator.</div><div class="ttdef"><b>Definition</b> aie.hpp:4974</div></div>
+<div class="ttc" id="agroup__group__arithmetic_html_gac7ff4236ae3cbc544f118df14881ee4e"><div class="ttname"><a href="#gac7ff4236ae3cbc544f118df14881ee4e">aie::mul</a></div><div class="ttdeci">constexpr auto mul(const Vec1 &amp;v1, const Vec2 &amp;v2) -&gt; accum&lt; AccumTag, Vec1::size()&gt;</div><div class="ttdoc">Returns an accumulator of the requested type with the element-wise multiplication of the two input ve...</div><div class="ttdef"><b>Definition</b> aie.hpp:4881</div></div>
+<div class="ttc" id="agroup__group__arithmetic_html_gaf56db067d71355ecab1b3fd9e406cd55"><div class="ttname"><a href="#gaf56db067d71355ecab1b3fd9e406cd55">aie::mac</a></div><div class="ttdeci">constexpr auto mac(const Acc &amp;acc, const Vec1 &amp;v1, const Vec2 &amp;v2) -&gt; operand_base_type_t&lt; Acc &gt;</div><div class="ttdoc">Returns an accumulator with the element-wise multiply-add of the two input vectors and accumulator.</div><div class="ttdef"><b>Definition</b> aie.hpp:5283</div></div>
 </div><!-- fragment --> <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
-<tr class="memitem:ga66a7452722b5ba7fde5575cab45bd98d" id="r_ga66a7452722b5ba7fde5575cab45bd98d"><td class="memTemplParams" colspan="2">template&lt;Elem E&gt; </td></tr>
+<tr class="memitem:ga66a7452722b5ba7fde5575cab45bd98d" id="r_ga66a7452722b5ba7fde5575cab45bd98d"><td class="memTemplParams" colspan="2">template&lt;RealElem E&gt; </td></tr>
 <tr class="memitem:ga66a7452722b5ba7fde5575cab45bd98d template"><td class="memItemLeft" align="right" valign="top">constexpr auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga66a7452722b5ba7fde5575cab45bd98d">aie::abs</a> (const E &amp;a) -&gt; <a class="el" href="namespaceaie.html#a69f163f105f63a640ffec2eea2230f93">operand_base_type_t</a>&lt; E &gt;</td></tr>
 <tr class="memdesc:ga66a7452722b5ba7fde5575cab45bd98d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute the absolute value of a value.  <br /></td></tr>
-<tr class="memitem:ga17773cd42e9ade49a2b43d7564d28db2" id="r_ga17773cd42e9ade49a2b43d7564d28db2"><td class="memTemplParams" colspan="2">template&lt;Vector Vec&gt; </td></tr>
+<tr class="memitem:ga17773cd42e9ade49a2b43d7564d28db2" id="r_ga17773cd42e9ade49a2b43d7564d28db2"><td class="memTemplParams" colspan="2">template&lt;RealVector Vec&gt; </td></tr>
 <tr class="memitem:ga17773cd42e9ade49a2b43d7564d28db2 template"><td class="memItemLeft" align="right" valign="top">constexpr auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga17773cd42e9ade49a2b43d7564d28db2">aie::abs</a> (const Vec &amp;v) -&gt; aie_dm_resource_remove_t&lt; Vec &gt;</td></tr>
 <tr class="memdesc:ga17773cd42e9ade49a2b43d7564d28db2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute the absolute value for each element in the given vector.  <br /></td></tr>
-<tr class="memitem:gabde1b2bece2d2baa8fade9c5a35145ff" id="r_gabde1b2bece2d2baa8fade9c5a35145ff"><td class="memTemplParams" colspan="2">template&lt;typename TR = float, ComplexFloatVector Vec&gt; <br />
-requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#a671c2b8e3def407f9379ded985d3e5f5ab8b3a8da1cd5229bb8d392de190b3cb3">arch::AIE</a>) || (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#a671c2b8e3def407f9379ded985d3e5f5ad1eb15b0e4782d2a7bf8b1f7a69cc774">arch::AIE_ML</a>, <a class="el" href="group__group__utility__arch.html#a671c2b8e3def407f9379ded985d3e5f5aba7ee404eeaee8e1820403b6e1fe8c4e">arch::AIE_MLv2</a>) &amp;&amp; __AIE_API_COMPLEX_FP32_EMULATION__ == 1))</td></tr>
-<tr class="memitem:gabde1b2bece2d2baa8fade9c5a35145ff template"><td class="memItemLeft" align="right" valign="top">constexpr auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gabde1b2bece2d2baa8fade9c5a35145ff">aie::abs_square</a> (const Vec &amp;v)</td></tr>
-<tr class="memdesc:gabde1b2bece2d2baa8fade9c5a35145ff"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute the absolute square of each element in the given complex vector.  <br /></td></tr>
+<tr class="memitem:ga2ad086b9a794aa190d6f41d4b6922778" id="r_ga2ad086b9a794aa190d6f41d4b6922778"><td class="memTemplParams" colspan="2">template&lt;typename TR = float, ComplexFloatVector Vec&gt; <br />
+requires ((<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#a671c2b8e3def407f9379ded985d3e5f5ab8b3a8da1cd5229bb8d392de190b3cb3">arch::AIE</a>) || (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#a671c2b8e3def407f9379ded985d3e5f5ad1eb15b0e4782d2a7bf8b1f7a69cc774">arch::AIE_ML</a>, <a class="el" href="group__group__utility__arch.html#a671c2b8e3def407f9379ded985d3e5f5aba7ee404eeaee8e1820403b6e1fe8c4e">arch::AIE_MLv2</a>) &amp;&amp; <a class="el" href="aie4_2config_8hpp.html#a730f0bd129592f35f40e74407cae3b65">__AIE_API_COMPLEX_FP32_EMULATION__</a> == 1)) &amp;&amp; !Utils::is_one_of_v&lt;typename Vec::value_type, <a class="el" href="types_8hpp.html#structcbfloat16">cbfloat16</a>&gt;)</td></tr>
+<tr class="memitem:ga2ad086b9a794aa190d6f41d4b6922778 template"><td class="memItemLeft" align="right" valign="top">constexpr auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga2ad086b9a794aa190d6f41d4b6922778">aie::abs_square</a> (const Vec &amp;v)</td></tr>
+<tr class="memdesc:ga2ad086b9a794aa190d6f41d4b6922778"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute the absolute square of each element in the given complex vector.  <br /></td></tr>
 <tr class="memitem:gada326bd4667e38eec6a935843154ad83" id="r_gada326bd4667e38eec6a935843154ad83"><td class="memTemplParams" colspan="2">template&lt;typename TR = int32, ComplexIntegralVector Vec&gt; <br />
 requires (Utils::is_one_of_v&lt;TR, <a class="el" href="types_8hpp.html#a3271a6f688eb2ba4047a2982ff49919a">int32</a>, <a class="el" href="types_8hpp.html#aa918a75369e273ba410b034cd2ced87b">int16</a>&gt;)</td></tr>
 <tr class="memitem:gada326bd4667e38eec6a935843154ad83 template"><td class="memItemLeft" align="right" valign="top">constexpr auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gada326bd4667e38eec6a935843154ad83">aie::abs_square</a> (const Vec &amp;v, int shift=0)</td></tr>
@@ -202,10 +206,10 @@ requires (Acc::size() == Vec::size())</td></tr>
 <tr class="memitem:ga64cd0aa88dbcddf9456f84d788984775" id="r_ga64cd0aa88dbcddf9456f84d788984775"><td class="memTemplParams" colspan="2">template&lt;AccumOrOp Acc, Elem E&gt; </td></tr>
 <tr class="memitem:ga64cd0aa88dbcddf9456f84d788984775 template"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga64cd0aa88dbcddf9456f84d788984775">aie::add</a> (const Acc &amp;acc, E a) -&gt; <a class="el" href="namespaceaie.html#a9763576e65d6c058a2c41adce21a91aa">result_type_t</a>&lt; Acc &gt;</td></tr>
 <tr class="memdesc:ga64cd0aa88dbcddf9456f84d788984775"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns an accumulator with the addition of a value to all the elements of the input vector.  <br /></td></tr>
-<tr class="memitem:ga60396818cac5fb4aa6fa590c355889e7" id="r_ga60396818cac5fb4aa6fa590c355889e7"><td class="memTemplParams" colspan="2">template&lt;AccumOrOp Acc1, AccumOrOp Acc2&gt; <br />
-requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892aa82d89a380c790b126450e584e106179">arch::Gen2</a>) &amp;&amp; <a class="el" href="namespaceaie.html#a227a4d2ec42f2db90f91165c9f85b670">is_same_accum_v</a>&lt;<a class="el" href="namespaceaie.html#a9763576e65d6c058a2c41adce21a91aa">result_type_t</a>&lt;Acc1&gt;, <a class="el" href="namespaceaie.html#a9763576e65d6c058a2c41adce21a91aa">result_type_t</a>&lt;Acc2&gt;&gt;)</td></tr>
-<tr class="memitem:ga60396818cac5fb4aa6fa590c355889e7 template"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga60396818cac5fb4aa6fa590c355889e7">aie::add</a> (const Acc1 &amp;acc1, const Acc2 &amp;acc2) -&gt; <a class="el" href="namespaceaie.html#a9763576e65d6c058a2c41adce21a91aa">result_type_t</a>&lt; Acc1 &gt;</td></tr>
-<tr class="memdesc:ga60396818cac5fb4aa6fa590c355889e7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns an accumulator with the element-wise addition of the two input accumulators.  <br /></td></tr>
+<tr class="memitem:ga2eeb15e074a383e3e06e33b9bda0740a" id="r_ga2eeb15e074a383e3e06e33b9bda0740a"><td class="memTemplParams" colspan="2">template&lt;AccumOrOp Acc1, AccumOrOp Acc2&gt; <br />
+requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892aa82d89a380c790b126450e584e106179">arch::Gen2</a>, <a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892a72199092828a3e37fb99956c9de1b1fe">arch::Gen4</a>) &amp;&amp; <a class="el" href="namespaceaie.html#a227a4d2ec42f2db90f91165c9f85b670">is_same_accum_v</a>&lt;<a class="el" href="namespaceaie.html#a9763576e65d6c058a2c41adce21a91aa">result_type_t</a>&lt;Acc1&gt;, <a class="el" href="namespaceaie.html#a9763576e65d6c058a2c41adce21a91aa">result_type_t</a>&lt;Acc2&gt;&gt;)</td></tr>
+<tr class="memitem:ga2eeb15e074a383e3e06e33b9bda0740a template"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga2eeb15e074a383e3e06e33b9bda0740a">aie::add</a> (const Acc1 &amp;acc1, const Acc2 &amp;acc2) -&gt; <a class="el" href="namespaceaie.html#a9763576e65d6c058a2c41adce21a91aa">result_type_t</a>&lt; Acc1 &gt;</td></tr>
+<tr class="memdesc:ga2eeb15e074a383e3e06e33b9bda0740a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns an accumulator with the element-wise addition of the two input accumulators.  <br /></td></tr>
 <tr class="memitem:ga4a275bd015733f51d2fa25b894f77da9" id="r_ga4a275bd015733f51d2fa25b894f77da9"><td class="memTemplParams" colspan="2">template&lt;Vector Vec, Elem E&gt; <br />
 requires (<a class="el" href="namespaceaie.html#a33e8eaf5b5498a9e56eb727132ebe882">is_valid_elem_op_v</a>&lt;typename Vec::value_type, E&gt;)</td></tr>
 <tr class="memitem:ga4a275bd015733f51d2fa25b894f77da9 template"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga4a275bd015733f51d2fa25b894f77da9">aie::add</a> (const Vec &amp;v, E a) -&gt; aie_dm_resource_remove_t&lt; Vec &gt;</td></tr>
@@ -225,11 +229,11 @@ requires (<a class="el" href="namespaceaie.html#a33e8eaf5b5498a9e56eb727132ebe88
 <tr class="memitem:gab28beb9f93e1156cf163c1b9ba5575ab template"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gab28beb9f93e1156cf163c1b9ba5575ab">aie::conj</a> (const Vec &amp;v) -&gt; aie_dm_resource_remove_t&lt; Vec &gt;</td></tr>
 <tr class="memdesc:gab28beb9f93e1156cf163c1b9ba5575ab"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute the conjugate for each element in the given vector of complex elements.  <br /></td></tr>
 <tr class="memitem:gac7681eba582e3d6b7b400b0e15e73d80" id="r_gac7681eba582e3d6b7b400b0e15e73d80"><td class="memTemplParams" colspan="2">template&lt;ComplexVector Vec, ComplexElem E&gt; <br />
-requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#a671c2b8e3def407f9379ded985d3e5f5ab8b3a8da1cd5229bb8d392de190b3cb3">arch::AIE</a>) || (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#a671c2b8e3def407f9379ded985d3e5f5ad1eb15b0e4782d2a7bf8b1f7a69cc774">arch::AIE_ML</a>, <a class="el" href="group__group__utility__arch.html#a671c2b8e3def407f9379ded985d3e5f5aba7ee404eeaee8e1820403b6e1fe8c4e">arch::AIE_MLv2</a>) &amp;&amp; __AIE_API_COMPLEX_FP32_EMULATION__ == 1))</td></tr>
+requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#a671c2b8e3def407f9379ded985d3e5f5ab8b3a8da1cd5229bb8d392de190b3cb3">arch::AIE</a>) || (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#a671c2b8e3def407f9379ded985d3e5f5ad1eb15b0e4782d2a7bf8b1f7a69cc774">arch::AIE_ML</a>, <a class="el" href="group__group__utility__arch.html#a671c2b8e3def407f9379ded985d3e5f5aba7ee404eeaee8e1820403b6e1fe8c4e">arch::AIE_MLv2</a>) &amp;&amp; <a class="el" href="aie4_2config_8hpp.html#a730f0bd129592f35f40e74407cae3b65">__AIE_API_COMPLEX_FP32_EMULATION__</a> == 1))</td></tr>
 <tr class="memitem:gac7681eba582e3d6b7b400b0e15e73d80 template"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gac7681eba582e3d6b7b400b0e15e73d80">aie::div</a> (const Vec &amp;a, const E &amp;b) -&gt; <a class="el" href="group__group__basic__types.html#classaie_1_1accum">accum</a>&lt; detail::accum_tag_for_mul_types&lt; typename Vec::value_type, detail::remove_complex_t&lt; E &gt; &gt;, Vec::size()&gt;</td></tr>
 <tr class="memdesc:gac7681eba582e3d6b7b400b0e15e73d80"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the quotients of the element-wise division of a complex vector 'a' by a complex scalar 'b'.  <br /></td></tr>
 <tr class="memitem:gab8eabd8277169fd065c8025eff838d9e" id="r_gab8eabd8277169fd065c8025eff838d9e"><td class="memTemplParams" colspan="2">template&lt;ComplexVector Vec&gt; <br />
-requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#a671c2b8e3def407f9379ded985d3e5f5ab8b3a8da1cd5229bb8d392de190b3cb3">arch::AIE</a>) || (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#a671c2b8e3def407f9379ded985d3e5f5ad1eb15b0e4782d2a7bf8b1f7a69cc774">arch::AIE_ML</a>, <a class="el" href="group__group__utility__arch.html#a671c2b8e3def407f9379ded985d3e5f5aba7ee404eeaee8e1820403b6e1fe8c4e">arch::AIE_MLv2</a>) &amp;&amp; __AIE_API_COMPLEX_FP32_EMULATION__ == 1))</td></tr>
+requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#a671c2b8e3def407f9379ded985d3e5f5ab8b3a8da1cd5229bb8d392de190b3cb3">arch::AIE</a>) || (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#a671c2b8e3def407f9379ded985d3e5f5ad1eb15b0e4782d2a7bf8b1f7a69cc774">arch::AIE_ML</a>, <a class="el" href="group__group__utility__arch.html#a671c2b8e3def407f9379ded985d3e5f5aba7ee404eeaee8e1820403b6e1fe8c4e">arch::AIE_MLv2</a>) &amp;&amp; <a class="el" href="aie4_2config_8hpp.html#a730f0bd129592f35f40e74407cae3b65">__AIE_API_COMPLEX_FP32_EMULATION__</a> == 1))</td></tr>
 <tr class="memitem:gab8eabd8277169fd065c8025eff838d9e template"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gab8eabd8277169fd065c8025eff838d9e">aie::div</a> (const Vec &amp;a, const Vec &amp;b) -&gt; <a class="el" href="group__group__basic__types.html#classaie_1_1accum">accum</a>&lt; detail::accum_tag_for_mul_types&lt; typename Vec::value_type, detail::remove_complex_t&lt; typename Vec::value_type &gt; &gt;, Vec::size()&gt;</td></tr>
 <tr class="memdesc:gab8eabd8277169fd065c8025eff838d9e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the quotients of the element-wise division of two complex vectors 'a' and 'b'.  <br /></td></tr>
 <tr class="memitem:ga0f21fc73d2593927cf2f95ce56289907" id="r_ga0f21fc73d2593927cf2f95ce56289907"><td class="memTemplParams" colspan="2">template&lt;Vector Vec, RealElem E&gt; <br />
@@ -302,10 +306,10 @@ requires (<a class="el" href="namespaceaie.html#a8281632124dfc12d000a3823d263650
 <tr class="memitem:ga4c49cf4cbc1a4749ecd6f2736baff27a" id="r_ga4c49cf4cbc1a4749ecd6f2736baff27a"><td class="memTemplParams" colspan="2">template&lt;AccumElemBaseType AccumTag, Vector Vec&gt; </td></tr>
 <tr class="memitem:ga4c49cf4cbc1a4749ecd6f2736baff27a template"><td class="memItemLeft" align="right" valign="top">constexpr auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga4c49cf4cbc1a4749ecd6f2736baff27a">aie::mul_square</a> (const Vec &amp;v) -&gt; <a class="el" href="group__group__basic__types.html#classaie_1_1accum">accum</a>&lt; AccumTag, Vec::size()&gt;</td></tr>
 <tr class="memdesc:ga4c49cf4cbc1a4749ecd6f2736baff27a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns an accumulator of the requested type with the element-wise square of the input vector.  <br /></td></tr>
-<tr class="memitem:ga3eb0056c5f146d013b0c1df7fd10b193" id="r_ga3eb0056c5f146d013b0c1df7fd10b193"><td class="memTemplParams" colspan="2">template&lt;Accum Acc&gt; <br />
-requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892aa82d89a380c790b126450e584e106179">arch::Gen2</a>))</td></tr>
-<tr class="memitem:ga3eb0056c5f146d013b0c1df7fd10b193 template"><td class="memItemLeft" align="right" valign="top">constexpr auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga3eb0056c5f146d013b0c1df7fd10b193">aie::neg</a> (const Acc &amp;acc) -&gt; aie_dm_resource_remove_t&lt; Acc &gt;</td></tr>
-<tr class="memdesc:ga3eb0056c5f146d013b0c1df7fd10b193"><td class="mdescLeft">&#160;</td><td class="mdescRight">For accumulators, return an accumulator whose elements are the same as in the given accumulator but with the sign flipped.  <br /></td></tr>
+<tr class="memitem:ga23802bf63ff8ee68906d03bc7c3792e2" id="r_ga23802bf63ff8ee68906d03bc7c3792e2"><td class="memTemplParams" colspan="2">template&lt;Accum Acc&gt; <br />
+requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892aa82d89a380c790b126450e584e106179">arch::Gen2</a>, <a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892a72199092828a3e37fb99956c9de1b1fe">arch::Gen4</a>))</td></tr>
+<tr class="memitem:ga23802bf63ff8ee68906d03bc7c3792e2 template"><td class="memItemLeft" align="right" valign="top">constexpr auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga23802bf63ff8ee68906d03bc7c3792e2">aie::neg</a> (const Acc &amp;acc) -&gt; aie_dm_resource_remove_t&lt; Acc &gt;</td></tr>
+<tr class="memdesc:ga23802bf63ff8ee68906d03bc7c3792e2"><td class="mdescLeft">&#160;</td><td class="mdescRight">For accumulators, return an accumulator whose elements are the same as in the given accumulator but with the sign flipped.  <br /></td></tr>
 <tr class="memitem:gab179b6c69b23831efaede37942f4f40b" id="r_gab179b6c69b23831efaede37942f4f40b"><td class="memTemplParams" colspan="2">template&lt;Elem E&gt; </td></tr>
 <tr class="memitem:gab179b6c69b23831efaede37942f4f40b template"><td class="memItemLeft" align="right" valign="top">constexpr auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gab179b6c69b23831efaede37942f4f40b">aie::neg</a> (const E &amp;a) -&gt; <a class="el" href="namespaceaie.html#a69f163f105f63a640ffec2eea2230f93">operand_base_type_t</a>&lt; E &gt;</td></tr>
 <tr class="memdesc:gab179b6c69b23831efaede37942f4f40b"><td class="mdescLeft">&#160;</td><td class="mdescRight">For values with signed types, return the input value with the sign flipped.  <br /></td></tr>
@@ -370,10 +374,10 @@ requires (Acc::size() == Vec::size())</td></tr>
 <tr class="memitem:ga6cb4643c18fa8c9e4af5bd5b66027501" id="r_ga6cb4643c18fa8c9e4af5bd5b66027501"><td class="memTemplParams" colspan="2">template&lt;AccumOrOp Acc, Elem E&gt; </td></tr>
 <tr class="memitem:ga6cb4643c18fa8c9e4af5bd5b66027501 template"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga6cb4643c18fa8c9e4af5bd5b66027501">aie::sub</a> (const Acc &amp;acc, E a) -&gt; <a class="el" href="namespaceaie.html#a9763576e65d6c058a2c41adce21a91aa">result_type_t</a>&lt; Acc &gt;</td></tr>
 <tr class="memdesc:ga6cb4643c18fa8c9e4af5bd5b66027501"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns an accumulator with the subtraction of all the elements of the input accumulator and a value.  <br /></td></tr>
-<tr class="memitem:ga8df76bdd7baa067ec4f908e71378134e" id="r_ga8df76bdd7baa067ec4f908e71378134e"><td class="memTemplParams" colspan="2">template&lt;AccumOrOp Acc1, AccumOrOp Acc2&gt; <br />
-requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892aa82d89a380c790b126450e584e106179">arch::Gen2</a>) &amp;&amp; <a class="el" href="namespaceaie.html#a227a4d2ec42f2db90f91165c9f85b670">is_same_accum_v</a>&lt;<a class="el" href="namespaceaie.html#a9763576e65d6c058a2c41adce21a91aa">result_type_t</a>&lt;Acc1&gt;, <a class="el" href="namespaceaie.html#a9763576e65d6c058a2c41adce21a91aa">result_type_t</a>&lt;Acc2&gt;&gt;)</td></tr>
-<tr class="memitem:ga8df76bdd7baa067ec4f908e71378134e template"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga8df76bdd7baa067ec4f908e71378134e">aie::sub</a> (const Acc1 &amp;acc1, const Acc2 &amp;acc2) -&gt; <a class="el" href="namespaceaie.html#a9763576e65d6c058a2c41adce21a91aa">result_type_t</a>&lt; Acc1 &gt;</td></tr>
-<tr class="memdesc:ga8df76bdd7baa067ec4f908e71378134e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns an accumulator with the element-wise subtraction of the two input accumulators.  <br /></td></tr>
+<tr class="memitem:gaf5d82ed21fccaa9b076735a7105e1f1d" id="r_gaf5d82ed21fccaa9b076735a7105e1f1d"><td class="memTemplParams" colspan="2">template&lt;AccumOrOp Acc1, AccumOrOp Acc2&gt; <br />
+requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892aa82d89a380c790b126450e584e106179">arch::Gen2</a>, <a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892a72199092828a3e37fb99956c9de1b1fe">arch::Gen4</a>) &amp;&amp; <a class="el" href="namespaceaie.html#a227a4d2ec42f2db90f91165c9f85b670">is_same_accum_v</a>&lt;<a class="el" href="namespaceaie.html#a9763576e65d6c058a2c41adce21a91aa">result_type_t</a>&lt;Acc1&gt;, <a class="el" href="namespaceaie.html#a9763576e65d6c058a2c41adce21a91aa">result_type_t</a>&lt;Acc2&gt;&gt;)</td></tr>
+<tr class="memitem:gaf5d82ed21fccaa9b076735a7105e1f1d template"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gaf5d82ed21fccaa9b076735a7105e1f1d">aie::sub</a> (const Acc1 &amp;acc1, const Acc2 &amp;acc2) -&gt; <a class="el" href="namespaceaie.html#a9763576e65d6c058a2c41adce21a91aa">result_type_t</a>&lt; Acc1 &gt;</td></tr>
+<tr class="memdesc:gaf5d82ed21fccaa9b076735a7105e1f1d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns an accumulator with the element-wise subtraction of the two input accumulators.  <br /></td></tr>
 <tr class="memitem:gae2c6cadaf8d63f0eb7dc8259aebc8e08" id="r_gae2c6cadaf8d63f0eb7dc8259aebc8e08"><td class="memTemplParams" colspan="2">template&lt;Vector Vec, Elem E&gt; <br />
 requires (<a class="el" href="namespaceaie.html#a33e8eaf5b5498a9e56eb727132ebe882">is_valid_elem_op_v</a>&lt;E, typename Vec::value_type&gt;)</td></tr>
 <tr class="memitem:gae2c6cadaf8d63f0eb7dc8259aebc8e08 template"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gae2c6cadaf8d63f0eb7dc8259aebc8e08">aie::sub</a> (const Vec &amp;v, E a) -&gt; aie_dm_resource_remove_t&lt; Vec &gt;</td></tr>
@@ -394,7 +398,7 @@ requires (<a class="el" href="namespaceaie.html#a33e8eaf5b5498a9e56eb727132ebe88
 <div class="memitem">
 <div class="memproto">
 <div class="memtemplate">
-template&lt;Elem E&gt; </div>
+template&lt;RealElem E&gt; </div>
 <table class="mlabels">
   <tr>
   <td class="mlabels-left">
@@ -414,9 +418,10 @@ template&lt;Elem E&gt; </div>
 </div><div class="memdoc">
 
 <p>Compute the absolute value of a value. </p>
+<dl class="section note"><dt>Note</dt><dd>For signed integer types the result wraps around on overflow: the absolute value of the most negative value is not representable, so <code>abs(INT32_MIN)</code> returns <code>INT32_MIN</code>. The saturation mode set with <a class="el" href="group__group__config.html#gadf338d5d9f10e4d6598249a88972aba9">aie::set_saturation</a> does not apply to this operation.</dd></dl>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">a</td><td>Input value </td></tr>
+    <tr><td class="paramname">a</td><td>Input value. The type must meet <a class="el" href="conceptaie_1_1RealElem.html">aie::RealElem</a>. Complex types are not supported; use <a class="el" href="#gada326bd4667e38eec6a935843154ad83">aie::abs_square</a> for the squared magnitude of a complex value. </td></tr>
   </table>
   </dd>
 </dl>
@@ -429,7 +434,7 @@ template&lt;Elem E&gt; </div>
 <div class="memitem">
 <div class="memproto">
 <div class="memtemplate">
-template&lt;Vector Vec&gt; </div>
+template&lt;RealVector Vec&gt; </div>
 <table class="mlabels">
   <tr>
   <td class="mlabels-left">
@@ -449,23 +454,24 @@ template&lt;Vector Vec&gt; </div>
 </div><div class="memdoc">
 
 <p>Compute the absolute value for each element in the given vector. </p>
+<dl class="section note"><dt>Note</dt><dd>For signed integer types the result wraps around on overflow and is not affected by the saturation mode set with <a class="el" href="group__group__config.html#gadf338d5d9f10e4d6598249a88972aba9">aie::set_saturation</a>, because the operation maps to a vector ALU instruction that has no saturation control. For a saturating absolute value, use <code>max</code>(v,saturating_sub(zeros&lt;T,Elems&gt;(),v)) with the saturation mode set to <code><a class="el" href="group__group__config.html#ggabc8cc57188006447fc810b66d05e1ad8a4190a713d2c5d558385aad56c3ef0789" title="Retain maximum/minimum value on positive/negative overflow. Limits depend on type bit-width and if it...">saturation_mode::saturate</a></code>.</dd></dl>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">v</td><td>Input vector </td></tr>
+    <tr><td class="paramname">v</td><td>Input vector. The type must meet <a class="el" href="conceptaie_1_1RealVector.html">aie::RealVector</a>. Complex types are not supported; use <a class="el" href="#gada326bd4667e38eec6a935843154ad83">aie::abs_square</a> for the squared magnitude of a complex vector. </td></tr>
   </table>
   </dd>
 </dl>
 
 </div>
 </div>
-<a id="gabde1b2bece2d2baa8fade9c5a35145ff" name="gabde1b2bece2d2baa8fade9c5a35145ff"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#gabde1b2bece2d2baa8fade9c5a35145ff">&#9670;&#160;</a></span>abs_square() <span class="overload">[1/2]</span></h2>
+<a id="ga2ad086b9a794aa190d6f41d4b6922778" name="ga2ad086b9a794aa190d6f41d4b6922778"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga2ad086b9a794aa190d6f41d4b6922778">&#9670;&#160;</a></span>abs_square() <span class="overload">[1/2]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
 <div class="memtemplate">
 template&lt;typename TR = float, ComplexFloatVector Vec&gt; <br />
-requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#a671c2b8e3def407f9379ded985d3e5f5ab8b3a8da1cd5229bb8d392de190b3cb3">arch::AIE</a>) || (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#a671c2b8e3def407f9379ded985d3e5f5ad1eb15b0e4782d2a7bf8b1f7a69cc774">arch::AIE_ML</a>, <a class="el" href="group__group__utility__arch.html#a671c2b8e3def407f9379ded985d3e5f5aba7ee404eeaee8e1820403b6e1fe8c4e">arch::AIE_MLv2</a>) &amp;&amp; __AIE_API_COMPLEX_FP32_EMULATION__ == 1))</div>
+requires ((<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#a671c2b8e3def407f9379ded985d3e5f5ab8b3a8da1cd5229bb8d392de190b3cb3">arch::AIE</a>) || (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#a671c2b8e3def407f9379ded985d3e5f5ad1eb15b0e4782d2a7bf8b1f7a69cc774">arch::AIE_ML</a>, <a class="el" href="group__group__utility__arch.html#a671c2b8e3def407f9379ded985d3e5f5aba7ee404eeaee8e1820403b6e1fe8c4e">arch::AIE_MLv2</a>) &amp;&amp; <a class="el" href="aie4_2config_8hpp.html#a730f0bd129592f35f40e74407cae3b65">__AIE_API_COMPLEX_FP32_EMULATION__</a> == 1)) &amp;&amp; !Utils::is_one_of_v&lt;typename Vec::value_type, <a class="el" href="types_8hpp.html#structcbfloat16">cbfloat16</a>&gt;)</div>
 <table class="mlabels">
   <tr>
   <td class="mlabels-left">
@@ -604,7 +610,7 @@ template&lt;AccumOrOp Acc, Elem E&gt; </div>
 <p>Returns an accumulator with the addition of a value to all the elements of the input vector. </p>
 <div class="fragment"><div class="line"><span class="keywordflow">for</span> (<span class="keywordtype">unsigned</span> i = 0; i &lt; Elems; ++i)</div>
 <div class="line">    out[i] = acc[i] + <a class="code hl_enumvalue" href="group__group__memory.html#gga27e1420060b652b4dd5828e4a728604da0cc175b9c0f1b6a831c399e269772661">a</a>;</div>
-<div class="ttc" id="agroup__group__memory_html_gga27e1420060b652b4dd5828e4a728604da0cc175b9c0f1b6a831c399e269772661"><div class="ttname"><a href="group__group__memory.html#gga27e1420060b652b4dd5828e4a728604da0cc175b9c0f1b6a831c399e269772661">aie_dm_resource::a</a></div><div class="ttdeci">@ a</div><div class="ttdoc">Memory access is bound to resource a.</div><div class="ttdef"><b>Definition</b> aie_doc.hpp:1380</div></div>
+<div class="ttc" id="agroup__group__memory_html_gga27e1420060b652b4dd5828e4a728604da0cc175b9c0f1b6a831c399e269772661"><div class="ttname"><a href="group__group__memory.html#gga27e1420060b652b4dd5828e4a728604da0cc175b9c0f1b6a831c399e269772661">aie_dm_resource::a</a></div><div class="ttdeci">@ a</div><div class="ttdoc">Memory access is bound to resource a.</div><div class="ttdef"><b>Definition</b> aie_doc.hpp:1459</div></div>
 </div><!-- fragment --><dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">acc</td><td>Input accumulator </td></tr>
@@ -615,14 +621,14 @@ template&lt;AccumOrOp Acc, Elem E&gt; </div>
 
 </div>
 </div>
-<a id="ga60396818cac5fb4aa6fa590c355889e7" name="ga60396818cac5fb4aa6fa590c355889e7"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ga60396818cac5fb4aa6fa590c355889e7">&#9670;&#160;</a></span>add() <span class="overload">[3/6]</span></h2>
+<a id="ga2eeb15e074a383e3e06e33b9bda0740a" name="ga2eeb15e074a383e3e06e33b9bda0740a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga2eeb15e074a383e3e06e33b9bda0740a">&#9670;&#160;</a></span>add() <span class="overload">[3/6]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
 <div class="memtemplate">
 template&lt;AccumOrOp Acc1, AccumOrOp Acc2&gt; <br />
-requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892aa82d89a380c790b126450e584e106179">arch::Gen2</a>) &amp;&amp; <a class="el" href="namespaceaie.html#a227a4d2ec42f2db90f91165c9f85b670">is_same_accum_v</a>&lt;<a class="el" href="namespaceaie.html#a9763576e65d6c058a2c41adce21a91aa">result_type_t</a>&lt;Acc1&gt;, <a class="el" href="namespaceaie.html#a9763576e65d6c058a2c41adce21a91aa">result_type_t</a>&lt;Acc2&gt;&gt;)</div>
+requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892aa82d89a380c790b126450e584e106179">arch::Gen2</a>, <a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892a72199092828a3e37fb99956c9de1b1fe">arch::Gen4</a>) &amp;&amp; <a class="el" href="namespaceaie.html#a227a4d2ec42f2db90f91165c9f85b670">is_same_accum_v</a>&lt;<a class="el" href="namespaceaie.html#a9763576e65d6c058a2c41adce21a91aa">result_type_t</a>&lt;Acc1&gt;, <a class="el" href="namespaceaie.html#a9763576e65d6c058a2c41adce21a91aa">result_type_t</a>&lt;Acc2&gt;&gt;)</div>
       <table class="memname">
         <tr>
           <td class="memname">auto aie::add </td>
@@ -827,7 +833,7 @@ template&lt;ComplexVector Vec&gt; </div>
 <div class="memproto">
 <div class="memtemplate">
 template&lt;ComplexVector Vec, ComplexElem E&gt; <br />
-requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#a671c2b8e3def407f9379ded985d3e5f5ab8b3a8da1cd5229bb8d392de190b3cb3">arch::AIE</a>) || (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#a671c2b8e3def407f9379ded985d3e5f5ad1eb15b0e4782d2a7bf8b1f7a69cc774">arch::AIE_ML</a>, <a class="el" href="group__group__utility__arch.html#a671c2b8e3def407f9379ded985d3e5f5aba7ee404eeaee8e1820403b6e1fe8c4e">arch::AIE_MLv2</a>) &amp;&amp; __AIE_API_COMPLEX_FP32_EMULATION__ == 1))</div>
+requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#a671c2b8e3def407f9379ded985d3e5f5ab8b3a8da1cd5229bb8d392de190b3cb3">arch::AIE</a>) || (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#a671c2b8e3def407f9379ded985d3e5f5ad1eb15b0e4782d2a7bf8b1f7a69cc774">arch::AIE_ML</a>, <a class="el" href="group__group__utility__arch.html#a671c2b8e3def407f9379ded985d3e5f5aba7ee404eeaee8e1820403b6e1fe8c4e">arch::AIE_MLv2</a>) &amp;&amp; <a class="el" href="aie4_2config_8hpp.html#a730f0bd129592f35f40e74407cae3b65">__AIE_API_COMPLEX_FP32_EMULATION__</a> == 1))</div>
       <table class="memname">
         <tr>
           <td class="memname">auto aie::div </td>
@@ -845,7 +851,7 @@ requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5
 <p>Returns the quotients of the element-wise division of a complex vector 'a' by a complex scalar 'b'. </p>
 <div class="fragment"><div class="line"><span class="keywordflow">for</span> (<span class="keywordtype">unsigned</span> i = 0; i &lt; Elems; ++i)</div>
 <div class="line">    out[i] = <a class="code hl_enumvalue" href="group__group__memory.html#gga27e1420060b652b4dd5828e4a728604da0cc175b9c0f1b6a831c399e269772661">a</a>[i] / <a class="code hl_enumvalue" href="group__group__memory.html#gga27e1420060b652b4dd5828e4a728604da92eb5ffee6ae2fec3ad71c777531578f">b</a>;</div>
-<div class="ttc" id="agroup__group__memory_html_gga27e1420060b652b4dd5828e4a728604da92eb5ffee6ae2fec3ad71c777531578f"><div class="ttname"><a href="group__group__memory.html#gga27e1420060b652b4dd5828e4a728604da92eb5ffee6ae2fec3ad71c777531578f">aie_dm_resource::b</a></div><div class="ttdeci">@ b</div><div class="ttdoc">Memory access is bound to resource b.</div><div class="ttdef"><b>Definition</b> aie_doc.hpp:1381</div></div>
+<div class="ttc" id="agroup__group__memory_html_gga27e1420060b652b4dd5828e4a728604da92eb5ffee6ae2fec3ad71c777531578f"><div class="ttname"><a href="group__group__memory.html#gga27e1420060b652b4dd5828e4a728604da92eb5ffee6ae2fec3ad71c777531578f">aie_dm_resource::b</a></div><div class="ttdeci">@ b</div><div class="ttdoc">Memory access is bound to resource b.</div><div class="ttdef"><b>Definition</b> aie_doc.hpp:1460</div></div>
 </div><!-- fragment --><dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">a</td><td><a class="el" href="conceptaie_1_1Vector.html" title="Concept for vector types.">Vector</a> of dividends. The type must meet <a class="el" href="conceptaie_1_1ComplexVector.html">aie::ComplexVector</a>. </td></tr>
@@ -863,7 +869,7 @@ requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5
 <div class="memproto">
 <div class="memtemplate">
 template&lt;ComplexVector Vec&gt; <br />
-requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#a671c2b8e3def407f9379ded985d3e5f5ab8b3a8da1cd5229bb8d392de190b3cb3">arch::AIE</a>) || (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#a671c2b8e3def407f9379ded985d3e5f5ad1eb15b0e4782d2a7bf8b1f7a69cc774">arch::AIE_ML</a>, <a class="el" href="group__group__utility__arch.html#a671c2b8e3def407f9379ded985d3e5f5aba7ee404eeaee8e1820403b6e1fe8c4e">arch::AIE_MLv2</a>) &amp;&amp; __AIE_API_COMPLEX_FP32_EMULATION__ == 1))</div>
+requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#a671c2b8e3def407f9379ded985d3e5f5ab8b3a8da1cd5229bb8d392de190b3cb3">arch::AIE</a>) || (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#a671c2b8e3def407f9379ded985d3e5f5ad1eb15b0e4782d2a7bf8b1f7a69cc774">arch::AIE_ML</a>, <a class="el" href="group__group__utility__arch.html#a671c2b8e3def407f9379ded985d3e5f5aba7ee404eeaee8e1820403b6e1fe8c4e">arch::AIE_MLv2</a>) &amp;&amp; <a class="el" href="aie4_2config_8hpp.html#a730f0bd129592f35f40e74407cae3b65">__AIE_API_COMPLEX_FP32_EMULATION__</a> == 1))</div>
       <table class="memname">
         <tr>
           <td class="memname">auto aie::div </td>
@@ -1722,14 +1728,14 @@ template&lt;AccumElemBaseType AccumTag, Vector Vec&gt; </div>
 
 </div>
 </div>
-<a id="ga3eb0056c5f146d013b0c1df7fd10b193" name="ga3eb0056c5f146d013b0c1df7fd10b193"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ga3eb0056c5f146d013b0c1df7fd10b193">&#9670;&#160;</a></span>neg() <span class="overload">[1/3]</span></h2>
+<a id="ga23802bf63ff8ee68906d03bc7c3792e2" name="ga23802bf63ff8ee68906d03bc7c3792e2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga23802bf63ff8ee68906d03bc7c3792e2">&#9670;&#160;</a></span>neg() <span class="overload">[1/3]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
 <div class="memtemplate">
 template&lt;Accum Acc&gt; <br />
-requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892aa82d89a380c790b126450e584e106179">arch::Gen2</a>))</div>
+requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892aa82d89a380c790b126450e584e106179">arch::Gen2</a>, <a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892a72199092828a3e37fb99956c9de1b1fe">arch::Gen4</a>))</div>
 <table class="mlabels">
   <tr>
   <td class="mlabels-left">
@@ -1785,6 +1791,7 @@ template&lt;Elem E&gt; </div>
 
 <p>For values with signed types, return the input value with the sign flipped. </p>
 <p>If the input type is unsigned, the input value is returned.</p>
+<dl class="section note"><dt>Note</dt><dd>For signed integer types the negation wraps around on overflow: the negation of the most negative value is not representable, so <code>neg(INT32_MIN)</code> returns <code>INT32_MIN</code>. The saturation mode set with <a class="el" href="group__group__config.html#gadf338d5d9f10e4d6598249a88972aba9">aie::set_saturation</a> does not apply to this operation.</dd></dl>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">a</td><td>Input value </td></tr>
@@ -1821,6 +1828,7 @@ template&lt;Vector Vec&gt; </div>
 
 <p>For vectors with signed types, return a vector whose elements are the same as in the given vector but with the sign flipped. </p>
 <p>If the input type is unsigned, the input vector is returned.</p>
+<dl class="section note"><dt>Note</dt><dd>For signed integer types the negation wraps around on overflow and is not affected by the saturation mode set with <a class="el" href="group__group__config.html#gadf338d5d9f10e4d6598249a88972aba9">aie::set_saturation</a>, because the operation maps to a vector ALU instruction that has no saturation control. For a saturating negation, use <code>saturating_sub(zeros&lt;T,Elems&gt;(),v)</code> with the saturation mode set to <code><a class="el" href="group__group__config.html#ggabc8cc57188006447fc810b66d05e1ad8a4190a713d2c5d558385aad56c3ef0789" title="Retain maximum/minimum value on positive/negative overflow. Limits depend on type bit-width and if it...">saturation_mode::saturate</a></code>.</dd></dl>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">v</td><td>Input vector </td></tr>
@@ -2438,14 +2446,14 @@ template&lt;AccumOrOp Acc, Elem E&gt; </div>
 
 </div>
 </div>
-<a id="ga8df76bdd7baa067ec4f908e71378134e" name="ga8df76bdd7baa067ec4f908e71378134e"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ga8df76bdd7baa067ec4f908e71378134e">&#9670;&#160;</a></span>sub() <span class="overload">[3/6]</span></h2>
+<a id="gaf5d82ed21fccaa9b076735a7105e1f1d" name="gaf5d82ed21fccaa9b076735a7105e1f1d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gaf5d82ed21fccaa9b076735a7105e1f1d">&#9670;&#160;</a></span>sub() <span class="overload">[3/6]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
 <div class="memtemplate">
 template&lt;AccumOrOp Acc1, AccumOrOp Acc2&gt; <br />
-requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892aa82d89a380c790b126450e584e106179">arch::Gen2</a>) &amp;&amp; <a class="el" href="namespaceaie.html#a227a4d2ec42f2db90f91165c9f85b670">is_same_accum_v</a>&lt;<a class="el" href="namespaceaie.html#a9763576e65d6c058a2c41adce21a91aa">result_type_t</a>&lt;Acc1&gt;, <a class="el" href="namespaceaie.html#a9763576e65d6c058a2c41adce21a91aa">result_type_t</a>&lt;Acc2&gt;&gt;)</div>
+requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892aa82d89a380c790b126450e584e106179">arch::Gen2</a>, <a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892a72199092828a3e37fb99956c9de1b1fe">arch::Gen4</a>) &amp;&amp; <a class="el" href="namespaceaie.html#a227a4d2ec42f2db90f91165c9f85b670">is_same_accum_v</a>&lt;<a class="el" href="namespaceaie.html#a9763576e65d6c058a2c41adce21a91aa">result_type_t</a>&lt;Acc1&gt;, <a class="el" href="namespaceaie.html#a9763576e65d6c058a2c41adce21a91aa">result_type_t</a>&lt;Acc2&gt;&gt;)</div>
       <table class="memname">
         <tr>
           <td class="memname">auto aie::sub </td>

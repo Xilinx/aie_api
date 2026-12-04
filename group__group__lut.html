@@ -187,8 +187,8 @@ struct aie::linear_approx&lt; T, MyLUT &gt;</div><dl class="section note"><dt>No
 <div class="line">                                                                slope4, offset4, slope5, offset5, slope6, offset6, slope7, offset7,</div>
 <div class="line">                                                                slope4, offset4, slope5, offset5, slope6, offset6, slope7, offset7};</div>
 <div class="line"><a class="code hl_struct" href="#structaie_1_1lut">aie::lut&lt;4, int16, int16&gt;</a> lookup_table(size, lut_ab, lut_cd);</div>
-<div class="ttc" id="agroup__group__lut_html_structaie_1_1lut"><div class="ttname"><a href="#structaie_1_1lut">aie::lut</a></div><div class="ttdoc">Abstraction to represent a LUT that is stored in memory, instantiated with pointer(s) to the already ...</div><div class="ttdef"><b>Definition</b> aie.hpp:6764</div></div>
-<div class="ttc" id="agroup__group__memory_html_gac0cd7fb3077c2394beef755dc918ba17"><div class="ttname"><a href="group__group__memory.html#gac0cd7fb3077c2394beef755dc918ba17">aie::vector_decl_align</a></div><div class="ttdeci">static constexpr unsigned vector_decl_align</div><div class="ttdoc">Specifies the minimum alignment requirement for vector loads and stores.</div><div class="ttdef"><b>Definition</b> aie.hpp:531</div></div>
+<div class="ttc" id="agroup__group__lut_html_structaie_1_1lut"><div class="ttname"><a href="#structaie_1_1lut">aie::lut</a></div><div class="ttdoc">Abstraction to represent a LUT that is stored in memory, instantiated with pointer(s) to the already ...</div><div class="ttdef"><b>Definition</b> aie.hpp:7579</div></div>
+<div class="ttc" id="agroup__group__memory_html_gac0cd7fb3077c2394beef755dc918ba17"><div class="ttname"><a href="group__group__memory.html#gac0cd7fb3077c2394beef755dc918ba17">aie::vector_decl_align</a></div><div class="ttdeci">static constexpr unsigned vector_decl_align</div><div class="ttdoc">Specifies the minimum alignment requirement for vector loads and stores.</div><div class="ttdef"><b>Definition</b> aie.hpp:539</div></div>
 <div class="ttc" id="atypes_8hpp_html_aa918a75369e273ba410b034cd2ced87b"><div class="ttname"><a href="types_8hpp.html#aa918a75369e273ba410b034cd2ced87b">int16</a></div><div class="ttdeci">int16_t int16</div><div class="ttdef"><b>Definition</b> types.hpp:21</div></div>
 </div><!-- fragment --><table class="doxtable">
 <caption>Supported linear approximation types</caption>
@@ -327,7 +327,7 @@ Input values are interpreted from MSB to LSB: headroom | LUT elements | step_bit
       </table>
 </div><div class="memdoc">
 <div class="textblock"><div class="compoundTemplParams">template&lt;unsigned ParallelAccesses, typename OffsetType, typename SlopeType = OffsetType&gt;<br />
-requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892aa82d89a380c790b126450e584e106179">arch::Gen2</a>))<br />
+requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892aa82d89a380c790b126450e584e106179">arch::Gen2</a>, <a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892a72199092828a3e37fb99956c9de1b1fe">arch::Gen4</a>))<br />
 struct aie::lut&lt; ParallelAccesses, OffsetType, SlopeType &gt;</div><p>Abstraction to represent a LUT that is stored in memory, instantiated with pointer(s) to the already appropriately populated memory and the number of elements. </p>
 <p>The requirement on memory layout is that for degree N parallel accesses, N copies of the LUT data are required; i.e.</p>
 <ul>
@@ -576,7 +576,7 @@ template&lt;unsigned ParallelAccesses, typename OffsetType, typename SlopeType =
       </table>
 </div><div class="memdoc">
 <div class="textblock"><div class="compoundTemplParams">template&lt;typename T, ParallelLUT MyLUT, lut_oor_policy oor_policy = lut_oor_policy::saturate&gt;<br />
-requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892aa82d89a380c790b126450e584e106179">arch::Gen2</a>))<br />
+requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892aa82d89a380c790b126450e584e106179">arch::Gen2</a>, <a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892a72199092828a3e37fb99956c9de1b1fe">arch::Gen4</a>))<br />
 struct aie::parallel_lookup&lt; T, MyLUT, oor_policy &gt;</div><dl class="section note"><dt>Note</dt><dd>Parallel lookup functionality is only available from AIE-ML/XDNA1</dd></dl>
 <p>Type with functionality to directly index a LUT based on input vector of values. The number of achieved lookups per cycle is determined by the <a class="el" href="#structaie_1_1lut">aie::lut</a> object that encapsulates the contents of the lookup table. Refer to <a class="el" href="#structaie_1_1lut">aie::lut</a> for more details.</p>
 <p>Real signed and unsigned integer types (&gt;=8b) are supported as indices. All types (&gt;=8b) are supported as value types, including <a class="el" href="types_8hpp.html#structbfloat16">bfloat16</a>, real, and complex types. </p><dl class="section note"><dt>Note</dt><dd>8b value type lookups require the data to be stored in the lookup tables as 16b values due to the granularity of the memory accesses.</dd></dl>

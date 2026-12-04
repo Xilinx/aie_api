@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['has_5finnermost_5fsliding_5fdim_0',['has_innermost_sliding_dim',['../classaie_1_1tensor__descriptor.html#abe92923322074384fc61c1d86f7e1188',1,'aie::tensor_descriptor']]]
+  ['generation_0',['generation',['../group__group__utility__arch.html#ac8ad0cd0a5229f10d762da49a360dcff',1,'aie::arch']]]
 ];

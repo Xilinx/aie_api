@@ -130,6 +130,10 @@ Macros</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
+<tr class="memitem:a4ea19d395f6700261097c7cd19363cd4" id="r_a4ea19d395f6700261097c7cd19363cd4"><td class="memTemplParams" colspan="2">template&lt;typename T2, typename Ref&gt; <br />
+requires (detail::is_vector_elem_ref_v&lt;Ref&gt; &amp;&amp; !detail::is_vector_elem_ref_v&lt;std::remove_cv_t&lt;std::remove_reference_t&lt;T2&gt;&gt;&gt; &amp;&amp; std::is_convertible_v&lt;T2, typename Ref::value_type&gt;)</td></tr>
+<tr class="memitem:a4ea19d395f6700261097c7cd19363cd4 template"><td class="memItemLeft" align="right" valign="top">constexpr bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceaie.html#a4ea19d395f6700261097c7cd19363cd4">aie::operator!=</a> (const T2 &amp;lhs, const Ref &amp;rhs)</td></tr>
+<tr class="memdesc:a4ea19d395f6700261097c7cd19363cd4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Inequality with the scalar on the left.  <br /></td></tr>
 <tr class="memitem:a6021196550251cb12e738f7aee7a370e" id="r_a6021196550251cb12e738f7aee7a370e"><td class="memTemplParams" colspan="2">template&lt;typename T1, typename T2&gt; <br />
 requires (detail::is_vector_elem_ref_v&lt;T1&gt; || detail::is_vector_elem_ref_v&lt;T2&gt;)</td></tr>
 <tr class="memitem:a6021196550251cb12e738f7aee7a370e template"><td class="memItemLeft" align="right" valign="top">constexpr auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceaie.html#a6021196550251cb12e738f7aee7a370e">aie::operator&amp;</a> (T1 v1, T2 v2)</td></tr>
@@ -148,6 +152,10 @@ requires (detail::is_vector_elem_ref_v&lt;T&gt;)</td></tr>
 <tr class="memitem:a8def31efc336f462288034c59075c170" id="r_a8def31efc336f462288034c59075c170"><td class="memTemplParams" colspan="2">template&lt;typename T&gt; <br />
 requires (detail::is_vector_elem_ref_v&lt;T&gt;)</td></tr>
 <tr class="memitem:a8def31efc336f462288034c59075c170 template"><td class="memItemLeft" align="right" valign="top">constexpr auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceaie.html#a8def31efc336f462288034c59075c170">aie::operator&lt;&lt;</a> (T v, unsigned n) -&gt; typename T::value_type</td></tr>
+<tr class="memitem:a2ff02f926c1a05e7913d6d054f740604" id="r_a2ff02f926c1a05e7913d6d054f740604"><td class="memTemplParams" colspan="2">template&lt;typename T2, typename Ref&gt; <br />
+requires (detail::is_vector_elem_ref_v&lt;Ref&gt; &amp;&amp; !detail::is_vector_elem_ref_v&lt;std::remove_cv_t&lt;std::remove_reference_t&lt;T2&gt;&gt;&gt; &amp;&amp; std::is_convertible_v&lt;T2, typename Ref::value_type&gt;)</td></tr>
+<tr class="memitem:a2ff02f926c1a05e7913d6d054f740604 template"><td class="memItemLeft" align="right" valign="top">constexpr bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceaie.html#a2ff02f926c1a05e7913d6d054f740604">aie::operator==</a> (const T2 &amp;lhs, const Ref &amp;rhs)</td></tr>
+<tr class="memdesc:a2ff02f926c1a05e7913d6d054f740604"><td class="mdescLeft">&#160;</td><td class="mdescRight">Equality with the scalar on the left.  <br /></td></tr>
 <tr class="memitem:ab8b2f4f9cfdaef19234c645e5e2f22d7" id="r_ab8b2f4f9cfdaef19234c645e5e2f22d7"><td class="memTemplParams" colspan="2">template&lt;typename T&gt; <br />
 requires (detail::is_vector_elem_ref_v&lt;T&gt;)</td></tr>
 <tr class="memitem:ab8b2f4f9cfdaef19234c645e5e2f22d7 template"><td class="memItemLeft" align="right" valign="top">constexpr auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceaie.html#ab8b2f4f9cfdaef19234c645e5e2f22d7">aie::operator&gt;&gt;</a> (T v, int n) -&gt; typename T::value_type</td></tr>

@@ -1,6 +1,30 @@
 var searchData=
 [
-  ['aie_5fapi_5fcxx_5fversion_0',['AIE_API_CXX_VERSION',['../aie_8hpp.html#aa0e2f3a0febdad7448479af3f34ee488',1,'AIE_API_CXX_VERSION:&#160;aie.hpp'],['../aie__adf_8hpp.html#aa0e2f3a0febdad7448479af3f34ee488',1,'AIE_API_CXX_VERSION:&#160;aie_adf.hpp'],['../utils_8hpp.html#aa0e2f3a0febdad7448479af3f34ee488',1,'AIE_API_CXX_VERSION:&#160;utils.hpp']]],
-  ['aie_5fapi_5fmul_5fbits_5ffallback_5funsupported_1',['AIE_API_MUL_BITS_FALLBACK_UNSUPPORTED',['../mul_8hpp.html#ae0e47d60e64d1508539ee44c6be053a0',1,'mul.hpp']]],
-  ['aie_5fapi_5fnative_2',['AIE_API_NATIVE',['../config_8hpp.html#a0d77baa77879dbecc6ff3342e24ce92e',1,'config.hpp']]]
+  ['aie_5fallocate_0',['AIE_ALLOCATE',['../aiecc__utils_8hpp.html#a2b5458c9de0a586e871946faa8548f7a',1,'aiecc_utils.hpp']]],
+  ['aie_5fapi_5fcxx_5fversion_1',['AIE_API_CXX_VERSION',['../aie_8hpp.html#aa0e2f3a0febdad7448479af3f34ee488',1,'AIE_API_CXX_VERSION:&#160;aie.hpp'],['../aie__adf_8hpp.html#aa0e2f3a0febdad7448479af3f34ee488',1,'AIE_API_CXX_VERSION:&#160;aie_adf.hpp'],['../utils_8hpp.html#aa0e2f3a0febdad7448479af3f34ee488',1,'AIE_API_CXX_VERSION:&#160;utils.hpp']]],
+  ['aie_5fapi_5fmath_5fversion_2',['AIE_API_MATH_VERSION',['../aie4_2config_8hpp.html#a8cd1c83b29c668f48df14a7306190bb3',1,'config.hpp']]],
+  ['aie_5fapi_5fml_5fversion_3',['AIE_API_ML_VERSION',['../aie4_2config_8hpp.html#abe1b3734d9efa2bba0998195cce3be0b',1,'config.hpp']]],
+  ['aie_5fapi_5fmul_5fbits_5ffallback_5funsupported_4',['AIE_API_MUL_BITS_FALLBACK_UNSUPPORTED',['../mul_8hpp.html#ae0e47d60e64d1508539ee44c6be053a0',1,'mul.hpp']]],
+  ['aie_5fapi_5fnative_5',['AIE_API_NATIVE',['../config_8hpp.html#a0d77baa77879dbecc6ff3342e24ce92e',1,'config.hpp']]],
+  ['aie_5fapi_5fplatform_5fversion_6',['AIE_API_PLATFORM_VERSION',['../aie4_2config_8hpp.html#a59182c9b25dd85de0b7dea60c3c80fa4',1,'config.hpp']]],
+  ['aie_5fenable_5flean_5fstage0_5fouterloop_5fpipelining_7',['AIE_ENABLE_LEAN_STAGE0_OUTERLOOP_PIPELINING',['../aiecc__utils_8hpp.html#acaa0771ea7320b58d26010710b5e6171',1,'aiecc_utils.hpp']]],
+  ['aie_5fkeep_5ffree_5ffor_5fpipelining_8',['AIE_KEEP_FREE_FOR_PIPELINING',['../aiecc__utils_8hpp.html#a3a722bc22c47ebf8a16cb855a890834d',1,'aiecc_utils.hpp']]],
+  ['aie_5fkeep_5fsw_5floop_9',['AIE_KEEP_SW_LOOP',['../aiecc__utils_8hpp.html#a1e4cdbe700fc366151e16e559e172612',1,'aiecc_utils.hpp']]],
+  ['aie_5floop_5fhint_10',['AIE_LOOP_HINT',['../aiecc__utils_8hpp.html#a396185c2ea0f74cd8408a1458cbcef4c',1,'aiecc_utils.hpp']]],
+  ['aie_5floop_5fmax_5fiteration_5fcount_11',['AIE_LOOP_MAX_ITERATION_COUNT',['../aiecc__utils_8hpp.html#aff2ddc7ba56f4b1cfcd61e196a9046d5',1,'aiecc_utils.hpp']]],
+  ['aie_5floop_5fmin_5fiteration_5fcount_12',['AIE_LOOP_MIN_ITERATION_COUNT',['../aiecc__utils_8hpp.html#adcb9454702470d7742a7a741a0eba25f',1,'aiecc_utils.hpp']]],
+  ['aie_5floop_5fno_5funroll_13',['AIE_LOOP_NO_UNROLL',['../aiecc__utils_8hpp.html#afbf62ec715d83ef7ee8e54117820561f',1,'aiecc_utils.hpp']]],
+  ['aie_5floop_5frange_14',['AIE_LOOP_RANGE',['../aiecc__utils_8hpp.html#a8311c529e358c8a9363f206eae1e9859',1,'aiecc_utils.hpp']]],
+  ['aie_5floop_5funroll_15',['AIE_LOOP_UNROLL',['../aiecc__utils_8hpp.html#a9d2680047fede5b2cf230a567cdd9e7a',1,'aiecc_utils.hpp']]],
+  ['aie_5floop_5funroll_5ffull_16',['AIE_LOOP_UNROLL_FULL',['../aiecc__utils_8hpp.html#a6a55f5430905c53d91b2572e90e94463',1,'aiecc_utils.hpp']]],
+  ['aie_5fmodulo_5fscheduling_5fbudget_5fratio_17',['AIE_MODULO_SCHEDULING_BUDGET_RATIO',['../aiecc__utils_8hpp.html#a56423097c7d99aa64a27434ac5775a25',1,'aiecc_utils.hpp']]],
+  ['aie_5fno_5fhw_5floop_18',['AIE_NO_HW_LOOP',['../aiecc__utils_8hpp.html#ac7b252842c9c02e641af759c922e79c7',1,'aiecc_utils.hpp']]],
+  ['aie_5fno_5fprepare_5ffor_5fpipelining_19',['AIE_NO_PREPARE_FOR_PIPELINING',['../aiecc__utils_8hpp.html#a6e05e44ea8211e02ef987090ef1e5d0a',1,'aiecc_utils.hpp']]],
+  ['aie_5fpeel_5fpipelined_5floop_20',['AIE_PEEL_PIPELINED_LOOP',['../aiecc__utils_8hpp.html#a39b45e55790d0ff4006c817322e6cdf2',1,'aiecc_utils.hpp']]],
+  ['aie_5fpipeline_5fadjust_5fpreamble_21',['AIE_PIPELINE_ADJUST_PREAMBLE',['../aiecc__utils_8hpp.html#a83025e8f2d54391e73da50a5a00427a9',1,'aiecc_utils.hpp']]],
+  ['aie_5fprepare_5ffor_5fouterloop_5fpipelining_22',['AIE_PREPARE_FOR_OUTERLOOP_PIPELINING',['../aiecc__utils_8hpp.html#aea30f1666c5e500d1c737c096c840e11',1,'aiecc_utils.hpp']]],
+  ['aie_5fprepare_5ffor_5fpipelining_23',['AIE_PREPARE_FOR_PIPELINING',['../aiecc__utils_8hpp.html#acdf67760cffec473a80660eeb30206d2',1,'aiecc_utils.hpp']]],
+  ['aie_5fprepare_5ffor_5fpostpipelining_24',['AIE_PREPARE_FOR_POSTPIPELINING',['../aiecc__utils_8hpp.html#a8480e5cd279388b8915eb45183f6d494',1,'aiecc_utils.hpp']]],
+  ['aie_5fpropagate_5frestrict_25',['AIE_PROPAGATE_RESTRICT',['../aiecc__utils_8hpp.html#abd3981244fa1a4adf31d64a830ec5703',1,'aiecc_utils.hpp']]],
+  ['aie_5ftry_5finitiation_5finterval_26',['AIE_TRY_INITIATION_INTERVAL',['../aiecc__utils_8hpp.html#af8ee21ef7441f41c3872ccf9100f79ce',1,'aiecc_utils.hpp']]]
 ];

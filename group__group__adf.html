@@ -199,6 +199,30 @@ Functions</h2></td></tr>
 <tr class="memitem:gad5dda5f14a76b912b726f0ec49380e12" id="r_gad5dda5f14a76b912b726f0ec49380e12"><td class="memTemplParams" colspan="2">template&lt;<a class="el" href="group__group__memory.html#ga27e1420060b652b4dd5828e4a728604d">aie_dm_resource</a> Resource = aie_dm_resource::none, <a class="el" href="namespaceaie.html#a16e54a35e18a8d42950ce9c54d026af3">aie::tbs_mode</a> Mode = aie::tbs_mode::default_mode, IOBuffer T, typename TensorDescriptor&gt; </td></tr>
 <tr class="memitem:gad5dda5f14a76b912b726f0ec49380e12 template"><td class="memItemLeft" align="right" valign="top">constexpr auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gad5dda5f14a76b912b726f0ec49380e12">aie::make_tensor_buffer_stream</a> (const T &amp;port, const TensorDescriptor &amp;tensor_desc)</td></tr>
 <tr class="memdesc:gad5dda5f14a76b912b726f0ec49380e12"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates a constant tensor buffer stream for accessing multidimensional data from an ADF I/O buffer port.  <br /></td></tr>
+<tr class="memitem:ga7b792d39e0f5505d59bea1711835d48a" id="r_ga7b792d39e0f5505d59bea1711835d48a"><td class="memTemplParams" colspan="2">template&lt;aie_stream_resource_in Resource = aie_stream_resource_in::none, <a class="el" href="namespaceaie.html#a16e54a35e18a8d42950ce9c54d026af3">aie::tbs_mode</a> Mode = aie::tbs_mode::default_mode, DecoratedElemBaseOrBlockType T, typename TensorDescriptor&gt; <br />
+requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892a72199092828a3e37fb99956c9de1b1fe">arch::Gen4</a>))</td></tr>
+<tr class="memitem:ga7b792d39e0f5505d59bea1711835d48a template"><td class="memItemLeft" align="right" valign="top">constexpr auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga7b792d39e0f5505d59bea1711835d48a">aie::make_tensor_buffer_stream</a> (<a class="el" href="namespace_3globalScope_4.html#structinput__stream">input_stream</a>&lt; T &gt; &amp;stream, const TensorDescriptor &amp;tensor_desc)</td></tr>
+<tr class="memdesc:ga7b792d39e0f5505d59bea1711835d48a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates a tensor buffer stream for reading multidimensional data from an ADF input stream (reference overload).  <br /></td></tr>
+<tr class="memitem:gae4a975c3218dc0c59e0a21b6f0852289" id="r_gae4a975c3218dc0c59e0a21b6f0852289"><td class="memTemplParams" colspan="2">template&lt;aie_stream_resource_in Resource = aie_stream_resource_in::none, <a class="el" href="namespaceaie.html#a16e54a35e18a8d42950ce9c54d026af3">aie::tbs_mode</a> Mode = aie::tbs_mode::default_mode, DecoratedElemBaseOrBlockType T, typename MemType, typename TensorDescriptor&gt; <br />
+requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892a72199092828a3e37fb99956c9de1b1fe">arch::Gen4</a>))</td></tr>
+<tr class="memitem:gae4a975c3218dc0c59e0a21b6f0852289 template"><td class="memItemLeft" align="right" valign="top">constexpr auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gae4a975c3218dc0c59e0a21b6f0852289">aie::make_tensor_buffer_stream</a> (<a class="el" href="namespace_3globalScope_4.html#structinput__stream">input_stream</a>&lt; T &gt; &amp;stream, MemType *mem_ptr, const TensorDescriptor &amp;tensor_desc)</td></tr>
+<tr class="memdesc:gae4a975c3218dc0c59e0a21b6f0852289"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates a tensor buffer stream for reading multidimensional data from an ADF input stream while simultaneously writing the data to memory (reference overload).  <br /></td></tr>
+<tr class="memitem:ga35b298a24c4a00569b231da11912c8e4" id="r_ga35b298a24c4a00569b231da11912c8e4"><td class="memTemplParams" colspan="2">template&lt;aie_stream_resource_in Resource = aie_stream_resource_in::none, <a class="el" href="namespaceaie.html#a16e54a35e18a8d42950ce9c54d026af3">aie::tbs_mode</a> Mode = aie::tbs_mode::default_mode, DecoratedElemBaseOrBlockType T, typename TensorDescriptor&gt; <br />
+requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892a72199092828a3e37fb99956c9de1b1fe">arch::Gen4</a>))</td></tr>
+<tr class="memitem:ga35b298a24c4a00569b231da11912c8e4 template"><td class="memItemLeft" align="right" valign="top">constexpr auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ga35b298a24c4a00569b231da11912c8e4">aie::make_tensor_buffer_stream</a> (<a class="el" href="namespace_3globalScope_4.html#structinput__stream">input_stream</a>&lt; T &gt; *stream, const TensorDescriptor &amp;tensor_desc)</td></tr>
+<tr class="memdesc:ga35b298a24c4a00569b231da11912c8e4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates a tensor buffer stream for reading multidimensional data from an ADF input stream.  <br /></td></tr>
+<tr class="memitem:gaadc85c453b2baab020b7c88ea87adcc9" id="r_gaadc85c453b2baab020b7c88ea87adcc9"><td class="memTemplParams" colspan="2">template&lt;aie_stream_resource_in Resource = aie_stream_resource_in::none, <a class="el" href="namespaceaie.html#a16e54a35e18a8d42950ce9c54d026af3">aie::tbs_mode</a> Mode = aie::tbs_mode::default_mode, DecoratedElemBaseOrBlockType T, typename MemType, typename TensorDescriptor&gt; <br />
+requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892a72199092828a3e37fb99956c9de1b1fe">arch::Gen4</a>))</td></tr>
+<tr class="memitem:gaadc85c453b2baab020b7c88ea87adcc9 template"><td class="memItemLeft" align="right" valign="top">constexpr auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gaadc85c453b2baab020b7c88ea87adcc9">aie::make_tensor_buffer_stream</a> (<a class="el" href="namespace_3globalScope_4.html#structinput__stream">input_stream</a>&lt; T &gt; *stream, MemType *mem_ptr, const TensorDescriptor &amp;tensor_desc)</td></tr>
+<tr class="memdesc:gaadc85c453b2baab020b7c88ea87adcc9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates a tensor buffer stream for reading multidimensional data from an ADF input stream while simultaneously writing the data to memory.  <br /></td></tr>
+<tr class="memitem:gaf0e12d8e00b9d3b3ec7c96578444bf9c" id="r_gaf0e12d8e00b9d3b3ec7c96578444bf9c"><td class="memTemplParams" colspan="2">template&lt;aie_stream_resource_out Resource = aie_stream_resource_out::none, <a class="el" href="namespaceaie.html#a16e54a35e18a8d42950ce9c54d026af3">aie::tbs_mode</a> Mode = aie::tbs_mode::default_mode, DecoratedElemBaseOrBlockType T, typename TensorDescriptor&gt; <br />
+requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892a72199092828a3e37fb99956c9de1b1fe">arch::Gen4</a>))</td></tr>
+<tr class="memitem:gaf0e12d8e00b9d3b3ec7c96578444bf9c template"><td class="memItemLeft" align="right" valign="top">constexpr auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gaf0e12d8e00b9d3b3ec7c96578444bf9c">aie::make_tensor_buffer_stream</a> (<a class="el" href="namespace_3globalScope_4.html#structoutput__stream">output_stream</a>&lt; T &gt; &amp;stream, const TensorDescriptor &amp;tensor_desc)</td></tr>
+<tr class="memdesc:gaf0e12d8e00b9d3b3ec7c96578444bf9c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates a tensor buffer stream for writing multidimensional data to an ADF output stream (reference overload).  <br /></td></tr>
+<tr class="memitem:gac4b13477c6340d3977b7a47e85b62477" id="r_gac4b13477c6340d3977b7a47e85b62477"><td class="memTemplParams" colspan="2">template&lt;aie_stream_resource_out Resource = aie_stream_resource_out::none, <a class="el" href="namespaceaie.html#a16e54a35e18a8d42950ce9c54d026af3">aie::tbs_mode</a> Mode = aie::tbs_mode::default_mode, DecoratedElemBaseOrBlockType T, typename TensorDescriptor&gt; <br />
+requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892a72199092828a3e37fb99956c9de1b1fe">arch::Gen4</a>))</td></tr>
+<tr class="memitem:gac4b13477c6340d3977b7a47e85b62477 template"><td class="memItemLeft" align="right" valign="top">constexpr auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gac4b13477c6340d3977b7a47e85b62477">aie::make_tensor_buffer_stream</a> (<a class="el" href="namespace_3globalScope_4.html#structoutput__stream">output_stream</a>&lt; T &gt; *stream, const TensorDescriptor &amp;tensor_desc)</td></tr>
+<tr class="memdesc:gac4b13477c6340d3977b7a47e85b62477"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates a tensor buffer stream for writing multidimensional data to an ADF output stream.  <br /></td></tr>
 <tr class="memitem:gadbf5d82bd3d13cb13d2eb2fbea38da96" id="r_gadbf5d82bd3d13cb13d2eb2fbea38da96"><td class="memTemplParams" colspan="2">template&lt;<a class="el" href="group__group__memory.html#ga27e1420060b652b4dd5828e4a728604d">aie_dm_resource</a> Resource = aie_dm_resource::none, <a class="el" href="namespaceaie.html#a16e54a35e18a8d42950ce9c54d026af3">aie::tbs_mode</a> Mode = aie::tbs_mode::default_mode, IOBuffer T, typename TensorDescriptor&gt; </td></tr>
 <tr class="memitem:gadbf5d82bd3d13cb13d2eb2fbea38da96 template"><td class="memItemLeft" align="right" valign="top">constexpr auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#gadbf5d82bd3d13cb13d2eb2fbea38da96">aie::make_tensor_buffer_stream</a> (T &amp;port, const TensorDescriptor &amp;tensor_desc)</td></tr>
 <tr class="memdesc:gadbf5d82bd3d13cb13d2eb2fbea38da96"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates a tensor buffer stream for accessing multidimensional data from an ADF I/O buffer port.  <br /></td></tr>
@@ -1562,7 +1586,7 @@ template&lt;<a class="el" href="group__group__memory.html#ga27e1420060b652b4dd58
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>A restrict tensor buffer stream object with additional optimization opportunities due to restrict semantics.</dd></dl>
-<dl class="section see"><dt>See also</dt><dd><a class="el" href="group__group__memory.html#ga8b9eebcb38bf2da4f90ff2e76611716f" title="Creates a tensor descriptor that is to be used to create a tensor buffer stream.">make_tensor_descriptor</a> </dd>
+<dl class="section see"><dt>See also</dt><dd><a class="el" href="group__group__memory.html#ga0fcfc54418b5c3d2a8ae8a4eb599e5f2" title="Creates a tensor descriptor that is to be used to create a tensor buffer stream.">make_tensor_descriptor</a> </dd>
 <dd>
 <a class="el" href="#gadbf5d82bd3d13cb13d2eb2fbea38da96" title="Creates a tensor buffer stream for accessing multidimensional data from an ADF I/O buffer port.">make_tensor_buffer_stream</a> </dd>
 <dd>
@@ -1573,7 +1597,7 @@ output_buffer </dd></dl>
 </div>
 </div>
 <a id="gad5dda5f14a76b912b726f0ec49380e12" name="gad5dda5f14a76b912b726f0ec49380e12"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#gad5dda5f14a76b912b726f0ec49380e12">&#9670;&#160;</a></span>make_tensor_buffer_stream() <span class="overload">[1/2]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#gad5dda5f14a76b912b726f0ec49380e12">&#9670;&#160;</a></span>make_tensor_buffer_stream() <span class="overload">[1/8]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1620,7 +1644,7 @@ template&lt;<a class="el" href="group__group__memory.html#ga27e1420060b652b4dd58
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>A constant tensor buffer stream object that can be used to read from the I/O buffer.</dd></dl>
-<dl class="section see"><dt>See also</dt><dd><a class="el" href="group__group__memory.html#ga8b9eebcb38bf2da4f90ff2e76611716f" title="Creates a tensor descriptor that is to be used to create a tensor buffer stream.">make_tensor_descriptor</a> </dd>
+<dl class="section see"><dt>See also</dt><dd><a class="el" href="group__group__memory.html#ga0fcfc54418b5c3d2a8ae8a4eb599e5f2" title="Creates a tensor descriptor that is to be used to create a tensor buffer stream.">make_tensor_descriptor</a> </dd>
 <dd>
 <a class="el" href="#ga228bb4a50e294dba3f196afa9e954b62" title="Creates a restrict tensor buffer stream for accessing multidimensional data from an ADF I/O buffer po...">make_restrict_tensor_buffer_stream</a> </dd>
 <dd>
@@ -1630,8 +1654,352 @@ output_buffer </dd></dl>
 
 </div>
 </div>
+<a id="ga7b792d39e0f5505d59bea1711835d48a" name="ga7b792d39e0f5505d59bea1711835d48a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga7b792d39e0f5505d59bea1711835d48a">&#9670;&#160;</a></span>make_tensor_buffer_stream() <span class="overload">[2/8]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;aie_stream_resource_in Resource = aie_stream_resource_in::none, <a class="el" href="namespaceaie.html#a16e54a35e18a8d42950ce9c54d026af3">aie::tbs_mode</a> Mode = aie::tbs_mode::default_mode, DecoratedElemBaseOrBlockType T, typename TensorDescriptor&gt; <br />
+requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892a72199092828a3e37fb99956c9de1b1fe">arch::Gen4</a>))</div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">auto aie::make_tensor_buffer_stream </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="namespace_3globalScope_4.html#structinput__stream">input_stream</a>&lt; T &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>stream</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const TensorDescriptor &amp;</td>          <td class="paramname"><span class="paramname"><em>tensor_desc</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Creates a tensor buffer stream for reading multidimensional data from an ADF input stream (reference overload). </p>
+<p>This is a convenience overload that accepts a reference to an input stream instead of a pointer. It forwards to the pointer-based version after taking the address of the stream.</p>
+<dl class="tparams"><dt>Template Parameters</dt><dd>
+  <table class="tparams">
+    <tr><td class="paramname">Resource</td><td>Stream resource to be used for the access. Defaults to none. </td></tr>
+    <tr><td class="paramname">Mode</td><td>Tensor buffer stream mode. Defaults to default_mode. </td></tr>
+    <tr><td class="paramname">T</td><td>Type of the elements in the stream. </td></tr>
+    <tr><td class="paramname">TensorDescriptor</td><td>Type of the tensor descriptor (automatically deduced).</td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">stream</td><td>Reference to the input stream to wrap. </td></tr>
+    <tr><td class="paramname">tensor_desc</td><td>Tensor descriptor created with make_tensor_descriptor that describes the shape and stride of the multidimensional tensor.</td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>A tensor buffer stream object that reads vectors from the input stream according to the tensor descriptor.</dd></dl>
+<dl class="section see"><dt>See also</dt><dd><a class="el" href="group__group__memory.html#ga0fcfc54418b5c3d2a8ae8a4eb599e5f2" title="Creates a tensor descriptor that is to be used to create a tensor buffer stream.">make_tensor_descriptor</a> </dd>
+<dd>
+<a class="el" href="namespace_3globalScope_4.html#structinput__stream">input_stream</a> </dd></dl>
+
+</div>
+</div>
+<a id="gae4a975c3218dc0c59e0a21b6f0852289" name="gae4a975c3218dc0c59e0a21b6f0852289"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gae4a975c3218dc0c59e0a21b6f0852289">&#9670;&#160;</a></span>make_tensor_buffer_stream() <span class="overload">[3/8]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;aie_stream_resource_in Resource = aie_stream_resource_in::none, <a class="el" href="namespaceaie.html#a16e54a35e18a8d42950ce9c54d026af3">aie::tbs_mode</a> Mode = aie::tbs_mode::default_mode, DecoratedElemBaseOrBlockType T, typename MemType, typename TensorDescriptor&gt; <br />
+requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892a72199092828a3e37fb99956c9de1b1fe">arch::Gen4</a>))</div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">auto aie::make_tensor_buffer_stream </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="namespace_3globalScope_4.html#structinput__stream">input_stream</a>&lt; T &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>stream</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">MemType *</td>          <td class="paramname"><span class="paramname"><em>mem_ptr</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const TensorDescriptor &amp;</td>          <td class="paramname"><span class="paramname"><em>tensor_desc</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Creates a tensor buffer stream for reading multidimensional data from an ADF input stream while simultaneously writing the data to memory (reference overload). </p>
+<p>This is a convenience overload that accepts a reference to an input stream instead of a pointer. It forwards to the pointer-based version after taking the address of the stream.</p>
+<dl class="tparams"><dt>Template Parameters</dt><dd>
+  <table class="tparams">
+    <tr><td class="paramname">Resource</td><td>Stream resource to be used for the access. Defaults to none. </td></tr>
+    <tr><td class="paramname">Mode</td><td>Tensor buffer stream mode. Defaults to default_mode. </td></tr>
+    <tr><td class="paramname">T</td><td>Type of the elements in the stream. </td></tr>
+    <tr><td class="paramname">MemType</td><td>Type of the memory buffer elements (automatically deduced). </td></tr>
+    <tr><td class="paramname">TensorDescriptor</td><td>Type of the tensor descriptor (automatically deduced).</td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">stream</td><td>Reference to the input stream to read from. </td></tr>
+    <tr><td class="paramname">mem_ptr</td><td>Pointer to the memory buffer where data will be written. </td></tr>
+    <tr><td class="paramname">tensor_desc</td><td>Tensor descriptor created with make_tensor_descriptor that describes the shape and stride of the multidimensional tensor.</td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>A tensor buffer stream object that reads vectors from the input stream and writes them to memory according to the tensor descriptor.</dd></dl>
+<dl class="section see"><dt>See also</dt><dd><a class="el" href="group__group__memory.html#ga0fcfc54418b5c3d2a8ae8a4eb599e5f2" title="Creates a tensor descriptor that is to be used to create a tensor buffer stream.">make_tensor_descriptor</a> </dd>
+<dd>
+<a class="el" href="namespace_3globalScope_4.html#structinput__stream">input_stream</a> </dd></dl>
+
+</div>
+</div>
+<a id="ga35b298a24c4a00569b231da11912c8e4" name="ga35b298a24c4a00569b231da11912c8e4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ga35b298a24c4a00569b231da11912c8e4">&#9670;&#160;</a></span>make_tensor_buffer_stream() <span class="overload">[4/8]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;aie_stream_resource_in Resource = aie_stream_resource_in::none, <a class="el" href="namespaceaie.html#a16e54a35e18a8d42950ce9c54d026af3">aie::tbs_mode</a> Mode = aie::tbs_mode::default_mode, DecoratedElemBaseOrBlockType T, typename TensorDescriptor&gt; <br />
+requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892a72199092828a3e37fb99956c9de1b1fe">arch::Gen4</a>))</div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">auto aie::make_tensor_buffer_stream </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="namespace_3globalScope_4.html#structinput__stream">input_stream</a>&lt; T &gt; *</td>          <td class="paramname"><span class="paramname"><em>stream</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const TensorDescriptor &amp;</td>          <td class="paramname"><span class="paramname"><em>tensor_desc</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Creates a tensor buffer stream for reading multidimensional data from an ADF input stream. </p>
+<p>This function wraps an ADF input stream with tensor buffer stream semantics, enabling hardware-accelerated multidimensional memory access patterns. The stream reads data using the addressing pattern defined by the tensor descriptor.</p>
+<dl class="tparams"><dt>Template Parameters</dt><dd>
+  <table class="tparams">
+    <tr><td class="paramname">Resource</td><td>Stream resource to be used for the access. Defaults to none. </td></tr>
+    <tr><td class="paramname">Mode</td><td>Tensor buffer stream mode. Defaults to default_mode. </td></tr>
+    <tr><td class="paramname">T</td><td>Type of the elements in the stream. </td></tr>
+    <tr><td class="paramname">TensorDescriptor</td><td>Type of the tensor descriptor (automatically deduced).</td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">stream</td><td>Pointer to the input stream to wrap. </td></tr>
+    <tr><td class="paramname">tensor_desc</td><td>Tensor descriptor created with make_tensor_descriptor that describes the shape and stride of the multidimensional tensor.</td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>A tensor buffer stream object that reads vectors from the input stream according to the tensor descriptor.</dd></dl>
+<dl class="section see"><dt>See also</dt><dd><a class="el" href="group__group__memory.html#ga0fcfc54418b5c3d2a8ae8a4eb599e5f2" title="Creates a tensor descriptor that is to be used to create a tensor buffer stream.">make_tensor_descriptor</a> </dd>
+<dd>
+<a class="el" href="namespace_3globalScope_4.html#structinput__stream">input_stream</a> </dd></dl>
+
+</div>
+</div>
+<a id="gaadc85c453b2baab020b7c88ea87adcc9" name="gaadc85c453b2baab020b7c88ea87adcc9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gaadc85c453b2baab020b7c88ea87adcc9">&#9670;&#160;</a></span>make_tensor_buffer_stream() <span class="overload">[5/8]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;aie_stream_resource_in Resource = aie_stream_resource_in::none, <a class="el" href="namespaceaie.html#a16e54a35e18a8d42950ce9c54d026af3">aie::tbs_mode</a> Mode = aie::tbs_mode::default_mode, DecoratedElemBaseOrBlockType T, typename MemType, typename TensorDescriptor&gt; <br />
+requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892a72199092828a3e37fb99956c9de1b1fe">arch::Gen4</a>))</div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">auto aie::make_tensor_buffer_stream </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="namespace_3globalScope_4.html#structinput__stream">input_stream</a>&lt; T &gt; *</td>          <td class="paramname"><span class="paramname"><em>stream</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">MemType *</td>          <td class="paramname"><span class="paramname"><em>mem_ptr</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const TensorDescriptor &amp;</td>          <td class="paramname"><span class="paramname"><em>tensor_desc</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Creates a tensor buffer stream for reading multidimensional data from an ADF input stream while simultaneously writing the data to memory. </p>
+<p>This function wraps an ADF input stream with tensor buffer stream semantics, enabling hardware-accelerated multidimensional data streaming. As data is read from the stream, it is simultaneously written to the provided memory buffer in a contiguous fashion. The memory pointer is automatically incremented after each vector read.</p>
+<dl class="tparams"><dt>Template Parameters</dt><dd>
+  <table class="tparams">
+    <tr><td class="paramname">Resource</td><td>Stream resource to be used for the access. Defaults to none. </td></tr>
+    <tr><td class="paramname">Mode</td><td>Tensor buffer stream mode. Defaults to default_mode. </td></tr>
+    <tr><td class="paramname">T</td><td>Type of the elements in the stream. </td></tr>
+    <tr><td class="paramname">MemType</td><td>Type of the memory buffer elements (automatically deduced). </td></tr>
+    <tr><td class="paramname">TensorDescriptor</td><td>Type of the tensor descriptor (automatically deduced).</td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">stream</td><td>Pointer to the input stream to read from. </td></tr>
+    <tr><td class="paramname">mem_ptr</td><td>Pointer to the memory buffer where data will be written. </td></tr>
+    <tr><td class="paramname">tensor_desc</td><td>Tensor descriptor created with make_tensor_descriptor that describes the shape and stride of the multidimensional tensor.</td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>A tensor buffer stream object that reads vectors from the input stream and writes them to memory according to the tensor descriptor.</dd></dl>
+<dl class="section see"><dt>See also</dt><dd><a class="el" href="group__group__memory.html#ga0fcfc54418b5c3d2a8ae8a4eb599e5f2" title="Creates a tensor descriptor that is to be used to create a tensor buffer stream.">make_tensor_descriptor</a> </dd>
+<dd>
+<a class="el" href="namespace_3globalScope_4.html#structinput__stream">input_stream</a> </dd></dl>
+
+</div>
+</div>
+<a id="gaf0e12d8e00b9d3b3ec7c96578444bf9c" name="gaf0e12d8e00b9d3b3ec7c96578444bf9c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gaf0e12d8e00b9d3b3ec7c96578444bf9c">&#9670;&#160;</a></span>make_tensor_buffer_stream() <span class="overload">[6/8]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;aie_stream_resource_out Resource = aie_stream_resource_out::none, <a class="el" href="namespaceaie.html#a16e54a35e18a8d42950ce9c54d026af3">aie::tbs_mode</a> Mode = aie::tbs_mode::default_mode, DecoratedElemBaseOrBlockType T, typename TensorDescriptor&gt; <br />
+requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892a72199092828a3e37fb99956c9de1b1fe">arch::Gen4</a>))</div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">auto aie::make_tensor_buffer_stream </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="namespace_3globalScope_4.html#structoutput__stream">output_stream</a>&lt; T &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>stream</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const TensorDescriptor &amp;</td>          <td class="paramname"><span class="paramname"><em>tensor_desc</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Creates a tensor buffer stream for writing multidimensional data to an ADF output stream (reference overload). </p>
+<p>This is a convenience overload that accepts a reference to an output stream instead of a pointer. It forwards to the pointer-based version after taking the address of the stream.</p>
+<dl class="tparams"><dt>Template Parameters</dt><dd>
+  <table class="tparams">
+    <tr><td class="paramname">Resource</td><td>Stream resource to be used for the access. Defaults to none. </td></tr>
+    <tr><td class="paramname">Mode</td><td>Tensor buffer stream mode. Defaults to default_mode. </td></tr>
+    <tr><td class="paramname">T</td><td>Type of the elements in the stream. </td></tr>
+    <tr><td class="paramname">TensorDescriptor</td><td>Type of the tensor descriptor (automatically deduced).</td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">stream</td><td>Reference to the output stream to wrap. </td></tr>
+    <tr><td class="paramname">tensor_desc</td><td>Tensor descriptor created with make_tensor_descriptor that describes the shape and stride of the multidimensional tensor.</td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>A tensor buffer stream object that writes vectors to the output stream according to the tensor descriptor.</dd></dl>
+<dl class="section see"><dt>See also</dt><dd><a class="el" href="group__group__memory.html#ga0fcfc54418b5c3d2a8ae8a4eb599e5f2" title="Creates a tensor descriptor that is to be used to create a tensor buffer stream.">make_tensor_descriptor</a> </dd>
+<dd>
+<a class="el" href="namespace_3globalScope_4.html#structoutput__stream">output_stream</a> </dd></dl>
+
+</div>
+</div>
+<a id="gac4b13477c6340d3977b7a47e85b62477" name="gac4b13477c6340d3977b7a47e85b62477"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gac4b13477c6340d3977b7a47e85b62477">&#9670;&#160;</a></span>make_tensor_buffer_stream() <span class="overload">[7/8]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;aie_stream_resource_out Resource = aie_stream_resource_out::none, <a class="el" href="namespaceaie.html#a16e54a35e18a8d42950ce9c54d026af3">aie::tbs_mode</a> Mode = aie::tbs_mode::default_mode, DecoratedElemBaseOrBlockType T, typename TensorDescriptor&gt; <br />
+requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892a72199092828a3e37fb99956c9de1b1fe">arch::Gen4</a>))</div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">auto aie::make_tensor_buffer_stream </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="namespace_3globalScope_4.html#structoutput__stream">output_stream</a>&lt; T &gt; *</td>          <td class="paramname"><span class="paramname"><em>stream</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const TensorDescriptor &amp;</td>          <td class="paramname"><span class="paramname"><em>tensor_desc</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Creates a tensor buffer stream for writing multidimensional data to an ADF output stream. </p>
+<p>This function wraps an ADF output stream with tensor buffer stream semantics, enabling hardware-accelerated multidimensional memory access patterns. The stream writes data using the addressing pattern defined by the tensor descriptor.</p>
+<dl class="tparams"><dt>Template Parameters</dt><dd>
+  <table class="tparams">
+    <tr><td class="paramname">Resource</td><td>Stream resource to be used for the access. Defaults to none. </td></tr>
+    <tr><td class="paramname">Mode</td><td>Tensor buffer stream mode. Defaults to default_mode. </td></tr>
+    <tr><td class="paramname">T</td><td>Type of the elements in the stream. </td></tr>
+    <tr><td class="paramname">TensorDescriptor</td><td>Type of the tensor descriptor (automatically deduced).</td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">stream</td><td>Pointer to the output stream to wrap. </td></tr>
+    <tr><td class="paramname">tensor_desc</td><td>Tensor descriptor created with make_tensor_descriptor that describes the shape and stride of the multidimensional tensor.</td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>A tensor buffer stream object that writes vectors to the output stream according to the tensor descriptor.</dd></dl>
+<dl class="section see"><dt>See also</dt><dd><a class="el" href="group__group__memory.html#ga0fcfc54418b5c3d2a8ae8a4eb599e5f2" title="Creates a tensor descriptor that is to be used to create a tensor buffer stream.">make_tensor_descriptor</a> </dd>
+<dd>
+<a class="el" href="namespace_3globalScope_4.html#structoutput__stream">output_stream</a> </dd></dl>
+
+</div>
+</div>
 <a id="gadbf5d82bd3d13cb13d2eb2fbea38da96" name="gadbf5d82bd3d13cb13d2eb2fbea38da96"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#gadbf5d82bd3d13cb13d2eb2fbea38da96">&#9670;&#160;</a></span>make_tensor_buffer_stream() <span class="overload">[2/2]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#gadbf5d82bd3d13cb13d2eb2fbea38da96">&#9670;&#160;</a></span>make_tensor_buffer_stream() <span class="overload">[8/8]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1678,7 +2046,7 @@ template&lt;<a class="el" href="group__group__memory.html#ga27e1420060b652b4dd58
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>A tensor buffer stream object that accesses the I/O buffer according to the tensor descriptor.</dd></dl>
-<dl class="section see"><dt>See also</dt><dd><a class="el" href="group__group__memory.html#ga8b9eebcb38bf2da4f90ff2e76611716f" title="Creates a tensor descriptor that is to be used to create a tensor buffer stream.">make_tensor_descriptor</a> </dd>
+<dl class="section see"><dt>See also</dt><dd><a class="el" href="group__group__memory.html#ga0fcfc54418b5c3d2a8ae8a4eb599e5f2" title="Creates a tensor descriptor that is to be used to create a tensor buffer stream.">make_tensor_descriptor</a> </dd>
 <dd>
 <a class="el" href="#ga228bb4a50e294dba3f196afa9e954b62" title="Creates a restrict tensor buffer stream for accessing multidimensional data from an ADF I/O buffer po...">make_restrict_tensor_buffer_stream</a> </dd>
 <dd>
@@ -1736,7 +2104,7 @@ template&lt;<a class="el" href="group__group__memory.html#ga27e1420060b652b4dd58
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>A constant tensor buffer stream object that can be used to read from the I/O buffer.</dd></dl>
-<dl class="section see"><dt>See also</dt><dd><a class="el" href="group__group__memory.html#ga8b9eebcb38bf2da4f90ff2e76611716f" title="Creates a tensor descriptor that is to be used to create a tensor buffer stream.">make_tensor_descriptor</a> </dd>
+<dl class="section see"><dt>See also</dt><dd><a class="el" href="group__group__memory.html#ga0fcfc54418b5c3d2a8ae8a4eb599e5f2" title="Creates a tensor descriptor that is to be used to create a tensor buffer stream.">make_tensor_descriptor</a> </dd>
 <dd>
 <a class="el" href="#ga228bb4a50e294dba3f196afa9e954b62" title="Creates a restrict tensor buffer stream for accessing multidimensional data from an ADF I/O buffer po...">make_restrict_tensor_buffer_stream</a> </dd>
 <dd>
@@ -1794,7 +2162,7 @@ template&lt;<a class="el" href="group__group__memory.html#ga27e1420060b652b4dd58
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>A tensor buffer stream object that accesses the I/O buffer according to the tensor descriptor.</dd></dl>
-<dl class="section see"><dt>See also</dt><dd><a class="el" href="group__group__memory.html#ga8b9eebcb38bf2da4f90ff2e76611716f" title="Creates a tensor descriptor that is to be used to create a tensor buffer stream.">make_tensor_descriptor</a> </dd>
+<dl class="section see"><dt>See also</dt><dd><a class="el" href="group__group__memory.html#ga0fcfc54418b5c3d2a8ae8a4eb599e5f2" title="Creates a tensor descriptor that is to be used to create a tensor buffer stream.">make_tensor_descriptor</a> </dd>
 <dd>
 <a class="el" href="#ga228bb4a50e294dba3f196afa9e954b62" title="Creates a restrict tensor buffer stream for accessing multidimensional data from an ADF I/O buffer po...">make_restrict_tensor_buffer_stream</a> </dd>
 <dd>

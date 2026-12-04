@@ -679,7 +679,7 @@ template&lt;unsigned Lanes, unsigned Points, int CoeffStep, int DataStepX, int D
       </table>
 </div><div class="memdoc">
 <div class="textblock"><div class="compoundTemplParams">template&lt;unsigned Outputs, unsigned Channels, unsigned Points, int CoeffStep, int DataStepX, int DataStepY, ElemBaseType CoeffType, ElemBaseType DataType, AccumElemBaseType AccumTag = detail::sliding_mul_ch_accum_tag_t&lt;CoeffType, DataType&gt;&gt;<br />
-requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892aa82d89a380c790b126450e584e106179">arch::Gen2</a>))<br />
+requires (<a class="el" href="group__group__utility__arch.html#a625fe645add467b5e19e60195bcc971a">arch::is</a>(<a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892aa82d89a380c790b126450e584e106179">arch::Gen2</a>, <a class="el" href="group__group__utility__arch.html#ac2cdece807dd8a3785a30a968bf89892a72199092828a3e37fb99956c9de1b1fe">arch::Gen4</a>))<br />
 struct aie::sliding_mul_ch_ops&lt; Outputs, Channels, Points, CoeffStep, DataStepX, DataStepY, CoeffType, DataType, AccumTag &gt;</div><dl class="section note"><dt>Note</dt><dd>Supported since AIE-ML/XDNA1.</dd></dl>
 <p>This type provides a parametrized multiplication that implements the following compute pattern:</p>
 <div class="fragment"><div class="line">DSX = DataStepX</div>
@@ -705,13 +705,13 @@ struct aie::sliding_mul_ch_ops&lt; Outputs, Channels, Points, CoeffStep, DataSte
 <div class="line">out[C+1] = coeff[c_s * C +   1  ] * data[(d_s +           DSX) * C +         DSY] + coeff[(c_s + CS) * C +   1  ] * data[(d_s +       (1 + 1) * DSX) * C +         DSY] + ... + coeff[(c_s + (P-1) * CS) + C +   1  ] * data[(d_s +      (1  + (P-1)) * DSX) * C +         DSY]</div>
 <div class="line">...</div>
 <div class="line">out[L-1] = coeff[c_s * C + (C-1)] * data[(d_s + (L-1)/C * DSX) * C + (C-1) * DSY] + coeff[(c_s + CS) * C + (C-1)] * data[(d_s + ((L-1)/C + 1) * DSX) * C + (C-1) * DSY] + ... + coeff[(c_s + (P-1) * CS) * C + (C-1)] * data[(d_s + ((L-1)/C + (P-1)) * DSX) * C + (C-1) * DSY]</div>
-<div class="ttc" id="agroup__group__mul__special_html_a603c2fb104ad3a41464f5559d61c93a4"><div class="ttname"><a href="#a603c2fb104ad3a41464f5559d61c93a4">aie::sliding_mul_ch_ops::Lanes</a></div><div class="ttdeci">static constexpr unsigned Lanes</div><div class="ttdef"><b>Definition</b> sliding_mul.hpp:2058</div></div>
+<div class="ttc" id="agroup__group__mul__special_html_a603c2fb104ad3a41464f5559d61c93a4"><div class="ttname"><a href="#a603c2fb104ad3a41464f5559d61c93a4">aie::sliding_mul_ch_ops::Lanes</a></div><div class="ttdeci">static constexpr unsigned Lanes</div><div class="ttdef"><b>Definition</b> sliding_mul.hpp:2076</div></div>
 </div><!-- fragment --><table class="doxtable">
 <caption>Supported parameters for sliding_mul_ch with 32b accumulation</caption>
 <tr>
 <th>Types (coeff x data) </th><th colspan="2">Native accum. </th><th>Native lanes </th><th>Native points </th><th>Channels </th><th>CoeffStep </th><th>DataStep </th><th>coeff_start </th><th>data_start </th></tr>
 <tr>
-<td rowspan="4">8b x 8b </td><td rowspan="2">AIE-ML/XDNA1 </td><td>acc32 </td><td>4 </td><td>4 </td><td>8 </td><td>1 </td><td>1 </td><td>Unsigned </td><td>Signed </td></tr>
+<td rowspan="5">8b x 8b </td><td rowspan="2">AIE-ML/XDNA1 </td><td>acc32 </td><td>4 </td><td>4 </td><td>8 </td><td>1 </td><td>1 </td><td>Unsigned </td><td>Signed </td></tr>
 <tr>
 <td>acc32 </td><td>8 </td><td>8 </td><td>4 </td><td>1 </td><td>1 </td><td>Unsigned </td><td>Signed </td></tr>
 <tr>
@@ -719,11 +719,23 @@ struct aie::sliding_mul_ch_ops&lt; Outputs, Channels, Points, CoeffStep, DataSte
 <tr>
 <td>AIE-MLv2 </td><td>acc32 </td><td>8 </td><td>8 </td><td>8 </td><td>1 </td><td>1 </td><td>Unsigned </td><td>Signed </td></tr>
 <tr>
+<td rowspan="2">AIE4a/XDNA3 </td><td>acc32<sup>1</sup> </td><td>8 </td><td>8 </td><td>8 </td><td>1 </td><td>1 </td><td>Unsigned </td><td>Signed </td></tr>
+<tr>
+<td>acc32<sup>2</sup> </td><td>2 </td><td>3 </td><td>32 </td><td>1 </td><td>1 </td><td>Unsigned </td><td>Signed </td></tr>
+<tr>
 <td rowspan="2">16b x 16b </td><td>XDNA2 </td><td>acc64 </td><td>4 </td><td>4 </td><td>8 </td><td>1 </td><td>1 </td><td>Unsigned </td><td>Signed </td></tr>
 <tr>
 <td>AIE-MLv2 </td><td>acc64 </td><td>4 </td><td>4 </td><td>8 </td><td>1 </td><td>1 </td><td>Unsigned </td><td>Signed </td></tr>
 </table>
-<dl class="section note"><dt>Note</dt><dd>Native lanes denotes the number of outputs handled by a single intrinsic call. For <span class="tt"><a class="el" href="#a603c2fb104ad3a41464f5559d61c93a4">Lanes</a> = N * Native <a class="el" href="#aa7a1cb2211a55a368d4895578f8b41d8">lanes</a></span>, N calls to the underlying intrinsic are made. For <span class="tt"><a class="el" href="#a603c2fb104ad3a41464f5559d61c93a4">Lanes</a> &lt; Native <a class="el" href="#aa7a1cb2211a55a368d4895578f8b41d8">lanes</a></span>, a single call is made and the requested lanes extracted.</dd>
+<dl class="section note"><dt>Note</dt><dd><dl class="footnote">
+<dt>1</dt>
+<dd>Functionality emulated using elementwise multiplications. </dd>
+<dt>2</dt>
+<dd>Usage requires an explicit <span class="tt">::set_convo_mode();</span> call before the first operation. Only required once to prepare the MMAC unit. </dd>
+</dl>
+</dd>
+<dd>
+Native lanes denotes the number of outputs handled by a single intrinsic call. For <span class="tt"><a class="el" href="#a603c2fb104ad3a41464f5559d61c93a4">Lanes</a> = N * Native <a class="el" href="#aa7a1cb2211a55a368d4895578f8b41d8">lanes</a></span>, N calls to the underlying intrinsic are made. For <span class="tt"><a class="el" href="#a603c2fb104ad3a41464f5559d61c93a4">Lanes</a> &lt; Native <a class="el" href="#aa7a1cb2211a55a368d4895578f8b41d8">lanes</a></span>, a single call is made and the requested lanes extracted.</dd>
 <dd>
 Native points denotes the number of multiplications and additions handled by a single intrinsic call. Other values are emulated internally by zeroing certain coeff lanes and/or unrolling multiple intrinsic calls.</dd>
 <dd>
@@ -1268,13 +1280,15 @@ struct aie::sliding_mul_ops&lt; Lanes, Points, CoeffStep, DataStepX, DataStepY, 
 <tr>
 <th>Types (coeff x data) </th><th colspan="2">Native accum. </th><th>Native lanes </th><th>Native points</th><th>CoeffStep</th><th>DataStepX</th><th>DataStepY </th><th>coeff_start </th><th>data_start </th></tr>
 <tr>
-<td rowspan="3">8b x 8b </td><td>AIE-ML/XDNA1 </td><td>acc32 </td><td>32 </td><td>8 </td><td>1,2 </td><td>1,2 </td><td>1,2 (needs to match DataStepX)</td><td>Unsigned </td><td>Signed </td></tr>
+<td rowspan="4">8b x 8b </td><td>AIE-ML/XDNA1 </td><td>acc32 </td><td>32 </td><td>8 </td><td>1,2 </td><td>1,2 </td><td>1,2 (needs to match DataStepX)</td><td>Unsigned </td><td>Signed </td></tr>
 <tr>
 <td>XDNA2 </td><td>acc32 </td><td>64 </td><td>8 </td><td>1,2 </td><td>1,2 </td><td>1,2 (needs to match DataStepX)</td><td>Unsigned </td><td>Signed </td></tr>
 <tr>
 <td>AIE-MLv2 </td><td>acc32 </td><td>64 </td><td>8 </td><td>1,2 </td><td>1,2 </td><td>1,2 (needs to match DataStepX)</td><td>Unsigned </td><td>Signed </td></tr>
 <tr>
-<td rowspan="5">16b x 16b </td><td>AIE </td><td>acc48 </td><td>8<br  />
+<td>AIE4a/XDNA3 </td><td>acc32 </td><td>32 </td><td>1 </td><td>1,2 </td><td>1,2 </td><td>1,2 (needs to match DataStepX)</td><td>Unsigned </td><td>Signed </td></tr>
+<tr>
+<td rowspan="6">16b x 16b </td><td>AIE </td><td>acc48 </td><td>8<br  />
 16 </td><td>32/Lanes </td><td>1,2,3,4 </td><td>1 </td><td>1 </td><td>Unsigned smaller than 16</td><td>Signed </td></tr>
 <tr>
 <td rowspan="2">AIE-ML/XDNA1 </td><td>acc32 </td><td>16 </td><td>4 </td><td>1,2 </td><td>1,2 </td><td>1,2 (needs to match DataStepX)</td><td>Unsigned </td><td>Signed </td></tr>
@@ -1284,6 +1298,8 @@ struct aie::sliding_mul_ops&lt; Lanes, Points, CoeffStep, DataStepX, DataStepY, 
 <td>XDNA2 </td><td>acc32 </td><td>32 </td><td>4 </td><td>1,2 </td><td>1,2 </td><td>1,2 (needs to match DataStepX)</td><td>Unsigned </td><td>Signed </td></tr>
 <tr>
 <td>AIE-MLv2 </td><td>acc32 </td><td>32 </td><td>4 </td><td>1,2 </td><td>1,2 </td><td>1,2 (needs to match DataStepX)</td><td>Unsigned </td><td>Signed </td></tr>
+<tr>
+<td>AIE4a/XDNA3 </td><td>acc32 </td><td>32 </td><td>1 </td><td>1,2 </td><td>1,2 </td><td>1,2 (needs to match DataStepX)</td><td>Unsigned </td><td>Signed </td></tr>
 <tr>
 <td rowspan="5">16b x 32b </td><td rowspan="2">AIE </td><td>acc48 </td><td>8<br  />
 16 </td><td>16/Lanes </td><td>1,2,3,4 </td><td>1,2,3,4 </td><td>1,2<br  />
@@ -4695,9 +4711,9 @@ requires ((N &gt;= 1) &amp;&amp; Acc::size() == Lanes &amp;&amp; <a class="el" h
 <div class="line">std::array&lt;aie::vector&lt;int, 8&gt;, 3&gt; data{data0, data1, data2};</div>
 <div class="line"> </div>
 <div class="line">acc = <a class="code hl_function" href="#ga8d43953901fb128fce667dc4bd07ded8">aie::accumulate</a>(acc, coeffs, 0, data);</div>
-<div class="ttc" id="agroup__group__basic__types_html_classaie_1_1accum"><div class="ttname"><a href="group__group__basic__types.html#classaie_1_1accum">aie::accum</a></div><div class="ttdoc">Type for vector accumulators.</div><div class="ttdef"><b>Definition</b> accum.hpp:49</div></div>
-<div class="ttc" id="agroup__group__basic__types_html_classaie_1_1vector"><div class="ttname"><a href="group__group__basic__types.html#classaie_1_1vector">aie::vector</a></div><div class="ttdoc">Type for vector registers.</div><div class="ttdef"><b>Definition</b> vector.hpp:75</div></div>
-<div class="ttc" id="agroup__group__mul__special_html_ga8d43953901fb128fce667dc4bd07ded8"><div class="ttname"><a href="#ga8d43953901fb128fce667dc4bd07ded8">aie::accumulate</a></div><div class="ttdeci">auto accumulate(const Acc &amp;acc, const VecCoeff &amp;coeff, unsigned coeff_start, const VecData &amp;data, const NextVecData &amp;...next_data) -&gt; operand_base_type_t&lt; Acc &gt;</div><div class="ttdoc">Performs a weighted addition over multiple vectors and accumulates the result into an existing accumu...</div><div class="ttdef"><b>Definition</b> aie.hpp:6063</div></div>
+<div class="ttc" id="agroup__group__basic__types_html_classaie_1_1accum"><div class="ttname"><a href="group__group__basic__types.html#classaie_1_1accum">aie::accum</a></div><div class="ttdoc">Type for vector accumulators.</div><div class="ttdef"><b>Definition</b> accum.hpp:53</div></div>
+<div class="ttc" id="agroup__group__basic__types_html_classaie_1_1vector"><div class="ttname"><a href="group__group__basic__types.html#classaie_1_1vector">aie::vector</a></div><div class="ttdoc">Type for vector registers.</div><div class="ttdef"><b>Definition</b> vector.hpp:80</div></div>
+<div class="ttc" id="agroup__group__mul__special_html_ga8d43953901fb128fce667dc4bd07ded8"><div class="ttname"><a href="#ga8d43953901fb128fce667dc4bd07ded8">aie::accumulate</a></div><div class="ttdeci">auto accumulate(const Acc &amp;acc, const VecCoeff &amp;coeff, unsigned coeff_start, const VecData &amp;data, const NextVecData &amp;...next_data) -&gt; operand_base_type_t&lt; Acc &gt;</div><div class="ttdoc">Performs a weighted addition over multiple vectors and accumulates the result into an existing accumu...</div><div class="ttdef"><b>Definition</b> aie.hpp:6372</div></div>
 </div><!-- fragment --><dl class="tparams"><dt>Template Parameters</dt><dd>
   <table class="tparams">
     <tr><td class="paramname">Lanes</td><td>Number of output elements.</td></tr>
@@ -4814,7 +4830,7 @@ template&lt;unsigned Lanes, unsigned CoeffStart = 0, AccumElemBaseType AccumTag 
         </tr>
       </table>
 </div><div class="memdoc">
-<dl class="deprecated"><dt><b><a class="el" href="deprecated.html#_deprecated000002">Deprecated</a></b></dt><dd>This function is deprecated. Use accumulate(const VecCoeff &amp; coeff, unsigned coeff_start, const VecData &amp; data, const NextVecData &amp;... next_data ) instead.</dd></dl>
+<dl class="deprecated"><dt><b><a class="el" href="deprecated.html#_deprecated000001">Deprecated</a></b></dt><dd>This function is deprecated. Use accumulate(const VecCoeff &amp; coeff, unsigned coeff_start, const VecData &amp; data, const NextVecData &amp;... next_data ) instead.</dd></dl>
 <dl class="section see"><dt>See also</dt><dd>accumulate(const VecCoeff &amp; coeff, unsigned coeff_start, const VecData &amp; data, const NextVecData &amp;... next_data ) </dd></dl>
 
 </div>
