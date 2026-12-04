@@ -17,6 +17,11 @@
 #include "../sparse_vector.hpp"
 #include "../vector_elem_ref.hpp"
 
+// Include helper template functions for FIFO load-pop operations
+#if __AIE_ARCH__ == 40 || __AIE_ARCH__ == 42
+#include "aie4/array_helpers.hpp"
+#endif
+
 // ADF declarations
 template <typename T> struct input_stream;
 template <typename T> struct output_stream;
@@ -80,11 +85,11 @@ template <typename T>
 using get_value_type_t = typename get_value_type<T>::type;
 
 template <typename T, unsigned Elems, typename IterDescriptor, aie_dm_resource Resource = aie_dm_resource::none>
-    requires (arch::is(arch::Gen2))
+    requires (arch::is(arch::Gen2, arch::Gen4))
 class sliding_window_buffer_stream;
 
 template <typename T, unsigned Elems, typename IterDescriptor, aie_dm_resource Resource = aie_dm_resource::none>
-    requires (arch::is(arch::Gen2))
+    requires (arch::is(arch::Gen2, arch::Gen4))
 using          const_sliding_window_buffer_stream = sliding_window_buffer_stream<const std::remove_const_t<T>, Elems, IterDescriptor, Resource>;
 
 #if AIE_API_ML_VERSION >= 200
@@ -342,6 +347,13 @@ struct tbs_impl
     {
         if constexpr (innermost_level) {
             inner_type v;
+#if __AIE_API_SMALLFP_SUPPORT__
+            if constexpr (std::is_same_v<T, float4>) {
+                if constexpr (Elems == 128) v = ::to_v128float8(*(v128float4 *) utils::floor_ptr<Elems>(ptr_));
+                else UNREACHABLE_MSG("Invalid vector read");
+            }
+            else
+#endif
             if constexpr (Elems == 1) {
                 v = *ptr_;
             }
@@ -366,6 +378,18 @@ struct tbs_impl
     __aie_inline
     constexpr void push(const accum<accum_tag, Elems>& acc, int shift = 0) requires (innermost_level && Elems > 1)
     {
+#if __AIE_API_SMALLFP_SUPPORT__
+        if constexpr (std::is_same_v<T, float4>) {
+            if      constexpr(Elems == 32) { *(v32float4 *)ptr_ = ::to_v32float4(acc, shift); increment(); }
+            else if constexpr(Elems == 64) { *(v64float4 *)ptr_ = ::to_v64float4(acc, shift); increment(); }
+            else {
+                utils::unroll_times<Elems / 64>([&](unsigned idx) __aie_inline {
+                    push(acc.template extract<64>(idx), shift);
+                });
+            }
+        }
+        else
+#endif
         push(acc.template to_vector<elem_type>(shift));
     }
 
@@ -456,7 +480,13 @@ struct tbs_impl<T, Elems, Level, NumLevels, SlidingInner, IterDesc, ResourceType
     using native_type = std::conditional_t<Elems == 8,  uint8,
                         std::conditional_t<Elems == 16, uint16,
                         std::conditional_t<Elems == 32, uint32,
-                        std::conditional_t<Elems == 64, mask64, mask64>>>>;
+                        std::conditional_t<Elems == 64, mask64,
+#if __AIE_ARCH__ == 40 || __AIE_ARCH__ == 42
+                                                        vector<uint32, 4>
+#else
+                                                        mask64
+#endif
+                                                            >>>>;
 
     using          elem_type = T;
     using        vector_type = T;
@@ -492,10 +522,17 @@ struct tbs_impl<T, Elems, Level, NumLevels, SlidingInner, IterDesc, ResourceType
             else if constexpr (Elems == 64)
                 v = inner_type::from_uint64(*utils::floor_ptr<Elems>(ptr_));
             else {
+#if __AIE_ARCH__ == 40 || __AIE_ARCH__ == 42
+                constexpr auto impl = []<std::size_t... Idx>(auto ptr, std::index_sequence<Idx...>) __aie_inline {
+                    return inner_type::from_vector((*(utils::floor_ptr<Elems>(ptr) + Idx))...);
+                };
+                v = impl(ptr_, std::make_index_sequence<Elems / 128u>{});
+#else
                 constexpr auto impl = []<std::size_t... Idx>(auto ptr, std::index_sequence<Idx...>) __aie_inline {
                     return inner_type::from_uint64((*(utils::floor_ptr<Elems>(ptr) + Idx))...);
                 };
                 v = impl(ptr_, std::make_index_sequence<Elems / 64u>{});
+#endif
             }
             increment();
             return v;
@@ -604,6 +641,282 @@ struct internal_fifo_state<true>
 };
 #endif
 
+#if __AIE_API_SMALLFP_SUPPORT__
+// non-stream fifo specialization for unaligned types (float6 for now)
+template <typename T, unsigned Elems,
+          unsigned Level, unsigned NumLevels, bool SlidingInner,
+          typename IterDesc,
+          typename ResourceType, ResourceType Resource, tbs_mode Mode,
+          bool Restrict,
+          typename U>
+    requires(!(is_stream<U>::value) && std::is_same_v<T, float6>)
+struct tbs_impl<T, Elems, Level, NumLevels, SlidingInner, IterDesc, ResourceType, Resource, Mode, Restrict, false, U>
+{
+    using          elem_type = T;
+    using        vector_type = tensor_desc_type_t<std::remove_const_t<elem_type>, Elems>;
+    using vector_storage_type = vector_storage<std::remove_const_t<elem_type>, Elems>;
+    using         value_type = add_memory_bank_t<Resource, vector_type>;
+    using            pointer = std::conditional_t<std::is_const_v<T>, const value_type *, value_type *>;
+    using     native_pointer = add_memory_bank_t<Resource, typename vector_storage_type::pointer_type>;
+    using        iter_desc_t = std::decay_t<IterDesc&>;
+    using  iter_desc_storage = iter_desc_t;
+    using iter_state_storage = iter_state<std::tuple_element_t<Level, iter_desc_t>>;
+
+    static constexpr bool next_sliding         = false;
+    static constexpr bool innermost_level      = Level == NumLevels - 1;
+    static constexpr bool innermost_contiguous = innermost_level && std::is_same_v<contiguous_dim, std::tuple_element_t<Level, iter_desc_t>>;
+
+    static constexpr unsigned native_read_elems = 128;
+
+    using inner_type = std::conditional_t<innermost_level,
+                                          vector_type,
+                                          tbs_impl<T, Elems, Level + 1, NumLevels, SlidingInner, IterDesc, ResourceType, Resource, Mode, Restrict, false, U>>;
+
+    __aie_inline
+    constexpr tbs_impl(U *ptr, const IterDesc& iter_desc) :
+        ptr_((ptr_type)ptr), iter_desc_(iter_desc)
+    {}
+
+    __aie_inline
+    constexpr tbs_impl(U &port, const IterDesc& iter_desc) requires (IOBuffer<U>) :
+        ptr_(port.data()), iter_desc_(iter_desc), port_(port)
+    {}
+
+    __aie_inline
+    constexpr inner_type pop()
+    {
+        static_assert(Elems == native_read_elems);
+
+        if constexpr(innermost_level) {
+            inner_type v;
+
+            if constexpr (innermost_contiguous) {
+                if (!chess_manifest(fifo_.load_count_ != 0))
+                    ::fifo_ld_fill(ptr_, fifo_.state_);
+                fifo_.load_count_ = 1u; // fill_freq = 0 so extra fills are never needed
+
+                v = ::fifo_ld_pop(ptr_, fifo_.state_);
+            }
+            else {
+                const auto& inc = std::get<Level>(iter_desc_);
+                if      constexpr (std::is_same_v<dim_3d, std::decay_t<decltype(inc)>>) {
+                    ::fifo_ld_fill(ptr_, fifo_.state_);
+                    v = ::fifo_ld_pop_3d_byte(ptr_, fifo_.state_, inc.inc3,
+                                                            inc.num1, iter_state_.state_.c1, inc.inc1,
+                                                            inc.num2, iter_state_.state_.c2, inc.inc2);
+                }
+                else if constexpr (std::is_same_v<dim_2d, std::decay_t<decltype(inc)>>) {
+                    ::fifo_ld_fill(ptr_, fifo_.state_);
+                    v = ::fifo_ld_pop_2d_byte(ptr_, fifo_.state_, inc.inc2,
+                                                            inc.num1, iter_state_.state_.c1, inc.inc1);
+                }
+                else {
+                    ::fifo_ld_fill(ptr_, fifo_.state_);
+                    v = ::fifo_ld_pop_1d_byte(ptr_, fifo_.state_, inc);
+                }
+            }
+
+            return v;
+        }
+        else {
+            inner_type v = inner_type(*this);
+            increment();
+            return v;
+        }
+    }
+
+    __aie_inline
+    constexpr void pop_to_staging(uint5_t& idx) requires (innermost_level)
+    {
+        static_assert(Elems == native_read_elems);
+
+        if constexpr (innermost_contiguous) {
+            if (!chess_manifest(fifo_.load_count_ != 0))
+                ::fifo_ld_fill(ptr_, fifo_.state_);
+            fifo_.load_count_ = 1u; // fill_freq = 0 so extra fills are never needed
+
+            ::fifo_ld_pop_staging(ptr_, fifo_.state_, idx);
+        }
+        else {
+            const auto& inc = std::get<Level>(iter_desc_);
+            if      constexpr (std::is_same_v<dim_3d, std::decay_t<decltype(inc)>>) {
+                ::fifo_ld_fill(ptr_, fifo_.state_);
+                ::fifo_ld_pop_3d_byte_staging(ptr_, fifo_.state_, inc.inc3,
+                                                        inc.num1, iter_state_.state_.c1, inc.inc1,
+                                                        inc.num2, iter_state_.state_.c2, inc.inc2, idx);
+            }
+            else if constexpr (std::is_same_v<dim_2d, std::decay_t<decltype(inc)>>) {
+                ::fifo_ld_fill(ptr_, fifo_.state_);
+                ::fifo_ld_pop_2d_byte_staging(ptr_, fifo_.state_, inc.inc2,
+                                                        inc.num1, iter_state_.state_.c1, inc.inc1, idx);
+            }
+            else {
+                ::fifo_ld_fill(ptr_, fifo_.state_);
+                ::fifo_ld_pop_1d_byte_staging(ptr_, fifo_.state_, inc, idx);
+            }
+        }
+        idx++;
+    }
+
+    __aie_inline
+    constexpr void push(const accum<accfloat, Elems>& acc, int shift = 0) requires (innermost_level)
+    {
+        constexpr unsigned native_elems = 64;
+        constexpr unsigned num_stores   = std::max(1u, Elems / native_elems);
+
+        constexpr auto push_conv = [](auto&&... args) __aie_inline {
+            if constexpr (Elems == 32) ::fifo_st_push_conv_v32float6(args...);
+            else                       ::fifo_st_push_conv_v64float6(args...);
+        };
+
+        if constexpr (num_stores == 1) {
+            push_conv(ptr_, acc, shift, fifo_.state_); 
+
+            if constexpr(!innermost_contiguous)
+                ptr_ = st_flush(ptr_);
+        }
+        else {
+            using native_type = typename vector_storage<T, native_elems>::pointer_type;
+
+            native_type *tmp_ptr = (native_type*)ptr_;
+
+            utils::unroll_times<num_stores>([&](unsigned idx) __aie_inline {
+                push_conv(tmp_ptr, acc.template extract<native_elems>(idx), shift, fifo_.state_); 
+            });
+
+            if constexpr(!innermost_contiguous)
+                tmp_ptr = st_flush(tmp_ptr);
+
+            ptr_ = (ptr_type)tmp_ptr;
+        }
+    }
+
+    __aie_inline
+    constexpr void push(const vector_type& v) requires (innermost_level)
+    {
+        constexpr unsigned native_elems = 64;
+        constexpr unsigned num_stores   = std::max(1u, Elems / native_elems);
+
+        if constexpr (num_stores == 1) {
+            ::fifo_st_push(ptr_, v, fifo_.state_);
+
+            if constexpr(!innermost_contiguous)
+                ptr_ = st_flush(ptr_);
+        }
+        else {
+            using native_type = typename vector_storage<T, native_elems>::pointer_type;
+
+            native_type *tmp_ptr = (native_type*)ptr_;
+
+            utils::unroll_times<num_stores>([&](unsigned idx) __aie_inline {
+                ::fifo_st_push(ptr_, v.template extract<native_elems>(idx), fifo_.state_);
+            });
+
+            if constexpr(!innermost_contiguous)
+                tmp_ptr = st_flush(tmp_ptr);
+
+            ptr_ = (ptr_type)tmp_ptr;
+        }
+    }
+
+    __aie_inline
+    void flush(void) requires (innermost_level)
+    {
+        using native_type = typename vector_storage<T, 64>::pointer_type;
+        ptr_ = (ptr_type)st_flush((native_type*)ptr_);
+    }
+
+    __aie_inline
+    void acquire()
+    {
+        if constexpr (AsyncIOBuffer<U>)
+        {
+            port_.port().acquire();
+            ptr_ = port_.port().data();
+        }
+        return;
+    }
+
+    __aie_inline
+    void release()
+    {
+        if constexpr (AsyncIOBuffer<U>)
+        {
+            port_.port().release();
+        }
+        return;
+    }
+
+#if AIE_API_NATIVE
+    using ptr_type = native_pointer*;
+#else
+    using ptr_type = std::conditional_t<Restrict, native_pointer* __restrict, native_pointer*>;
+#endif
+
+    __aie_inline
+    constexpr auto st_flush(auto ptr)
+    {
+        const auto& inc = std::get<Level>(iter_desc_);
+        if      constexpr (std::is_same_v<dim_3d, std::decay_t<decltype(inc)>>) {
+            ::fifo_st_flush_3d_byte(ptr, fifo_.state_, inc.inc3,
+                    inc.num1, iter_state_.state_.c1, inc.inc1,
+                    inc.num2, iter_state_.state_.c2, inc.inc2);
+        }
+        else if constexpr (std::is_same_v<dim_2d, std::decay_t<decltype(inc)>>) {
+            ::fifo_st_flush_2d_byte(ptr, fifo_.state_, inc.inc2,
+                    inc.num1, iter_state_.state_.c1, inc.inc1);
+        }
+        else if constexpr(std::is_same_v<contiguous_dim, std::decay_t<decltype(inc)>>) {
+            ::fifo_st_flush(ptr, fifo_.state_);
+        }
+        else {
+            ::fifo_st_flush_1d_byte(ptr, fifo_.state_, inc);
+        }
+        return ptr;
+    }
+
+    __aie_inline
+    constexpr void increment(void)
+    {
+        const auto& inc = std::get<Level>(iter_desc_);
+        if      constexpr (std::is_same_v<dim_3d, std::decay_t<decltype(inc)>>) {
+            ptr_ = ::add_3d_byte(ptr_, inc.inc3,
+                                       inc.num1, iter_state_.state_.c1, inc.inc1,
+                                       inc.num2, iter_state_.state_.c2, inc.inc2);
+        }
+        else if constexpr (std::is_same_v<dim_2d, std::decay_t<decltype(inc)>>) {
+            ptr_ =  ::add_2d_byte(ptr_, inc.inc2,
+                                        inc.num1, iter_state_.state_.c1, inc.inc1);
+        }
+        else if constexpr(std::is_same_v<contiguous_dim, std::decay_t<decltype(inc)>>) {
+            ptr_++;
+        }
+        else {
+            ptr_ = ::byte_incr(ptr_, inc);
+        }
+    }
+
+    // Internal constructors for creating inner streams
+    using outer_type = tbs_impl<T, Elems, Level == 0 ? 0 : Level-1, NumLevels, SlidingInner, IterDesc, ResourceType, Resource, Mode, Restrict, false, U>;
+
+    __aie_inline
+    constexpr tbs_impl(const outer_type& other) :
+        ptr_(other.ptr_), iter_desc_(other.iter_desc_)
+    {}
+
+    __aie_inline
+    constexpr tbs_impl(const outer_type& other) requires (IOBuffer<U>) :
+        ptr_(other.ptr_), iter_desc_(other.iter_desc_), port_(other.port_)
+    {}
+
+    ptr_type ptr_;
+    internal_fifo_state<innermost_level> fifo_; // Only required on innermost_level
+    iter_desc_storage iter_desc_;
+    iter_state_storage iter_state_;
+    io_buffer_storage<U> port_;
+};
+#endif
+
 // block vector specializations
 #if AIE_API_ML_VERSION >= 210
 
@@ -707,11 +1020,64 @@ struct tbs_impl<T, Elems, Level, NumLevels, SlidingInner, IterDesc, ResourceType
         }
     }
 
+#if __AIE_ARCH__ == 40 || __AIE_ARCH__ == 42
+    __aie_inline
+    constexpr void pop_to_staging(uint5_t& idx) requires (innermost_level)
+    {
+        static_assert(Elems == native_block_vector_length_v<T>);
+
+        if constexpr (innermost_contiguous) {
+            if (!chess_manifest(fifo_.load_count_ != 0))
+                ::fifo_ld_fill(ptr_, fifo_.state_);
+
+            if constexpr (fill_freq == 0) fifo_.load_count_ = 1u;
+            else                          fifo_.load_count_ = (fifo_.load_count_ + 1u) % fill_freq;
+        }
+        else {
+            ::fifo_ld_fill(ptr_, fifo_.state_);
+        }
+
+        const auto& inc = std::get<Level>(iter_desc_);
+        if      constexpr (std::is_same_v<dim_3d, std::decay_t<decltype(inc)>>) {
+            ::fifo_ld_pop_3d_byte_staging(ptr_, fifo_.state_, inc.inc3,
+                                                    inc.num1, iter_state_.state_.c1, inc.inc1,
+                                                    inc.num2, iter_state_.state_.c2, inc.inc2, idx);
+        }
+        else if constexpr (std::is_same_v<dim_2d, std::decay_t<decltype(inc)>>) {
+            ::fifo_ld_pop_2d_byte_staging(ptr_, fifo_.state_, inc.inc2,
+                                                    inc.num1, iter_state_.state_.c1, inc.inc1, idx);
+        }
+        else if constexpr(std::is_same_v<contiguous_dim, std::decay_t<decltype(inc)>>) {
+            ::fifo_ld_pop_staging(ptr_, fifo_.state_, idx);
+        }
+        else {
+            ::fifo_ld_pop_1d_byte_staging(ptr_, fifo_.state_, inc, idx);
+        }
+        idx++;
+    }
+#endif
+
     __aie_inline
     constexpr void push(const vector_type& v) requires (innermost_level)
     {
         constexpr unsigned native_elems = native_block_vector_length_v<elem_type>;
         constexpr unsigned num_stores   = std::max(1u, Elems / native_elems);
+#if __AIE_ARCH__ == 40 || __AIE_ARCH__ == 42
+        constexpr unsigned pushes_per_store = native_elems / 64; // Only able to push 64 elems on AIE4
+        constexpr unsigned num_pushes       = num_stores * pushes_per_store;
+        using v64_type = typename block_vector_storage<T, 64>::pointer_type;
+
+        v64_type *tmp_ptr = (v64_type*)ptr_;
+
+        utils::unroll_times<num_pushes>([&](unsigned idx) __aie_inline {
+            ::fifo_st_push(tmp_ptr, v.template extract<64>(idx), fifo_.state_);
+        });
+
+        if constexpr(!innermost_contiguous)
+            tmp_ptr = st_flush(tmp_ptr);
+
+        ptr_ = (ptr_type)tmp_ptr;
+#else
         constexpr unsigned store_elems = Elems / num_stores;
 
         utils::unroll_times<num_stores>([&](unsigned idx) __aie_inline {
@@ -720,18 +1086,88 @@ struct tbs_impl<T, Elems, Level, NumLevels, SlidingInner, IterDesc, ResourceType
 
         if constexpr(!innermost_contiguous)
             ptr_ = st_flush(ptr_);
+#endif
     }
 
     __aie_inline
     constexpr void push(const accum<accum_tag, Elems>& acc, int shift = 0) requires (innermost_level)
     {
+#if __AIE_ARCH__ == 40 || __AIE_ARCH__ == 42
+        if constexpr (utils::is_one_of_v<T,
+#if __AIE_ARCH__ == 40
+                                         mx6, mx6b
+#elif __AIE_ARCH__ == 42
+                                         mxfp4, mxfp6, mxfp8,
+                                         mxint8_ebs8, mxint8_ebs16, mxint8_ebs32
+#endif
+                                         >) {
+            constexpr auto push_conv = [](auto&&... args) __aie_inline {
+                if constexpr (Elems == 32) {
+#if __AIE_ARCH__ == 40
+                    if constexpr (std::is_same_v<T, mx6>)          ::fifo_st_push_conv_v32mx6(args...);
+                    if constexpr (std::is_same_v<T, mx6b>)         ::fifo_st_push_conv_v32mx6b(args...);
+#elif __AIE_ARCH__ == 42
+                    if constexpr (std::is_same_v<T, mxfp4>)        ::fifo_st_push_conv_v32mxfp4(args...);
+                    if constexpr (std::is_same_v<T, mxfp6>)        ::fifo_st_push_conv_v32mxfp6(args...);
+                    if constexpr (std::is_same_v<T, mxfp8>)        ::fifo_st_push_conv_v32mxfp8(args...);
+                    if constexpr (std::is_same_v<T, mxint8_ebs8>)  ::fifo_st_push_conv_v32mxint8_ebs8(args...);
+                    if constexpr (std::is_same_v<T, mxint8_ebs16>) ::fifo_st_push_conv_v32mxint8_ebs16(args...);
+                    if constexpr (std::is_same_v<T, mxint8_ebs32>) ::fifo_st_push_conv_v32mxint8_ebs32(args...);
+#endif
+                }
+                else {
+#if __AIE_ARCH__ == 40
+                    if constexpr (std::is_same_v<T, mx6>)          ::fifo_st_push_conv_v64mx6(args...);
+                    if constexpr (std::is_same_v<T, mx6b>)         ::fifo_st_push_conv_v64mx6b(args...);
+#elif __AIE_ARCH__ == 42
+                    if constexpr (std::is_same_v<T, mxfp4>)        ::fifo_st_push_conv_v64mxfp4(args...);
+                    if constexpr (std::is_same_v<T, mxfp6>)        ::fifo_st_push_conv_v64mxfp6(args...);
+                    if constexpr (std::is_same_v<T, mxfp8>)        ::fifo_st_push_conv_v64mxfp8(args...);
+                    if constexpr (std::is_same_v<T, mxint8_ebs8>)  ::fifo_st_push_conv_v64mxint8_ebs8(args...);
+                    if constexpr (std::is_same_v<T, mxint8_ebs16>) ::fifo_st_push_conv_v64mxint8_ebs16(args...);
+                    if constexpr (std::is_same_v<T, mxint8_ebs32>) ::fifo_st_push_conv_v64mxint8_ebs32(args...);
+#endif
+                }
+            };
+
+            constexpr unsigned native_elems = 64;
+            constexpr unsigned num_stores   = std::max(1u, Elems / native_elems);
+
+            if constexpr (num_stores > 1) {
+                using native_type = typename block_vector_storage<T, native_elems>::pointer_type;
+
+                native_type *tmp_ptr = (native_type*)ptr_;
+
+                utils::unroll_times<num_stores>([&](unsigned idx) __aie_inline {
+                    push_conv(tmp_ptr, acc.template extract<native_elems>(idx), fifo_.state_); 
+                });
+
+                if constexpr(!innermost_contiguous)
+                    tmp_ptr = st_flush(tmp_ptr);
+
+                ptr_ = (ptr_type)tmp_ptr;
+            }
+            else {
+                push_conv(ptr_, acc, fifo_.state_); 
+
+                if constexpr(!innermost_contiguous)
+                    ptr_ = st_flush(ptr_);
+            }
+        }
+        else
+#endif
         push(acc.template to_vector<elem_type>(shift));
     }
 
     __aie_inline
     void flush(void) requires (innermost_level)
     {
+#if __AIE_ARCH__ == 40 || __AIE_ARCH__ == 42
+        using native_type = typename block_vector_storage<T, 64>::pointer_type;
+        ptr_ = (ptr_type)st_flush((native_type*)ptr_);
+#else
         ptr_ = st_flush(ptr_);
+#endif
     }
 
     __aie_inline
@@ -828,6 +1264,922 @@ struct tbs_impl<T, Elems, Level, NumLevels, SlidingInner, IterDesc, ResourceType
 
 #endif //AIE_API_ML_VERSION >= 210
 
+// unaligned specializations
+#if __AIE_ARCH__ == 40 || __AIE_ARCH__ == 42
+
+template <typename T, unsigned Elems,
+          unsigned Level, unsigned NumLevels, bool SlidingInner,
+          typename IterDesc,
+          typename ResourceType, ResourceType Resource, tbs_mode Mode,
+          bool Restrict,
+          typename U>
+    requires(!(is_stream<U>::value) && !(is_valid_block_type_v<T>))
+struct tbs_impl<T, Elems, Level, NumLevels, SlidingInner, IterDesc, ResourceType, Resource, Mode, Restrict, true, U>
+{
+    using          elem_type = T;
+    using        vector_type = vector<std::remove_const_t<elem_type>, Elems>;
+    using         value_type = add_memory_bank_t<Resource, vector_type>;
+    using  unaligned_pointer = unaligned_ptr_t<elem_type, Elems>;
+    using            pointer = std::conditional_t<std::is_const_v<T>, const unaligned_pointer *, unaligned_pointer *>;
+    using        iter_desc_t = std::decay_t<IterDesc&>;
+    using  iter_desc_storage = iter_desc_t;
+    using iter_state_storage = iter_state<std::tuple_element_t<Level, iter_desc_t>>;
+    using          accum_tag = detail::accum_tag_for_type<elem_type, 32>;
+
+    static constexpr bool next_sliding         = false;
+    static constexpr bool innermost_level      = Level == NumLevels - 1;
+    static constexpr bool innermost_contiguous = innermost_level && std::is_same_v<contiguous_dim, std::tuple_element_t<Level, iter_desc_t>>;
+    using inner_type = std::conditional_t<innermost_level,
+                                          vector_type,
+                                          tbs_impl<T, Elems, Level + 1, NumLevels, SlidingInner, IterDesc, ResourceType, Resource, Mode, Restrict, true, U>>;
+
+    __aie_inline
+    constexpr tbs_impl(U *ptr, const IterDesc& iter_desc) :
+        ptr_((ptr_type)ptr), iter_desc_(iter_desc)
+    {}
+
+    __aie_inline
+    constexpr tbs_impl(U &port, const IterDesc& iter_desc) requires (IOBuffer<U>) :
+        ptr_((ptr_type)port.data()), iter_desc_(iter_desc), port_(port)
+    {}
+
+    __aie_inline
+    constexpr inner_type pop()
+    {
+        if constexpr (innermost_level) {
+            inner_type v;
+
+            constexpr unsigned native_elems = max_intrinsic_vector_elems_v<elem_type>;
+            constexpr unsigned num_loads    = std::max(1u, Elems / native_elems);
+            constexpr unsigned load_elems   = Elems / num_loads;
+
+            if constexpr (innermost_contiguous) {
+                utils::unroll_times<num_loads>([&](unsigned idx) __aie_inline {
+                    if (!chess_manifest(fifo_.load_count_ != 0))
+                        ::fifo_ld_fill(ptr_, fifo_.state_);
+
+                    fifo_.load_count_ = 1u;
+
+                    v.template insert<load_elems>(idx, ::fifo_ld_pop(ptr_, fifo_.state_));
+                });
+            }
+            else {
+                if constexpr (num_loads == 1) {
+                    ::fifo_ld_fill(ptr_, fifo_.state_);
+                }
+                else {
+                    utils::unroll_times<num_loads - 1>([&](unsigned idx) __aie_inline {
+                        if (idx == 0)
+                            ::fifo_ld_fill(ptr_, fifo_.state_);
+                        v.template insert<load_elems>(idx, ::fifo_ld_pop(ptr_, fifo_.state_));
+                    });
+                }
+
+                const auto& inc = std::get<Level>(iter_desc_);
+                if      constexpr (std::is_same_v<dim_3d, std::decay_t<decltype(inc)>>) {
+                    v.template insert<load_elems>(num_loads-1, ::fifo_ld_pop_3d_byte(ptr_, fifo_.state_, inc.inc3,
+                                                                                    inc.num1, iter_state_.state_.c1, inc.inc1,
+                                                                                    inc.num2, iter_state_.state_.c2, inc.inc2));
+                }
+                else if constexpr (std::is_same_v<dim_2d, std::decay_t<decltype(inc)>>) {
+                    v.template insert<load_elems>(num_loads-1, ::fifo_ld_pop_2d_byte(ptr_, fifo_.state_, inc.inc2,
+                                                                                     inc.num1, iter_state_.state_.c1, inc.inc1));
+                }
+                else {
+                    v.template insert<load_elems>(num_loads-1, ::fifo_ld_pop_1d_byte(ptr_, fifo_.state_, inc));
+                }
+            }
+
+            return v;
+        }
+        else {
+            auto v = inner_type(*this);
+            increment();
+            return v;
+        }
+    }
+
+    __aie_inline
+    constexpr void push(const vector_type& v) requires (innermost_level)
+    {
+        constexpr unsigned native_elems = max_intrinsic_vector_elems_v<elem_type>;
+        constexpr unsigned num_stores   = std::max(1u, Elems / native_elems);
+        constexpr unsigned store_elems = Elems / num_stores;
+
+        utils::unroll_times<num_stores>([&](unsigned idx) __aie_inline {
+            ::fifo_st_push(ptr_, v.template extract<store_elems>(idx), fifo_.state_);
+        });
+
+        if constexpr(!innermost_contiguous)
+            ptr_ = st_flush(ptr_);
+    }
+
+    __aie_inline
+    constexpr void push(const accum<accum_tag, Elems>& acc, int shift = 0) requires (innermost_level)
+    {
+        push(acc.template to_vector<elem_type>(shift));
+    }
+
+    __aie_inline
+    void flush(void) requires (innermost_level)
+    {
+        ptr_ = st_flush(ptr_);
+    }
+
+    __aie_inline
+    void acquire()
+    {
+        if constexpr (AsyncIOBuffer<U>)
+        {
+            port_.port().acquire();
+            ptr_ = (ptr_type) port_.port().data();
+        }
+        return;
+    }
+
+    __aie_inline
+    void release()
+    {
+        if constexpr (AsyncIOBuffer<U>)
+        {
+            port_.port().release();
+        }
+        return;
+    }
+
+#if AIE_API_NATIVE
+    using ptr_type = pointer;
+#else
+    using ptr_type = std::conditional_t<Restrict,
+                                        pointer __restrict,
+                                        pointer>;
+#endif
+
+    __aie_inline
+    constexpr auto st_flush(auto ptr)
+    {
+        const auto& inc = std::get<Level>(iter_desc_);
+        if      constexpr (std::is_same_v<dim_3d, std::decay_t<decltype(inc)>>) {
+            ::fifo_st_flush_3d_byte(ptr, fifo_.state_, inc.inc3,
+                    inc.num1, iter_state_.state_.c1, inc.inc1,
+                    inc.num2, iter_state_.state_.c2, inc.inc2);
+        }
+        else if constexpr (std::is_same_v<dim_2d, std::decay_t<decltype(inc)>>) {
+            ::fifo_st_flush_2d_byte(ptr, fifo_.state_, inc.inc2,
+                    inc.num1, iter_state_.state_.c1, inc.inc1);
+        }
+        else if constexpr(std::is_same_v<contiguous_dim, std::decay_t<decltype(inc)>>) {
+            ::fifo_st_flush(ptr, fifo_.state_);
+        }
+        else {
+            ::fifo_st_flush_1d_byte(ptr, fifo_.state_, inc);
+        }
+        return ptr;
+    }
+
+    __aie_inline
+    constexpr void increment(void)
+    {
+        const auto& inc = std::get<Level>(iter_desc_);
+        if      constexpr (std::is_same_v<dim_3d, std::decay_t<decltype(inc)>>) {
+            ptr_ = ::add_3d_byte(ptr_, inc.inc3,
+                                       inc.num1, iter_state_.state_.c1, inc.inc1,
+                                       inc.num2, iter_state_.state_.c2, inc.inc2);
+        }
+        else if constexpr (std::is_same_v<dim_2d, std::decay_t<decltype(inc)>>) {
+            ptr_ =  ::add_2d_byte(ptr_, inc.inc2,
+                                        inc.num1, iter_state_.state_.c1, inc.inc1);
+        }
+        else if constexpr(std::is_same_v<contiguous_dim, std::decay_t<decltype(inc)>>) {
+            ptr_++;
+        }
+        else {
+            ptr_ = ::byte_incr(ptr_, inc);
+        }
+    }
+
+    // Internal constructors for creating inner streams
+    using outer_type = tbs_impl<T, Elems, Level == 0 ? 0 : Level-1, NumLevels, SlidingInner, IterDesc, ResourceType, Resource, Mode, Restrict, true, U>;
+
+    __aie_inline
+    constexpr tbs_impl(const outer_type& other) :
+        ptr_(other.ptr_), iter_desc_(other.iter_desc_)
+    {}
+
+    __aie_inline
+    constexpr tbs_impl(const outer_type& other) requires (IOBuffer<U>) :
+        ptr_(other.ptr_), iter_desc_(other.iter_desc_), port_(other.port_)
+    {}
+
+    ptr_type ptr_;
+    iter_desc_storage iter_desc_;
+    iter_state_storage iter_state_;
+    internal_fifo_state<innermost_level> fifo_; // Only required on innermost_level
+    io_buffer_storage<U> port_;
+};
+
+#endif
+
+// stream specializations
+#if __AIE_ARCH__ == 40 || __AIE_ARCH__ == 42
+template <typename T, unsigned Elems,
+          unsigned Level, unsigned NumLevels, bool SlidingInner,
+          typename IterDesc,
+          typename ResourceType, ResourceType Resource, tbs_mode Mode,
+          bool Restrict,
+          typename U>
+    requires(is_stream<U>::value && type_bits_v<T> > 2 && !utils::is_one_of_v<T, float6, mx6, mx6b, mxint8_ebs8, mxint8_ebs16, mxint8_ebs32, mxfp4, mxfp6, mxfp8>)
+struct tbs_impl<T, Elems, Level, NumLevels, SlidingInner, IterDesc, ResourceType, Resource, Mode, Restrict, false, U>
+{
+    static constexpr bool is_input        = std::is_same_v<ResourceType, aie_stream_resource_in>;
+    static constexpr bool next_sliding    = false;
+    static constexpr bool innermost_level = Level == NumLevels - 1;
+
+    using   elem_type = T;
+    using vector_type = tensor_desc_type_t<std::remove_const_t<elem_type>, Elems>;
+    using  value_type = vector_type;
+    using  inner_type = std::conditional_t<innermost_level,
+                                           vector_type,
+                                           tbs_impl<T, Elems, Level + 1, NumLevels, SlidingInner, IterDesc, ResourceType, Resource, Mode, Restrict, false, U>>;
+    using          accum_tag = detail::accum_tag_for_type<elem_type, 32>;
+
+    static_assert(( is_input && vector_type::bits() >= 512) ||
+                  (!is_input && vector_type::bits() >= 256) ||
+                  (!is_input && std::is_same_v<std::remove_const_t<elem_type>, float4> && Elems == 32),
+                  "Invalid stream access");
+
+    __aie_inline
+    constexpr tbs_impl(U *stream, const IterDesc& /*iter_desc*/) :
+        channel_(stream->channel) {}
+
+    __aie_inline
+    constexpr vector_type pop()
+    {
+        if constexpr (is_input && innermost_level) {
+            constexpr unsigned bits_per_read = [](){
+                if      constexpr (Mode == tbs_mode::weight_read)     return 1024;
+                else if constexpr (Mode == tbs_mode::activation_read) return 1024;
+                else                                                  return std::clamp(vector_type::bits(), 512u, 1024u);
+            }();
+            constexpr unsigned num_reads      = vector_type::bits() / bits_per_read;
+            constexpr unsigned elems_per_read = Elems / num_reads;
+
+            static_assert(num_reads > 0, "Unable to read vectors smaller than the stream width");
+
+            constexpr auto get_ss = []() __aie_inline {
+#if __AIE_API_PARALLEL_STREAMS__
+                constexpr auto mode = [](){
+                    if      constexpr (Mode == tbs_mode::default_mode)    return aie_stream_mode::none;
+                    else if constexpr (Mode == tbs_mode::weight_read)     return aie_stream_mode::weight;
+                    else if constexpr (Mode == tbs_mode::activation_read) return aie_stream_mode::activation;
+                    else                                                  UNREACHABLE_MSG("Invalid TBS mode");
+                }();
+
+#if __AIE_API_SMALLFP_SUPPORT__
+                if constexpr (std::is_same_v<T, float4>) {
+                    static_assert(elems_per_read == 128, "float4 stream reads are required to be 128 lane");
+                    return [](unsigned ch) __aie_inline { return ::to_v128float8(::get_ss<v128float4, Resource, mode>(ch)); };
+                }
+                else
+#endif
+                {
+                    using read_type = tensor_desc_type_t<std::remove_const_t<elem_type>, elems_per_read>;
+                    using native_read_type = typename read_type::native_type;
+
+                    return [](unsigned ch) __aie_inline { return ::get_ss<native_read_type, Resource, mode>(ch); };
+                }
+#else
+                if constexpr (Mode == tbs_mode::default_mode) {
+                    if constexpr (std::is_same_v<T,     int4> && elems_per_read == 128) return [](unsigned ch) __aie_inline { return ::get_ss_v128int4(ch);    };
+                    if constexpr (std::is_same_v<T,    uint4> && elems_per_read == 128) return [](unsigned ch) __aie_inline { return ::get_ss_v128uint4(ch);   };
+                    if constexpr (std::is_same_v<T,     int4> && elems_per_read == 256) return [](unsigned ch) __aie_inline { return ::get_ss_v256int4(ch);    };
+                    if constexpr (std::is_same_v<T,    uint4> && elems_per_read == 256) return [](unsigned ch) __aie_inline { return ::get_ss_v256uint4(ch);   };
+                    if constexpr (std::is_same_v<T,     int8> && elems_per_read ==  64) return [](unsigned ch) __aie_inline { return ::get_ss_v64int8(ch);     };
+                    if constexpr (std::is_same_v<T,    uint8> && elems_per_read ==  64) return [](unsigned ch) __aie_inline { return ::get_ss_v64uint8(ch);    };
+                    if constexpr (std::is_same_v<T,     int8> && elems_per_read == 128) return [](unsigned ch) __aie_inline { return ::get_ss_v128int8(ch);    };
+                    if constexpr (std::is_same_v<T,    uint8> && elems_per_read == 128) return [](unsigned ch) __aie_inline { return ::get_ss_v128uint8(ch);   };
+                    if constexpr (std::is_same_v<T,    int16> && elems_per_read ==  32) return [](unsigned ch) __aie_inline { return ::get_ss_v32int16(ch);    };
+                    if constexpr (std::is_same_v<T,   uint16> && elems_per_read ==  32) return [](unsigned ch) __aie_inline { return ::get_ss_v32uint16(ch);   };
+                    if constexpr (std::is_same_v<T,    int16> && elems_per_read ==  64) return [](unsigned ch) __aie_inline { return ::get_ss_v64int16(ch);    };
+                    if constexpr (std::is_same_v<T,   uint16> && elems_per_read ==  64) return [](unsigned ch) __aie_inline { return ::get_ss_v64uint16(ch);   };
+                    if constexpr (std::is_same_v<T,    int32> && elems_per_read ==  32) return [](unsigned ch) __aie_inline { return ::get_ss_v32int32(ch);    };
+                    if constexpr (std::is_same_v<T,   uint32> && elems_per_read ==  16) return [](unsigned ch) __aie_inline { return ::get_ss_v16uint32(ch);   };
+                    if constexpr (std::is_same_v<T,    int32> && elems_per_read ==  16) return [](unsigned ch) __aie_inline { return ::get_ss_v16int32(ch);    };
+                    if constexpr (std::is_same_v<T,   uint32> && elems_per_read ==  32) return [](unsigned ch) __aie_inline { return ::get_ss_v32uint32(ch);   };
+                    if constexpr (std::is_same_v<T,   float8> && elems_per_read ==  64) return [](unsigned ch) __aie_inline { return ::get_ss_v64float8(ch);   };
+                    if constexpr (std::is_same_v<T,   float8> && elems_per_read == 128) return [](unsigned ch) __aie_inline { return ::get_ss_v128float8(ch);  };
+                    if constexpr (std::is_same_v<T, bfloat16> && elems_per_read ==  32) return [](unsigned ch) __aie_inline { return ::get_ss_v32bfloat16(ch); };
+                    if constexpr (std::is_same_v<T, bfloat16> && elems_per_read ==  64) return [](unsigned ch) __aie_inline { return ::get_ss_v64bfloat16(ch); };
+                    if constexpr (std::is_same_v<T,    float> && elems_per_read ==  16) return [](unsigned ch) __aie_inline { return (v16float)::get_ss_v16int32(ch); };
+                    if constexpr (std::is_same_v<T,    float> && elems_per_read ==  32) return [](unsigned ch) __aie_inline { return (v32float)::get_ss_v32int32(ch); };
+#if __AIE_API_SMALLFP_SUPPORT__
+                    if constexpr (std::is_same_v<T,   float4> && elems_per_read == 128) return [](unsigned ch) __aie_inline { return ::to_v128float8(::get_ss_v128float4(ch));  };
+#endif
+                } else if constexpr (Mode == tbs_mode::weight_read) {
+                    if constexpr (std::is_same_v<T,     int4> && elems_per_read == 256) return [](unsigned ch) __aie_inline { return ::get_ss_v256int4_weight(ch);    };
+                    if constexpr (std::is_same_v<T,    uint4> && elems_per_read == 256) return [](unsigned ch) __aie_inline { return ::get_ss_v256uint4_weight(ch);   };
+                    if constexpr (std::is_same_v<T,     int8> && elems_per_read == 128) return [](unsigned ch) __aie_inline { return ::get_ss_v128int8_weight(ch);    };
+                    if constexpr (std::is_same_v<T,    uint8> && elems_per_read == 128) return [](unsigned ch) __aie_inline { return ::get_ss_v128uint8_weight(ch);   };
+                    if constexpr (std::is_same_v<T,   float8> && elems_per_read == 128) return [](unsigned ch) __aie_inline { return ::get_ss_v128float8_weight(ch);  };
+                    if constexpr (std::is_same_v<T, bfloat16> && elems_per_read ==  64) return [](unsigned ch) __aie_inline { return ::get_ss_v64bfloat16_weight(ch); };
+                } else if constexpr (Mode == tbs_mode::activation_read) {
+                    if constexpr (std::is_same_v<T,     int4> && elems_per_read == 256) return [](unsigned ch) __aie_inline { return ::get_ss_v256int4_activation(ch);    };
+                    if constexpr (std::is_same_v<T,    uint4> && elems_per_read == 256) return [](unsigned ch) __aie_inline { return ::get_ss_v256uint4_activation(ch);   };
+                    if constexpr (std::is_same_v<T,     int8> && elems_per_read == 128) return [](unsigned ch) __aie_inline { return ::get_ss_v128int8_activation(ch);    };
+                    if constexpr (std::is_same_v<T,    uint8> && elems_per_read == 128) return [](unsigned ch) __aie_inline { return ::get_ss_v128uint8_activation(ch);   };
+                    if constexpr (std::is_same_v<T,    int16> && elems_per_read ==  64) return [](unsigned ch) __aie_inline { return ::get_ss_v64int16_activation(ch);    };
+                    if constexpr (std::is_same_v<T,   uint16> && elems_per_read ==  64) return [](unsigned ch) __aie_inline { return ::get_ss_v64uint16_activation(ch);   };
+                    if constexpr (std::is_same_v<T,    int32> && elems_per_read ==  32) return [](unsigned ch) __aie_inline { return ::get_ss_v32int32_activation(ch);    };
+                    if constexpr (std::is_same_v<T,   uint32> && elems_per_read ==  32) return [](unsigned ch) __aie_inline { return ::get_ss_v32uint32_activation(ch);   };
+                    if constexpr (std::is_same_v<T,   float8> && elems_per_read == 128) return [](unsigned ch) __aie_inline { return ::get_ss_v128float8_activation(ch);  };
+                    if constexpr (std::is_same_v<T, bfloat16> && elems_per_read ==  64) return [](unsigned ch) __aie_inline { return ::get_ss_v64bfloat16_activation(ch); };
+                    if constexpr (std::is_same_v<T,    float> && elems_per_read ==  32) return [](unsigned ch) __aie_inline { return (v32float)::get_ss_v32int32_activation(ch); };
+                } else {
+                    UNREACHABLE_MSG("No valid stream read found");
+                }
+#endif
+            }();
+
+            vector_type v;
+
+            utils::unroll_times<num_reads>([&](unsigned idx) __aie_inline {
+                v.template insert<elems_per_read>(idx, get_ss(channel_));
+            });
+
+            return v;
+        }
+        else {
+            return inner_type(*this);
+        }
+    }
+
+    __aie_inline
+    constexpr void push(const vector_type& v, int is_last = 0) requires (!is_input && innermost_level)
+    {
+        constexpr unsigned bits_per_write  = std::clamp(vector_type::bits(), 256u, 512u);
+        constexpr unsigned num_writes      = vector_type::bits() / bits_per_write;
+        constexpr unsigned elems_per_write = vector_type::size() / num_writes;
+
+        static_assert(num_writes > 0, "Unable to write vectors smaller than the stream width");
+
+        utils::unroll_times<num_writes>([&](unsigned idx) __aie_inline {
+            ::put_ms(v.template extract<elems_per_write>(idx),
+                     (idx == num_writes - 1) ? is_last : 0);
+        });
+    }
+
+    __aie_inline
+    constexpr void push(const accum<accum_tag, Elems>& acc, int shift = 0, int is_last = 0) requires (!is_input && innermost_level)
+    {
+#if __AIE_API_SMALLFP_SUPPORT__
+        if constexpr (std::is_same_v<T, float4>) {
+            static_assert(Elems >= 32, "Unable to write vectors smaller than the stream width");
+
+#if __AIE_API_FLOAT4_64LANE_STREAM__      
+            if      constexpr (Elems == 32) { ::put_ms(::to_v32float4(acc, shift), is_last); }
+            else if constexpr (Elems == 64) { ::put_ms(::to_v64float4(acc, shift), is_last); }
+            else {
+                constexpr unsigned num_writes = Elems / 128;
+                utils::unroll_times<num_writes>([&](unsigned idx) __aie_inline {
+                    ::put_ms(::concat(::to_v64float4(acc.template extract<64>(idx + 0), shift),
+                                      ::to_v64float4(acc.template extract<64>(idx + 1), shift)),
+                             (idx == num_writes - 1) ? is_last : 0);
+                });
+            }
+#else
+            if      constexpr (Elems == 32) { ::put_ms(::to_v32float4(acc, shift), is_last); }
+            else {
+                constexpr unsigned num_writes = Elems / 32;
+                utils::unroll_times<num_writes>([&](unsigned idx) __aie_inline {
+                    ::put_ms(::to_v32float4(acc.template extract<32>(idx), shift),
+                             (idx == num_writes - 1) ? is_last : 0);
+                });
+            }
+#endif
+        }
+        else
+#endif
+        push(acc.template to_vector<elem_type>(shift));
+    }
+
+    __aie_inline
+    void acquire() { return; }
+
+    __aie_inline
+    void release() { return; }
+
+    // Internal constructors for creating inner streams
+    using outer_type = tbs_impl<T, Elems, Level == 0 ? 0 : Level-1, NumLevels, SlidingInner, IterDesc, ResourceType, Resource, Mode, Restrict, false, U>;
+
+    __aie_inline
+    constexpr tbs_impl(const outer_type& other) :
+        channel_(other.channel_) {}
+
+    unsigned channel_;
+};
+
+// Specialization for stream_with_mem_ptr
+template <typename T, unsigned Elems,
+          unsigned Level, unsigned NumLevels, bool SlidingInner,
+          typename IterDesc,
+          typename ResourceType, ResourceType Resource, tbs_mode Mode,
+          bool Restrict,
+          typename U>
+    requires(is_stream_with_mem_ptr<U>::value &&
+             std::is_same_v<ResourceType, aie_stream_resource_in> &&
+             type_bits_v<T> > 2 &&
+             !utils::is_one_of_v<T, bfp16ebs8, bfp16ebs16, mx9, mx6, mx6b, mxint8_ebs8, mxint8_ebs16, mxint8_ebs32, mxfp4, mxfp6, mxfp8, float4, float6>)
+struct tbs_impl<T, Elems, Level, NumLevels, SlidingInner, IterDesc, ResourceType, Resource, Mode, Restrict, false, U>
+{
+    static constexpr bool next_sliding    = false;
+    static constexpr bool innermost_level = Level == NumLevels - 1;
+
+    using   elem_type = T;
+    using vector_type = tensor_desc_type_t<std::remove_const_t<elem_type>, Elems>;
+    using  value_type = vector_type;
+    using  inner_type = std::conditional_t<innermost_level,
+                                           vector_type,
+                                           tbs_impl<T, Elems, Level + 1, NumLevels, SlidingInner, IterDesc, ResourceType, Resource, Mode, Restrict, false, U>>;
+    using          accum_tag = detail::accum_tag_for_type<elem_type, 32>;
+    using            pointer = value_type *;
+
+    static_assert(vector_type::bits() >= 512, "Invalid stream access");
+
+    __aie_inline
+    constexpr tbs_impl(U stream_mem, const IterDesc& /*iter_desc*/) :
+        channel_(stream_mem.stream_ptr->channel),
+        mem_ptr_(stream_mem.mem_ptr),
+        mem_ptr_init_(stream_mem.mem_ptr) {}
+
+    __aie_inline
+    constexpr vector_type pop()
+    {
+        if constexpr (innermost_level) {
+            constexpr unsigned bits_per_read = [](){
+                if      constexpr (Mode == tbs_mode::weight_read)     return 1024;
+                else if constexpr (Mode == tbs_mode::activation_read) return 1024;
+                else                                                  return std::clamp(vector_type::bits(), 512u, 1024u);
+            }();
+            constexpr unsigned num_reads      = vector_type::bits() / bits_per_read;
+            constexpr unsigned elems_per_read = Elems / num_reads;
+
+            static_assert(num_reads > 0, "Unable to read vectors smaller than the stream width");
+
+            constexpr auto mode = [](){
+                if      constexpr (Mode == tbs_mode::default_mode)    return aie_stream_mode::none;
+                else if constexpr (Mode == tbs_mode::weight_read)     return aie_stream_mode::weight;
+                else if constexpr (Mode == tbs_mode::activation_read) return aie_stream_mode::activation;
+                else                                                  UNREACHABLE_MSG("Invalid TBS mode");
+            }();
+
+            constexpr auto get_ss = []() __aie_inline {
+                using read_type = tensor_desc_type_t<std::remove_const_t<elem_type>, elems_per_read>;
+                using native_read_type = typename read_type::native_type;
+
+                return [](unsigned ch) __aie_inline { return ::get_ss<native_read_type, Resource, mode>(ch); };
+            }();
+
+            vector_type v;
+
+            utils::unroll_times<num_reads>([&](unsigned idx) __aie_inline {
+                v.template insert<elems_per_read>(idx, get_ss(channel_));
+            });
+
+            // Write the vector to memory and advance the pointer
+            v.store(mem_ptr_);
+            increment();
+
+            return v;
+        }
+        else {
+            return inner_type(*this);
+        }
+    }
+
+    __aie_inline
+    void acquire()
+    {
+        // reset the pointer to the initial position
+        mem_ptr_ = (T*) mem_ptr_init_;
+        return;
+    }
+
+    __aie_inline
+    void release() { return; }
+
+    __aie_inline
+    constexpr void increment(void)
+    {
+        mem_ptr_ += Elems;
+    }
+
+    // Internal constructors for creating inner streams
+    using outer_type = tbs_impl<T, Elems, Level == 0 ? 0 : Level-1, NumLevels, SlidingInner, IterDesc, ResourceType, Resource, Mode, Restrict, false, U>;
+
+    __aie_inline
+    constexpr tbs_impl(const outer_type& other) :
+        channel_(other.channel_),
+        mem_ptr_(other.mem_ptr_),
+        mem_ptr_init_(other.mem_ptr_init_) {}
+
+    unsigned channel_;
+    T* mem_ptr_;
+    const T* mem_ptr_init_;
+};
+
+template <typename T, unsigned Elems,
+          unsigned Level, unsigned NumLevels, bool SlidingInner,
+          typename IterDesc,
+          typename ResourceType, ResourceType Resource, tbs_mode Mode,
+          bool Restrict,
+          typename U>
+    requires(is_stream<U>::value && type_bits_v<T> <= 2)
+struct tbs_impl<T, Elems, Level, NumLevels, SlidingInner, IterDesc, ResourceType, Resource, Mode, Restrict, false, U>
+{
+    static constexpr unsigned native_read_elems = 128;
+
+    static constexpr bool is_input        = std::is_same_v<ResourceType, aie_stream_resource_in>;
+    static constexpr bool next_sliding    = false;
+    static constexpr bool innermost_level = Level == NumLevels - 1;
+
+    using   elem_type = T;
+    using vector_type = tensor_desc_type_t<std::remove_const_t<elem_type>, Elems>;
+    using  value_type = vector_type;
+    using  inner_type = std::conditional_t<innermost_level,
+                                           vector_type,
+                                           tbs_impl<T, Elems, Level + 1, NumLevels, SlidingInner, IterDesc, ResourceType, Resource, Mode, Restrict, false, U>>;
+
+    static_assert(Elems % native_read_elems == 0,
+                  "Invalid stream access");
+
+    __aie_inline
+    constexpr tbs_impl(U *stream, const IterDesc& /*iter_desc*/) :
+        channel_(stream->channel) { state_.pos = 0; }
+
+    __aie_inline
+    constexpr vector_type pop()
+    {
+        if constexpr (is_input && innermost_level) {
+            constexpr unsigned bits_per_read  = std::clamp(vector_type::bits(), 512u, 1024u);
+            constexpr unsigned num_reads      = vector_type::bits() / bits_per_read;
+            constexpr unsigned elems_per_read = Elems / num_reads;
+
+            static_assert(num_reads > 0, "Unable to read vectors smaller than the stream width");
+            static_assert(Mode == tbs_mode::default_mode, "Unsupported stream read mode");
+
+            constexpr auto get_ss = []() __aie_inline {
+#if __AIE_API_PARALLEL_STREAMS__
+                using read_type = tensor_desc_type_t<std::remove_const_t<elem_type>, elems_per_read>;
+                using native_read_type = typename read_type::native_type;
+
+                return [](unsigned ch) __aie_inline { return ::get_ss<native_read_type, Resource, aie_stream_mode::none>(ch); };
+#else
+                if constexpr (std::is_same_v<T,     int1> && elems_per_read == 512)  return [](unsigned ch) __aie_inline { return ::get_ss_v512int1(ch);   };
+                if constexpr (std::is_same_v<T,    uint1> && elems_per_read == 512)  return [](unsigned ch) __aie_inline { return ::get_ss_v512uint1(ch);  };
+                if constexpr (std::is_same_v<T,     int1> && elems_per_read == 1024) return [](unsigned ch) __aie_inline { return ::get_ss_v1024int1(ch);  };
+                if constexpr (std::is_same_v<T,    uint1> && elems_per_read == 1024) return [](unsigned ch) __aie_inline { return ::get_ss_v1024uint1(ch); };
+                if constexpr (std::is_same_v<T,     int2> && elems_per_read == 256)  return [](unsigned ch) __aie_inline { return ::get_ss_v256int2(ch);   };
+                if constexpr (std::is_same_v<T,    uint2> && elems_per_read == 256)  return [](unsigned ch) __aie_inline { return ::get_ss_v256uint2(ch);  };
+                if constexpr (std::is_same_v<T,     int2> && elems_per_read == 512)  return [](unsigned ch) __aie_inline { return ::get_ss_v512int2(ch);   };
+                if constexpr (std::is_same_v<T,    uint2> && elems_per_read == 512)  return [](unsigned ch) __aie_inline { return ::get_ss_v512uint2(ch);  };
+                UNREACHABLE_MSG("No valid stream read found");
+#endif
+            }();
+
+            vector_type v;
+
+            utils::unroll_times<num_reads>([&](unsigned idx) __aie_inline {
+                v.template insert<elems_per_read>(idx, get_ss(channel_));
+            });
+
+            return v;
+        }
+        else {
+            return inner_type(*this);
+        }
+    }
+
+    __aie_inline
+    constexpr void pop_to_staging(uint5_t& idx, bool sign) requires (is_input && innermost_level)
+    {
+        constexpr unsigned num_reads = Elems / native_read_elems;
+
+        using stream_read = fifo_ld_pop_ss<T, native_read_elems, Resource>;
+
+        utils::unroll_times<num_reads>([&](unsigned idx) __aie_inline {
+            stream_read::unpack_staging(channel_, state_, idx++, sign);
+        });
+    }
+
+    __aie_inline
+    void acquire() { return; }
+
+    __aie_inline
+    void release() { return; }
+
+    // Internal constructors for creating inner streams
+    using outer_type = tbs_impl<T, Elems, Level == 0 ? 0 : Level-1, NumLevels, SlidingInner, IterDesc, ResourceType, Resource, Mode, Restrict, false, U>;
+
+    __aie_inline
+    constexpr tbs_impl(const outer_type& other) :
+        channel_(other.channel_) { state_.pos = 0; }
+
+    unsigned channel_;
+    fifo_state_t state_;
+};
+
+#if __AIE_API_SMALLFP_SUPPORT__
+// stream and fifo specialization for unaligned types (float6 for now)
+template <typename T, unsigned Elems,
+          unsigned Level, unsigned NumLevels, bool SlidingInner,
+          typename IterDesc,
+          typename ResourceType, ResourceType Resource, tbs_mode Mode,
+          bool Restrict,
+          typename U>
+          requires(is_stream<U>::value && utils::is_one_of_v<T, float6>)
+struct tbs_impl<T, Elems, Level, NumLevels, SlidingInner, IterDesc, ResourceType, Resource, Mode, Restrict, false, U>
+{
+    static constexpr unsigned native_read_elems = 128;
+
+    static constexpr bool is_input        = std::is_same_v<ResourceType, aie_stream_resource_in>;
+    static constexpr bool next_sliding    = false;
+    static constexpr bool innermost_level = Level == NumLevels - 1;
+
+    using   elem_type = T;
+    using vector_type = tensor_desc_type_t<std::remove_const_t<elem_type>, Elems>;
+    using  value_type = vector_type;
+    using  inner_type = std::conditional_t<innermost_level,
+                                           vector_type,
+                                           tbs_impl<T, Elems, Level + 1, NumLevels, SlidingInner, IterDesc, ResourceType, Resource, Mode, Restrict, false, U>>;
+    using   accum_tag = detail::accum_tag_for_type<elem_type, 32>;
+
+    __aie_inline
+    constexpr tbs_impl(U *stream, const IterDesc& /*iter_desc*/) :
+        channel_(stream->channel)
+    {
+        if constexpr(is_input) {
+            state_.pos = (2 << 9); /* 1024 bit stream */
+        }
+    }
+
+    __aie_inline
+    constexpr void pop_to_staging(uint5_t& idx) requires (is_input && innermost_level && Elems == native_read_elems)
+    {
+        fifo_ld_pop_ss<T, native_read_elems, Resource>::staging(channel_, state_, idx);
+        idx++;
+    }
+
+    __aie_inline
+    constexpr vector_type pop()
+    {
+        if constexpr (is_input && innermost_level) {
+            constexpr unsigned num_reads = Elems / native_read_elems;
+            constexpr unsigned elems_per_read = Elems / num_reads;
+
+            static_assert(num_reads > 0, "Unable to read vectors smaller than the stream width");
+
+            using stream_read = fifo_ld_pop_ss<T, native_read_elems, Resource>;
+
+            vector_type v;
+
+            utils::unroll_times<num_reads>([&](unsigned idx) __aie_inline {
+                v.template insert<elems_per_read>(idx, stream_read::read(channel_, state_));
+            });
+
+            return v;
+        }
+        else {
+            return inner_type(*this);
+        }
+    }
+
+    __aie_inline
+    constexpr void push(const accum<accum_tag, Elems>& acc, int shift = 0, int is_last = 0) requires (!is_input && innermost_level)
+    {
+        static_assert(Elems >= 32, "Unable to write vectors smaller than the stream width");
+
+        if constexpr (Elems == 32) { ::put_ms(::to_v32float6(acc, shift), is_last); }
+        else {
+            constexpr unsigned num_writes = Elems / 32;
+            utils::unroll_times<num_writes>([&](unsigned idx) __aie_inline {
+                ::put_ms(::to_v32float6(acc.template extract<32>(idx), shift),
+                         (idx == num_writes - 1) ? is_last : 0);
+            });
+        }
+    }
+
+    __aie_inline
+    void acquire() { return; }
+
+    __aie_inline
+    void release() { return; }
+
+    // Internal constructors for creating inner streams
+    using outer_type = tbs_impl<T, Elems, Level == 0 ? 0 : Level-1, NumLevels, SlidingInner, IterDesc, ResourceType, Resource, Mode, Restrict, false, U>;
+
+    __aie_inline
+    constexpr tbs_impl(const outer_type& other) :
+        channel_(other.channel_)
+    {
+        if constexpr(is_input) {
+            state_.pos = (2 << 9); /* 1024 bit stream */
+        }
+    }
+
+    unsigned channel_;
+    fifo_state_t state_;
+};
+#endif
+
+#if __AIE_API_MX6_SUPPORT__ || __AIE_API_MXINT_SUPPORT__ || __AIE_API_MXFP_SUPPORT__
+template <typename T, unsigned Elems,
+          unsigned Level, unsigned NumLevels, bool SlidingInner,
+          typename IterDesc,
+          typename ResourceType, ResourceType Resource, tbs_mode Mode,
+          bool Restrict,
+          typename U>
+    requires(is_stream<U>::value && (
+             utils::is_one_of_v<T, mx6, mx6b> ||
+             utils::is_one_of_v<T, mxint8_ebs8, mxint8_ebs16, mxint8_ebs32> ||
+             utils::is_one_of_v<T, mxfp4, mxfp6, mxfp8>
+             ))
+struct tbs_impl<T, Elems, Level, NumLevels, SlidingInner, IterDesc, ResourceType, Resource, Mode, Restrict, false, U>
+{
+    static constexpr bool is_input        = std::is_same_v<ResourceType, aie_stream_resource_in>;
+    static constexpr bool next_sliding    = false;
+    static constexpr bool innermost_level = Level == NumLevels - 1;
+
+    using   elem_type = T;
+    using vector_type = tensor_desc_type_t<std::remove_const_t<elem_type>, Elems>;
+    using  value_type = vector_type;
+    using  inner_type = std::conditional_t<innermost_level,
+                                           vector_type,
+                                           tbs_impl<T, Elems, Level + 1, NumLevels, SlidingInner, IterDesc, ResourceType, Resource, Mode, Restrict, false, U>>;
+    using   accum_tag = detail::accum_tag_for_type<elem_type, 32>;
+
+    static constexpr unsigned fill_freq = block_vector_fill_frequency_v<elem_type>;
+
+    __aie_inline
+    constexpr tbs_impl(U *stream, const IterDesc& /*iter_desc*/) :
+        channel_(stream->channel)
+    {
+        if constexpr(is_input && innermost_level) {
+            fifo_.state_.pos = (2 << 9); /* 1024 bit stream */
+        }
+    }
+
+    __aie_inline
+    constexpr vector_type pop()
+    {
+        if constexpr (is_input && innermost_level) {
+            static_assert(Elems >= native_block_vector_length_v<T>);
+
+            constexpr unsigned elems_per_read = native_block_vector_length_v<T>;
+            constexpr unsigned num_reads = Elems / elems_per_read;
+
+            using stream_read = fifo_ld_pop_ss<T, native_block_vector_length_v<T>, Resource>;
+
+            vector_type v;
+
+            utils::unroll_times<num_reads>([&](unsigned idx) __aie_inline {
+                if (!chess_manifest(fifo_.load_count_ != 0))
+                    fill_fifo(channel_, fifo_.state_);
+
+                if constexpr (fill_freq == 0) fifo_.load_count_ = 1u;
+                else                          fifo_.load_count_ = (fifo_.load_count_ + 1u) % fill_freq;
+
+                v.template insert<elems_per_read>(idx, stream_read::read(channel_, fifo_.state_));
+            });
+
+            return v;
+        }
+        else {
+            return inner_type(*this);
+        }
+    }
+
+    __aie_inline
+    constexpr void pop_to_staging(uint5_t& idx) requires (innermost_level)
+    {
+        static_assert(Elems == native_block_vector_length_v<T>);
+
+        if (!chess_manifest(fifo_.load_count_ != 0))
+            fill_fifo(channel_, fifo_.state_);
+
+        if constexpr (fill_freq == 0) fifo_.load_count_ = 1u;
+        else                          fifo_.load_count_ = (fifo_.load_count_ + 1u) % fill_freq;
+
+        fifo_ld_pop_ss<T, native_block_vector_length_v<T>, Resource>::staging(channel_, fifo_.state_, idx);
+        idx++;
+    }
+
+    __aie_inline
+    constexpr void push(const vector_type& v, int is_last)
+        requires (!is_input && innermost_level && utils::is_one_of_v<T, mx6, mx6b, mxfp4, mxfp6, mxfp8>)
+    {
+        constexpr unsigned max_write_size = utils::is_one_of_v<T, mx6, mx6b> ? 64 : 32;
+        if constexpr (Elems <= max_write_size) {
+            ::put_ms(v, is_last);
+        }
+        else {
+            constexpr unsigned num_writes = Elems / max_write_size;
+            utils::unroll_times<num_writes>([&](unsigned idx) __aie_inline {
+                ::put_ms(v.template extract<max_write_size>(idx),
+                         (idx == num_writes - 1) ? is_last : 0);
+            });
+        }
+    }
+
+    __aie_inline
+    constexpr void push(const accum<accum_tag, Elems>& acc, int shift = 0, int is_last = 0)
+        requires (!is_input && innermost_level && utils::is_one_of_v<T, mxfp4, mxfp6, mxfp8,
+                                                                        mxint8_ebs8, mxint8_ebs16, mxint8_ebs32>)
+    {
+        static_assert(Elems >= 32, "Unable to write vectors smaller than the stream width");
+
+        REQUIRES_MSG(shift == 0, "Shift unsupported for accum-to-block_vector stream write");
+
+        auto put_fn = [](auto acc, bool is_last) __aie_inline {
+#if __AIE_ARCH__ == 42
+            if      constexpr (std::is_same_v<T, mxint8_ebs8>)  ::put_ms_v32mxint8_ebs8(acc, is_last);
+            else if constexpr (std::is_same_v<T, mxint8_ebs16>) ::put_ms_v32mxint8_ebs16(acc, is_last);
+            else if constexpr (std::is_same_v<T, mxint8_ebs32>) ::put_ms_v32mxint8_ebs32(acc, is_last);
+            else if constexpr (std::is_same_v<T, mxfp4>)        ::put_ms_v32mxfp4(acc, is_last);
+            else if constexpr (std::is_same_v<T, mxfp6>)        ::put_ms_v32mxfp6(acc, is_last);
+            else if constexpr (std::is_same_v<T, mxfp8>)        ::put_ms_v32mxfp8(acc, is_last);
+            else { UNREACHABLE_MSG("No valid stream write found"); }
+#endif
+        };
+
+        if constexpr (Elems == 32) {
+            put_fn(acc, is_last);
+        }
+        else {
+            constexpr unsigned num_writes = Elems / 32;
+            utils::unroll_times<num_writes>([&](unsigned idx) __aie_inline {
+                put_fn(acc.template extract<32>(idx),
+                       (idx == num_writes - 1) ? is_last : 0);
+            });
+        }
+    }
+
+    __aie_inline
+    void acquire() { return; }
+
+    __aie_inline
+    void release() { return; }
+
+    // Internal constructors for creating inner streams
+    using outer_type = tbs_impl<T, Elems, Level == 0 ? 0 : Level-1, NumLevels, SlidingInner, IterDesc, ResourceType, Resource, Mode, Restrict, false, U>;
+
+    __aie_inline
+    constexpr tbs_impl(const outer_type& other) :
+        channel_(other.channel_)
+    {
+        if constexpr(is_input && innermost_level) {
+            fifo_.state_.pos = (2 << 9); /* 1024 bit stream */
+        }
+    }
+
+private:
+    __aie_inline
+    static constexpr void fill_fifo(unsigned channel, fifo_state_t& state)
+    {
+#if __AIE_API_PARALLEL_FIFO_STREAMS__
+        if constexpr (Resource == aie_stream_resource_in::a) {
+            ::fifo_ld_fill_ss_rsrca(channel, state);
+        } else if constexpr (Resource == aie_stream_resource_in::b) {
+            ::fifo_ld_fill_ss_rsrcb(channel, state);
+        } else {
+            ::fifo_ld_fill_ss(channel, state);
+        }
+#else
+        ::fifo_ld_fill_ss(channel, state);
+#endif
+    }
+
+    unsigned channel_;
+    internal_fifo_state<innermost_level> fifo_;
+};
+#endif
+
+template <typename T> struct is_stream_based_tbs : std::false_type {};
+
+template <typename T, unsigned Elems,
+          unsigned Level, unsigned NumLevels, bool SlidingInner,
+          typename IterDesc,
+          typename ResourceType, ResourceType Resource, tbs_mode Mode,
+          bool Restrict, bool Unaligned,
+          typename U>
+struct is_stream_based_tbs<tbs_impl<T, Elems, Level, NumLevels, SlidingInner, IterDesc, ResourceType, Resource, Mode, Restrict, Unaligned, U>>
+{
+    static constexpr bool value = is_stream<U>::value;
+};
+
+template <typename T>
+static constexpr bool is_stream_based_tbs_v = is_stream_based_tbs<T>::value;
+#endif
+
 // general tbs interface class
 template <typename T, unsigned Elems,
           unsigned Level, unsigned NumLevels, bool SlidingInner,
@@ -858,6 +2210,12 @@ struct tbs : private tbs_impl<T, Elems, Level, NumLevels, SlidingInner, IterDesc
             using next_type = tbs<T, Elems, Level + 1, NumLevels, SlidingInner, IterDesc, Layout, ResourceType, Resource, Mode, Restrict, Unaligned, U>;
             return next_type{base_type::pop()};
         }
+    }
+
+    __aie_inline
+    auto pop_to_staging(uint5_t& idx) requires requires (uint5_t& x) { base_type::pop_to_staging(x); }
+    {
+        return base_type::pop_to_staging(idx);
     }
 
     __aie_inline
@@ -942,6 +2300,40 @@ auto make_tensor_buffer_stream(T&& src, const Desc& desc)
     }
 }
 
+#if __AIE_ARCH__ == 40 || __AIE_ARCH__ == 42
+// Version for stream_with_mem_ptr
+template <typename ResourceType,
+          ResourceType Resource,
+          tbs_mode Mode,
+          bool Restrict = false,
+          typename StreamType,
+          typename MemType,
+          typename Desc>
+auto make_tensor_buffer_stream(StreamType* stream_ptr, MemType* mem_ptr, const Desc& desc)
+{
+    using                    elem_type = typename Desc::type;
+    constexpr unsigned           elems = Desc::elems;
+    constexpr unsigned      init_level = 0;
+    constexpr unsigned      num_levels = Desc::num_levels;
+    constexpr bool     has_sliding_dim = Desc::has_innermost_sliding_dim;
+    constexpr data_layout       layout = Desc::layout;
+    constexpr bool           unaligned = false;
+
+    using                  iter_desc_t = typename Desc::tensor_iteration_descriptor;
+
+    static_assert(std::is_same_v<ResourceType, aie_stream_resource_in>,
+                  "stream_with_mem_ptr only supports input streams");
+    static_assert(!has_sliding_dim, "stream_with_mem_ptr does not support sliding windows");
+
+    using U = stream_with_mem_ptr<StreamType, elem_type>;
+    U stream_mem{stream_ptr, mem_ptr};
+
+    return tbs<elem_type, elems,
+               init_level, num_levels, has_sliding_dim, iter_desc_t, layout,
+               ResourceType, Resource, Mode, Restrict, unaligned, U>(stream_mem, desc.it_desc_);
+}
+#endif
+
 template <size_t Stride>
 struct iterator_stride
 {
@@ -980,6 +2372,11 @@ struct random_circular_iterator_storage;
 #include "aie2p/array_helpers.hpp"
 
 #elif __AIE_ARCH__ == 22
+
+#include "aie2/array_helpers.hpp"
+#include "aie2p/array_helpers.hpp"
+
+#elif __AIE_ARCH__ == 40 || __AIE_ARCH__ == 41 || __AIE_ARCH__ == 42
 
 #include "aie2/array_helpers.hpp"
 #include "aie2p/array_helpers.hpp"

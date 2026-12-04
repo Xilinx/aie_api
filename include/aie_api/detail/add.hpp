@@ -320,6 +320,12 @@ using sub_accum_vector = add_sub_accum_vector_bits<AccumBits, type_bits_v<T>, T,
 #include "aie2p/add_accum.hpp"
 #include "aie2/add_reduce.hpp"
 
+#elif __AIE_ARCH__ == 40 || __AIE_ARCH__ == 41 || __AIE_ARCH__ == 42
+
+#include "aie2/add.hpp"
+#include "aie4/add_accum.hpp"
+#include "aie2/add_reduce.hpp"
+
 #endif
 
 #endif

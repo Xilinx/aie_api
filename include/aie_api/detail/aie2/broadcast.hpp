@@ -37,6 +37,13 @@ struct native_broadcast<8, T, Elems>
     __aie_inline
     static auto run(T2 a)
     {
+#if __AIE_API_1024B_VECTOR_BACKEND__
+        if constexpr (vector_type::bits() >= 1024) {
+            using type = native_vector_from_bits_t<T, 1024>;
+            return (type)::broadcast_to_v128int8(__builtin_bit_cast(int8, a));
+        }
+        else
+#endif
         {
             using type = native_vector_from_bits_t<T, 512>;
             return (type)::broadcast_to_v64int8(__builtin_bit_cast(int8, a));
@@ -61,6 +68,13 @@ struct native_broadcast<8, T, Elems>
     __aie_inline
     static auto run_zeros()
     {
+#if __AIE_API_1024B_VECTOR_BACKEND__
+        if constexpr (vector_type::bits() >= 1024) {
+            using type = native_vector_from_bits_t<T, 1024>;
+            return (type)::broadcast_zero_to_v128int8();
+        }
+        else
+#endif
         {
             using type = native_vector_from_bits_t<T, 512>;
             return (type)::broadcast_zero_to_v64int8();
@@ -78,6 +92,13 @@ struct native_broadcast<16, T, Elems>
     __aie_inline
     static auto run(T2 a)
     {
+#if __AIE_API_1024B_VECTOR_BACKEND__
+        if constexpr (vector_type::bits() >= 1024) {
+            using type = native_vector_from_bits_t<T, 1024>;
+            return (type)::broadcast_to_v64int16(__builtin_bit_cast(int16, a));
+        }
+        else
+#endif
         {
             using type = native_vector_from_bits_t<T, 512>;
         //FIXME: Temporary workaround for CR-1230990
@@ -105,6 +126,13 @@ struct native_broadcast<16, T, Elems>
     __aie_inline
     static auto run_zeros()
     {
+#if __AIE_API_1024B_VECTOR_BACKEND__
+        if constexpr (vector_type::bits() >= 1024) {
+            using type = native_vector_from_bits_t<T, 1024>;
+            return (type)::broadcast_zero_to_v64int16();
+        }
+        else
+#endif
         {
             using type = native_vector_from_bits_t<T, 512>;
         //FIXME: Temporary workaround for CR-1230990
@@ -125,6 +153,13 @@ struct native_broadcast<32, T, Elems>
     __aie_inline
     static auto run(T2 a)
     {
+#if __AIE_API_1024B_VECTOR_BACKEND__
+        if constexpr (vector_type::bits() >= 1024) {
+            using type = native_vector_from_bits_t<T, 1024>;
+            return (type)::broadcast_to_v32int32(__builtin_bit_cast(int32, a));
+        }
+        else
+#endif
         {
             using type = native_vector_from_bits_t<T, 512>;
             return (type)::broadcast_to_v16int32(__builtin_bit_cast(int32, a));
@@ -149,6 +184,13 @@ struct native_broadcast<32, T, Elems>
     __aie_inline
     static auto run_zeros()
     {
+#if __AIE_API_1024B_VECTOR_BACKEND__
+        if constexpr (vector_type::bits() >= 1024) {
+            using type = native_vector_from_bits_t<T, 1024>;
+            return (type)::broadcast_zero_to_v32int32();
+        }
+        else
+#endif
         {
             using type = native_vector_from_bits_t<T, 512>;
             return (type)::broadcast_zero_to_v16int32();
@@ -167,18 +209,25 @@ struct native_broadcast<64, T, Elems>
     static auto run(T2 a)
     {
 #if !__AIE_API_COMPLEX_VECTOR_SUPPORT__
-        // AIE2 64bit broadcast takes 'unsigned long long' as argument, AIE2p and later take v2int32
-#   if __AIE_ARCH__ == 20
+#   if __AIE_API_BROADCAST_V2INT32__
+        using bcast_arg_t = v2int32;
+#   elif __AIE_ARCH__ == 20
         using bcast_arg_t = unsigned long long;
 #   else
         using bcast_arg_t = v2int32;
 #   endif
         auto bcast_512  = [](bcast_arg_t i) __aie_inline { return ::broadcast_to_v16int32(i); };
+#   if __AIE_API_1024B_VECTOR_BACKEND__
+        auto bcast_1024 = [](bcast_arg_t i) __aie_inline { return ::broadcast_to_v32int32(i); };
+#   endif
 #else
         // Casting from cint32 to v2int32/mask64 produces redundant copies that are not optimized correctly by the
         // compiler, so stick to cint32 for now.
         using bcast_arg_t = cint32;
         auto bcast_512  = [](bcast_arg_t i) __aie_inline { return ::broadcast_to_v8cint32(i); };
+#   if __AIE_API_1024B_VECTOR_BACKEND__
+        auto bcast_1024 = [](bcast_arg_t i) __aie_inline { return ::broadcast_to_v16cint32(i); };
+#   endif
 #endif
 
         bcast_arg_t value;
@@ -186,6 +235,13 @@ struct native_broadcast<64, T, Elems>
             value = a;
         else
             value = __builtin_bit_cast(bcast_arg_t, a);
+#if __AIE_API_1024B_VECTOR_BACKEND__
+        if constexpr (vector_type::bits() >= 1024) {
+            using type = native_vector_from_bits_t<T, 1024>;
+            return (type)bcast_1024(value);
+        }
+        else
+#endif
         {
             using type = native_vector_from_bits_t<T, 512>;
             return (type)bcast_512(value);
@@ -205,20 +261,32 @@ struct native_broadcast<64, T, Elems>
             w[y] = w[y] | unsigned(__builtin_bit_cast(input_t, a[y * elems_per_word + x])) << type_bits_v<T2> * x;
         });
 
-        // set_u64/set_uint64 intrinsics are not portable across architectures
+#if __AIE_API_BROADCAST_V2INT32__
         alignas(v2int32) unsigned long long v;
-#if __AIE_ARCH__ == 20
-        v = ::set_u64(0, w[0]);
-#else
         v = ::set_uint64(0, w[0]);
-#endif
         v = ::insert(v, 1, w[1]);
+#elif __AIE_ARCH__ == 20
+        alignas(v2int32) unsigned long long v;
+        v = ::set_u64(0, w[0]);
+        v = ::insert(v, 1, w[1]);
+#else
+        alignas(v2int32) unsigned long long v;
+        v = ::set_uint64(0, w[0]);
+        v = ::insert(v, 1, w[1]);
+#endif
 
         return run(v);
     }
 
     static auto run_zeros()
     {
+#if __AIE_API_1024B_VECTOR_BACKEND__
+        if constexpr (vector_type::bits() >= 1024) {
+            using type = native_vector_from_bits_t<T, 1024>;
+            return (type)::broadcast_zero_to_v32int32();
+        }
+        else
+#endif
         {
             using type = native_vector_from_bits_t<T, 512>;
             return (type)::broadcast_zero_to_v16int32();
@@ -393,7 +461,13 @@ struct zeros_bits_common_impl
     __aie_inline
     static vector_type run()
     {
+#if __AIE_ARCH__ == 40 || __AIE_ARCH__ == 42
+        //FIXME: Missing intrinsics - CRVO-10937
+        constexpr unsigned native_zeros_elems = TypeBits == 64 ? max_intrinsic_vector_elems<T>::value / 2
+                                                               : max_intrinsic_vector_elems<T>::value;
+#else
         constexpr unsigned native_zeros_elems = max_intrinsic_vector_elems<T>::value;
+#endif
         using native_zeros_type = zeros_bits_impl<TypeBits, T, native_zeros_elems>;
 
         vector_type ret;
@@ -450,6 +524,14 @@ struct zeros_acc_bits_impl
         else if constexpr (AccumBits <= 64) {
             if constexpr (Class == AccumClass::Int)  return []() { return ::broadcast_zero_to_v16acc64();    };
             if constexpr (Class == AccumClass::CInt) return []() { return ::broadcast_zero_to_v8cacc64();    };
+        }
+#elif __AIE_ARCH__ == 40 || __AIE_ARCH__ == 41 || __AIE_ARCH__ == 42
+        if constexpr (AccumBits == 32) {
+            if constexpr (Class == AccumClass::Int)  return []() { return ::broadcast_zero_to_v16acc32();    };
+            if constexpr (Class == AccumClass::FP)   return []() { return ::broadcast_zero_to_v32accfloat(); };
+        }
+        else if constexpr (AccumBits <= 64) {
+            if constexpr (Class == AccumClass::Int)  return []() { return ::broadcast_zero_to_v8acc64();    };
         }
 #else
         if constexpr (AccumBits == 32) {

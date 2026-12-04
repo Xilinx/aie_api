@@ -231,6 +231,49 @@ template <unsigned Elems> struct neg_acc_bits_impl<32, caccfloat, Elems> : publi
 template <unsigned Elems> struct neg_acc_bits_impl<32, caccfloat, Elems> : public neg_acc_common_impl<32, caccfloat, Elems,  8> {};
 #endif
 #endif
+#elif __AIE_ARCH__ == 40 || __AIE_ARCH__ == 42
+template <unsigned Elems> struct neg_acc_bits_impl<32,     acc32, Elems> : public neg_acc_common_impl<32,     acc32, Elems, 32> {};
+template <unsigned Elems> struct neg_acc_bits_impl<64,     acc64, Elems> : public neg_acc_common_impl<64,     acc64, Elems, 16> {};
+
+#if __AIE_API_COMPLEX_VECTOR_SUPPORT__
+template <unsigned Elems> struct neg_acc_bits_impl<64,    cacc64, Elems>
+{
+    using accum_type = accum<cacc64, Elems>;
+
+    static accum_type run(const accum_type &acc)
+    {
+        return neg_acc_bits_impl<64, acc64, 2 * Elems>::run(acc.template cast_to<acc64>()).template cast_to<cacc64>();
+    }
+};
+#endif
+
+//FIXME: Replace with common impl when ::neg(accfloat) is available
+template <unsigned Elems> struct neg_acc_bits_impl<32,  accfloat, Elems>
+{
+    using accum_type = accum<accfloat, Elems>;
+    static constexpr unsigned native_elems = 32;
+
+    static accum_type run(const accum_type &acc)
+    {
+        accum_type ret;
+
+        using native_neg_acc_type = neg_acc_bits_impl<32, accfloat, 32>;
+
+        if constexpr (Elems < native_elems) {
+            ret = native_neg_acc_type::run(acc.template grow<native_elems>()).template extract<Elems>(0);
+        }
+        else {
+            accum<accfloat, native_elems> zero = ::broadcast_zero_to_v32accfloat();
+
+            utils::unroll_times<Elems / native_elems>([&](auto idx){
+                ret.insert(idx, ::sub(zero, acc.template extract<native_elems>(idx)));
+            });
+        }
+
+        return ret;
+    }
+};
+
 #endif
 
 }

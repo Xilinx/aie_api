@@ -97,10 +97,11 @@ constexpr auto begin_circular(adf::io_buffer<T, Dir, Config> &port)
 {
     if constexpr (Config::dims_type::inherited() || Config::_margin == adf::inherited_margin) {
         return circular_iterator<T, aie::dynamic_extent, Resource>
-            (port.data(), port.base(), port.size_incl_margin());
+            (port.data(), port.base(), port.circular_wrap_extent());
     }
     else {
-        constexpr unsigned sizeInclMargin = Config::dims_type::size() + Config::_margin;
+        constexpr unsigned sizeInclMargin =
+            (Config::_rotating ? 2 : 1) * Config::dims_type::size() + Config::_margin;
         return circular_iterator<T, sizeInclMargin, Resource>
             (port.data(), port.base());
     }
@@ -123,10 +124,11 @@ constexpr auto begin_circular(const adf::io_buffer<T, Dir, Config> &port)
 {
     if constexpr (Config::dims_type::inherited() || Config::_margin == adf::inherited_margin) {
         return const_circular_iterator<T, aie::dynamic_extent, Resource>
-            (port.data(), port.base(), port.size_incl_margin());
+            (port.data(), port.base(), port.circular_wrap_extent());
     }
     else {
-        constexpr unsigned sizeInclMargin = Config::dims_type::size() + Config::_margin;
+        constexpr unsigned sizeInclMargin =
+            (Config::_rotating ? 2 : 1) * Config::dims_type::size() + Config::_margin;
         return const_circular_iterator<T, sizeInclMargin, Resource>
             (port.data(), port.base());
     }
@@ -168,10 +170,11 @@ constexpr auto begin_random_circular(adf::io_buffer<T, Dir, Config> &port)
 {
     if constexpr (Config::dims_type::inherited() || Config::_margin == adf::inherited_margin) {
         return detail::random_circular_iterator<T, aie::dynamic_extent, 1, Resource>
-            (port.data(), port.base(), port.size_incl_margin());
+            (port.data(), port.base(), port.circular_wrap_extent());
     }
     else {
-        constexpr unsigned sizeInclMargin = Config::dims_type::size() + Config::_margin;
+        constexpr unsigned sizeInclMargin =
+            (Config::_rotating ? 2 : 1) * Config::dims_type::size() + Config::_margin;
         return detail::random_circular_iterator<T, sizeInclMargin, 1, Resource>
             (port.data(), port.base());
     }
@@ -195,10 +198,11 @@ constexpr auto begin_random_circular(const adf::io_buffer<T, Dir, Config> &port)
 {
     if constexpr (Config::dims_type::inherited() || Config::_margin == adf::inherited_margin) {
         return const_random_circular_iterator<T, aie::dynamic_extent, Resource>
-            (port.data(), port.base(), port.size_incl_margin());
+            (port.data(), port.base(), port.circular_wrap_extent());
     }
     else {
-        constexpr unsigned sizeInclMargin = Config::dims_type::size() + Config::_margin;
+        constexpr unsigned sizeInclMargin =
+            (Config::_rotating ? 2 : 1) * Config::dims_type::size() + Config::_margin;
         return const_random_circular_iterator<T, sizeInclMargin, Resource>
             (port.data(), port.base());
     }
@@ -372,10 +376,11 @@ constexpr auto begin_vector_circular(adf::io_buffer<T, Dir, Config> &port)
 {
     if constexpr (Config::dims_type::inherited() || Config::_margin == adf::inherited_margin) {
         return aie::vector_circular_iterator
-            <T, Elems, aie::dynamic_extent, Resource>(port.data(), port.base(), port.size_incl_margin());
+            <T, Elems, aie::dynamic_extent, Resource>(port.data(), port.base(), port.circular_wrap_extent());
     }
     else {
-        constexpr unsigned sizeInclMargin = Config::dims_type::size() + Config::_margin;
+        constexpr unsigned sizeInclMargin =
+            (Config::_rotating ? 2 : 1) * Config::dims_type::size() + Config::_margin;
         return aie::vector_circular_iterator
             <T, Elems, sizeInclMargin, Resource>(port.data(), port.base());
     }
@@ -400,10 +405,11 @@ constexpr auto begin_vector_circular(const adf::io_buffer<T, Dir, Config> &port)
 {
     if constexpr (Config::dims_type::inherited() || Config::_margin == adf::inherited_margin) {
         return aie::const_vector_circular_iterator
-            <T, Elems, aie::dynamic_extent, Resource>(port.data(), port.base(), port.size_incl_margin());
+            <T, Elems, aie::dynamic_extent, Resource>(port.data(), port.base(), port.circular_wrap_extent());
     }
     else {
-        constexpr unsigned sizeInclMargin = Config::dims_type::size() + Config::_margin;
+        constexpr unsigned sizeInclMargin =
+            (Config::_rotating ? 2 : 1) * Config::dims_type::size() + Config::_margin;
         return aie::const_vector_circular_iterator
             <T, Elems, sizeInclMargin, Resource>(port.data(), port.base());
     }
@@ -448,10 +454,11 @@ constexpr auto begin_vector_random_circular(adf::io_buffer<T, Dir, Config> &port
 {
     if constexpr (Config::dims_type::inherited() || Config::_margin == adf::inherited_margin) {
         return aie::detail::vector_random_circular_iterator
-            <T, Elems, aie::dynamic_extent, 1, Resource>(port.data(), port.base(), port.size_incl_margin());
+            <T, Elems, aie::dynamic_extent, 1, Resource>(port.data(), port.base(), port.circular_wrap_extent());
     }
     else {
-        constexpr unsigned sizeInclMargin = Config::dims_type::size() + Config::_margin;
+        constexpr unsigned sizeInclMargin =
+            (Config::_rotating ? 2 : 1) * Config::dims_type::size() + Config::_margin;
         return aie::detail::vector_random_circular_iterator
             <T, Elems, sizeInclMargin, 1, Resource>(port.data(), port.base());
     }
@@ -476,10 +483,11 @@ constexpr auto begin_vector_random_circular(const adf::io_buffer<T, Dir, Config>
 {
     if constexpr (Config::dims_type::inherited() || Config::_margin == adf::inherited_margin) {
         return aie::const_vector_random_circular_iterator
-            <T, Elems, aie::dynamic_extent, Resource>(port.data(), port.base(), port.size_incl_margin());
+            <T, Elems, aie::dynamic_extent, Resource>(port.data(), port.base(), port.circular_wrap_extent());
     }
     else {
-        constexpr unsigned sizeInclMargin = Config::dims_type::size() + Config::_margin;
+        constexpr unsigned sizeInclMargin =
+            (Config::_rotating ? 2 : 1) * Config::dims_type::size() + Config::_margin;
         return aie::const_vector_random_circular_iterator
             <T, Elems, sizeInclMargin, Resource>(port.data(), port.base());
     }

@@ -147,6 +147,78 @@ struct conj_bits_impl<TypeBits, cbfloat16, Elems>
 
 #endif
 
+#elif __AIE_ARCH__ == 40 || __AIE_ARCH__ == 41 || __AIE_ARCH__ == 42
+
+#if __AIE_API_COMPLEX_FP32_EMULATION__
+
+template <unsigned TypeBits, unsigned Elems>
+struct conj_bits_impl<TypeBits, cfloat, Elems>
+{
+    using           T = cfloat;
+    using vector_type = vector<T, Elems>;
+    using component_type = utils::get_complex_component_type_t<T>;
+
+    static vector_type run(const vector_type &v)
+    {
+        // Create a vector with a special value to flip the sign of the imag part using bxor
+        //
+        // Example:
+        //   input                   [a1 + b1i, a2 + b2i, ... aN + bNi]
+        //   xor_neg                  0    -    0    -        0    -
+        constexpr unsigned elems_per_vector = 8;
+        constexpr unsigned num_it           = Elems < elems_per_vector? 1 : Elems / elems_per_vector;
+
+        vector<T, elems_per_vector> xor_neg = broadcast<cint32, elems_per_vector>::run(cint32(0, 1u << 31)).template cast_to<T>();
+
+        vector_type ret;
+
+        utils::unroll_times<num_it>([&](auto idx) __aie_inline {
+            vector<T, elems_per_vector> tmp = ::bxor(v.template grow_extract<elems_per_vector>(idx), xor_neg);
+
+            ret.insert(idx, tmp.template cast_to<T>().template extract<(Elems < elems_per_vector)? Elems : elems_per_vector>(0));
+        });
+
+        return ret;
+    }
+};
+
+#endif
+
+#if __AIE_API_CBF16_SUPPORT__
+
+template <unsigned TypeBits, unsigned Elems>
+struct conj_bits_impl<TypeBits, cbfloat16, Elems>
+{
+    using           T = cbfloat16;
+    using vector_type = vector<T, Elems>;
+    using component_type = utils::get_complex_component_type_t<T>;
+
+    static vector_type run(const vector_type &v)
+    {
+        // Create a vector with a special value to flip the sign of the imag part using bxor
+        //
+        // Example:
+        //   input                   [a1 + b1i, a2 + b2i, ... aN + bNi]
+        //   xor_neg                  0    -    0    -        0    -
+        constexpr unsigned elems_per_vector = 16;
+        constexpr unsigned num_it           = Elems < elems_per_vector? 1 : Elems / elems_per_vector;
+
+        vector<T, elems_per_vector> xor_neg = broadcast<cint16, elems_per_vector>::run(cint16(0, 1u << 15)).template cast_to<T>();
+
+        vector_type ret;
+
+        utils::unroll_times<num_it>([&](auto idx) __aie_inline {
+            vector<T, 16> tmp = ::bxor(v.template grow_extract<elems_per_vector>(idx), xor_neg);
+
+            ret.insert(idx, tmp.template cast_to<T>().template extract<(Elems < elems_per_vector)? Elems : elems_per_vector>(0));
+        });
+
+        return ret;
+    }
+};
+
+#endif
+
 #endif
 
 }

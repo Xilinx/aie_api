@@ -443,12 +443,14 @@ protected:
     }
 
 private:
+    using annotated_pointer_type = add_memory_bank_t<Resource, native_pointer_type>;
+
 #if AIE_API_NATIVE
-    using ptr_type = add_memory_bank_t<Resource, native_pointer_type> *;
+    using ptr_type = annotated_pointer_type *;
 #else
     using ptr_type = std::conditional_t<Restrict,
-                                        add_memory_bank_t<Resource, native_pointer_type> * __restrict,
-                                        add_memory_bank_t<Resource, native_pointer_type> *>;
+                                        annotated_pointer_type * __restrict,
+                                        annotated_pointer_type *>;
 #endif
 
 #if __AIE_ARCH__ == 22
@@ -833,12 +835,14 @@ private:
         else                     load_count_ = 1u;
     }
 
+    using annotated_pointer_type = add_memory_bank_t<Resource, native_pointer_type>;
+
 #if AIE_API_NATIVE
-    using ptr_type = add_memory_bank_t<Resource, native_pointer_type> *;
+    using ptr_type = annotated_pointer_type *;
 #else
     using ptr_type = std::conditional_t<Restrict,
-                                        add_memory_bank_t<Resource, native_pointer_type> * __restrict,
-                                        add_memory_bank_t<Resource, native_pointer_type> *>;
+                                        annotated_pointer_type * __restrict,
+                                        annotated_pointer_type *>;
 #endif
 
     unsigned load_count_;
@@ -848,7 +852,7 @@ private:
 #endif
 
 template <typename T, unsigned Elems, typename IterDescriptor, aie_dm_resource Resource>
-    requires (arch::is(arch::Gen2))
+    requires (arch::is(arch::Gen2, arch::Gen4))
 class sliding_window_buffer_stream property(keep_in_registers)
 {
 public:
@@ -913,7 +917,11 @@ private:
     static constexpr unsigned subbyte_elems = std::max(1u, 8 / type_bits_v<elem_type>);
     static constexpr unsigned native_elems  = native_vector_length_v<elem_type>;
     using native_vector_type = add_memory_bank_t<Resource, aie_dm_resource_set_t<vector<elem_type, native_elems>, aie_dm_resource_get_v<T>>>;
+#if __AIE_ARCH__ == 40 || __AIE_ARCH__ == 42
+    using native_type        = add_unaligned_t<typename native_vector_type::native_type>;
+#else
     using native_type        = typename native_vector_type::native_type;
+#endif
 
     static constexpr unsigned inc_to_step(unsigned inc, bool byte_input)
     {

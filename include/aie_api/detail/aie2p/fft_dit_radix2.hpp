@@ -47,9 +47,9 @@ struct fft_dit<Vectorization, Stage, 2, Input, Output, cint16> : public fft_dit_
         output_ptr * restrict po  = (output_ptr *) out;
         twiddle_type *        ptw = (twiddle_type *) tw0;
 
+        AIE_PREPARE_FOR_PIPELINING
+        AIE_LOOP_RANGE(1,)
         for (unsigned int j = 0; j < this->block_size(n); ++j)
-            chess_prepare_for_pipelining
-            chess_loop_range(1,)
         {
             auto [a, c] = load_data(pi);
             auto w      = load_twiddles(ptw);
@@ -211,9 +211,9 @@ struct fft_dit<Vectorization, Stage, 2, cbfloat16, cbfloat16, cbfloat16> : publi
         output_ptr * restrict po  = (output_ptr *) out;
         twiddle_type *        ptw = (twiddle_type *) tw0;
 
+        AIE_PREPARE_FOR_PIPELINING
+        AIE_LOOP_RANGE(1,)
         for (unsigned int j = 0; j < this->block_size(n); ++j)
-            chess_prepare_for_pipelining
-            chess_loop_range(1,)
         {
             auto [a, c] = load_data(pi);
             auto w      = load_twiddles(ptw);
@@ -322,9 +322,9 @@ struct fft_dit<Vectorization, Stage, 2, cfloat, cfloat, cfloat> : public fft_dit
     {
         output_ptr * __restrict po  = (output_ptr *) out;
 
+        AIE_PREPARE_FOR_PIPELINING
+        AIE_LOOP_RANGE(1,)
         for (unsigned int j = 0; j < this->block_size(n); ++j)
-            chess_prepare_for_pipelining
-            chess_loop_range(1,)
         {
             auto [a, c] = load_data(x);
             auto w      = load_twiddles(tw0);

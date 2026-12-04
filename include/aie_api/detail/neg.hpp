@@ -93,7 +93,7 @@ using neg_acc = neg_acc_bits<AccumBits, T, Elems>;
 
 #include "aie1/neg.hpp"
 
-#elif __AIE_ARCH__ == 20 || __AIE_ARCH__ == 21 || __AIE_ARCH__ == 22
+#elif __AIE_ARCH__ == 20 || __AIE_ARCH__ == 21 || __AIE_ARCH__ == 22 || __AIE_ARCH__ == 40 || __AIE_ARCH__ == 41 || __AIE_ARCH__ == 42
 
 #include "aie2/neg.hpp"
 

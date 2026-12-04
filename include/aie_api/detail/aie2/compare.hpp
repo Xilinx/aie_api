@@ -203,6 +203,11 @@ struct cmp_bits_impl<Op, 8, T, Elems>
         if constexpr (Elems <= native_elems) {
             const auto a = op(v1.template grow<native_elems>(), v2.template grow<native_elems>());
 
+#if __AIE_ARCH__ == 40 || __AIE_ARCH__ == 42
+            if constexpr (native_elems == 128)
+                return mask_type::from_vector(vector<uint32, 16>((v16uint32)a));
+            else if constexpr (native_elems == 64)
+#endif
                 return mask_type::from_uint64(a);
         }
         else {
@@ -280,7 +285,12 @@ struct cmp_zero_bits_impl<Op, 8, T, Elems>
         else if constexpr (Elems == native_elems) {
             const auto a = op(v);
 
-                return mask_type::from_uint64(a);
+#if __AIE_ARCH__ == 40 || __AIE_ARCH__ == 42
+            if constexpr (native_elems == 128) // TODO: assume zero padding here too
+                return mask_type::from_vector(vector<uint32, 16>((v16uint32)a));
+            else if constexpr (native_elems == 64)
+#endif
+                return mask_type::from_uint64(assume_zero_padding_t{}, a);
         }
         else {
             native_mask_type masks[num_ops];

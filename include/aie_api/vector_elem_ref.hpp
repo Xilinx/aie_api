@@ -58,6 +58,7 @@ public:
      * \brief Compares element value with another
      */
     template <typename T2>
+        requires(std::is_convertible_v<T2, value_type>)
     constexpr bool operator==(T2 v) const
     {
         return (value_type)*this == (value_type)v;
@@ -67,6 +68,7 @@ public:
      * \brief Compares element value with another
      */
     template <typename T2>
+        requires(std::is_convertible_v<T2, value_type>)
     constexpr bool operator!=(T2 v) const
     {
         return (value_type)*this != (value_type)v;
@@ -76,7 +78,8 @@ public:
      * \brief Compares element value with another
      */
     template <typename T2>
-    constexpr bool operator<=(T v) const
+        requires(std::is_convertible_v<T2, value_type>)
+    constexpr bool operator<=(T2 v) const
     {
         return (value_type)*this <= (value_type)v;
     }
@@ -85,6 +88,7 @@ public:
      * \brief Compares element value with another
      */
     template <typename T2>
+        requires(std::is_convertible_v<T2, value_type>)
     constexpr bool operator>=(T2 v) const
     {
         return (value_type)*this >= (value_type)v;
@@ -94,6 +98,7 @@ public:
      * \brief Compares element value with another
      */
     template <typename T2>
+        requires(std::is_convertible_v<T2, value_type>)
     constexpr bool operator<(T2 v) const
     {
         return (value_type)*this < (value_type)v;
@@ -103,6 +108,7 @@ public:
      * \brief Compares element value with another
      */
     template <typename T2>
+        requires(std::is_convertible_v<T2, value_type>)
     constexpr bool operator>(T2 v) const
     {
         return (value_type)*this > (value_type)v;
@@ -184,6 +190,7 @@ public:
      * \brief Compares element value with another.
      */
     template <typename T2>
+        requires(std::is_convertible_v<T2, value_type>)
     constexpr bool operator==(T2 v) const
     {
         return (value_type)*this == (value_type)v;
@@ -193,6 +200,7 @@ public:
      * \brief Compares element value with another.
      */
     template <typename T2>
+        requires(std::is_convertible_v<T2, value_type>)
     constexpr bool operator!=(T2 v) const
     {
         return (value_type)*this != (value_type)v;
@@ -202,7 +210,8 @@ public:
      * \brief Compares element value with another.
      */
     template <typename T2>
-    constexpr bool operator<=(T v) const
+        requires(std::is_convertible_v<T2, value_type>)
+    constexpr bool operator<=(T2 v) const
     {
         return (value_type)*this <= (value_type)v;
     }
@@ -211,6 +220,7 @@ public:
      * \brief Compares element value with another.
      */
     template <typename T2>
+        requires(std::is_convertible_v<T2, value_type>)
     constexpr bool operator>=(T2 v) const
     {
         return (value_type)*this >= (value_type)v;
@@ -220,6 +230,7 @@ public:
      * \brief Compares element value with another.
      */
     template <typename T2>
+        requires(std::is_convertible_v<T2, value_type>)
     constexpr bool operator<(T2 v) const
     {
         return (value_type)*this < (value_type)v;
@@ -229,6 +240,7 @@ public:
      * \brief Compares element value with another.
      */
     template <typename T2>
+        requires(std::is_convertible_v<T2, value_type>)
     constexpr bool operator>(T2 v) const
     {
         return (value_type)*this > (value_type)v;
@@ -428,6 +440,38 @@ constexpr auto remove_elem_ref(T t) {
 }
 
 } // namespace detail
+
+/**
+ * \brief Equality with the scalar on the left.
+ *
+ * Element-on-the-left uses the member operators. This overload is required so
+ * `scalar == elem` is an exact match: on AIE-ML the conversion to an 8- or
+ * 16-bit value otherwise ties the built-in comparison (after integer promotion)
+ * with the bfloat16 comparison operators.
+ *
+ * Constrained to scalars convertible to the element type so it does not steal
+ * `vector` / `aie::operators` comparisons such as `v == elem` or `elem == v`.
+ */
+template <typename T2, typename Ref>
+    requires(detail::is_vector_elem_ref_v<Ref> &&
+             !detail::is_vector_elem_ref_v<std::remove_cv_t<std::remove_reference_t<T2>>> &&
+             std::is_convertible_v<T2, typename Ref::value_type>)
+constexpr bool operator==(const T2 &lhs, const Ref &rhs)
+{
+    return rhs == lhs;
+}
+
+/**
+ * \brief Inequality with the scalar on the left.
+ */
+template <typename T2, typename Ref>
+    requires(detail::is_vector_elem_ref_v<Ref> &&
+             !detail::is_vector_elem_ref_v<std::remove_cv_t<std::remove_reference_t<T2>>> &&
+             std::is_convertible_v<T2, typename Ref::value_type>)
+constexpr bool operator!=(const T2 &lhs, const Ref &rhs)
+{
+    return rhs != lhs;
+}
 
 template <typename T1, typename T2> requires(detail::is_vector_elem_ref_v<T1> || detail::is_vector_elem_ref_v<T2>)
 constexpr auto operator+(T1 v1, T2 v2)

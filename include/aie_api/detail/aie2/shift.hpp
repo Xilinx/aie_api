@@ -69,10 +69,18 @@ struct shift_bits_impl_common
             else                                                 { return 32; }
         }
         else if constexpr (utils::is_one_of_v<T, int16, uint16>) {
+#if __AIE_ARCH__ == 40 || __AIE_ARCH__ == 42
+            if     constexpr (Elems > 32)                        { return 64; }
+            else
+#endif
             if     constexpr (Elems > 16)                        { return 32; }
             else                                                 { return 16; }
         }
         else if constexpr (utils::is_one_of_v<T, int32, uint32>) {
+#if __AIE_ARCH__ == 40 || __AIE_ARCH__ == 42
+            if     constexpr (Elems > 16)                        { return 32; }
+            else
+#endif
             if     constexpr (Elems > 8)                         { return 16; }
             else                                                 { return 8;  }
         }

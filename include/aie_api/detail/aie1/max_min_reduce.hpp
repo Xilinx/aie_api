@@ -34,6 +34,14 @@ struct max_min_bits_reduce_impl<8, T, Elems, Op>
             return (T) max_min_reduce_bits<16, int16, Elems, Op>::run(v.unpack());
         }
     }
+
+    static T run(const T &partial, const vector_type &v)
+    {
+        if constexpr (Op == MaxMinOperation::Max)
+            return (T) std::max(partial, run(v));
+        else
+            return (T) std::min(partial, run(v));
+    }
 };
 
 template <unsigned Elems, MaxMinOperation Op>
@@ -85,6 +93,14 @@ struct max_min_bits_reduce_impl<16, int16, Elems, Op>
 
         return v2[0];
     }
+
+    static T run(const T &partial, const vector_type &v)
+    {
+        if constexpr (Op == MaxMinOperation::Max)
+            return std::max(partial, run(v));
+        else
+            return std::min(partial, run(v));
+    }
 };
 
 
@@ -132,6 +148,14 @@ struct max_min_bits_reduce_impl<32, int32, Elems, Op>
         }
 
         return v2[0];
+    }
+
+    static T run(const T &partial, const vector_type &v)
+    {
+        if constexpr (Op == MaxMinOperation::Max)
+            return std::max(partial, run(v));
+        else
+            return std::min(partial, run(v));
     }
 };
 
@@ -189,6 +213,14 @@ struct max_min_bits_reduce_impl<32, float, Elems, Op>
         }
 
         return v2[0];
+    }
+
+    static T run(const T &partial, const vector_type &v)
+    {
+        if constexpr (Op == MaxMinOperation::Max)
+            return std::max(partial, run(v));
+        else
+            return std::min(partial, run(v));
     }
 };
 

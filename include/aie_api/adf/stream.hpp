@@ -24,10 +24,13 @@ struct stream_helper_common
     static constexpr unsigned stream_width = 128;
 #elif __AIE_ARCH__ == 20 || __AIE_ARCH__ == 21 || __AIE_ARCH__ == 22
     static constexpr unsigned stream_width = std::min(512u, type::bits());
+#elif __AIE_ARCH__ == 40 || __AIE_ARCH__ == 41 || __AIE_ARCH__ == 42
+    static constexpr unsigned stream_width = 512u;
 #endif
 
     static constexpr unsigned num_ops        = std::max(1u, type::bits() / stream_width);
     static constexpr unsigned elems_per_op   = N / num_ops;
+    // For AIE4, the stream read is fixed at 512b which will result in elems_per_op != elems_per_read for sub-512b reads
     static constexpr unsigned elems_per_read = stream_width / type::type_bits();
 };
 
@@ -38,10 +41,13 @@ struct stream_in_helper : public stream_helper_common<N, T>
 
     static constexpr auto get_op()
     {
+#if __AIE_ARCH__ != 40 && __AIE_ARCH__ != 41 && __AIE_ARCH__ != 42
         if      constexpr (stream_in_helper::elems_per_read ==   2) return [](auto&&... args) __aie_inline { return ::readincr_v2<Resource>  (std::forward<decltype(args)>(args)...); };
         else if constexpr (stream_in_helper::elems_per_read ==   4) return [](auto&&... args) __aie_inline { return ::readincr_v4<Resource>  (std::forward<decltype(args)>(args)...); };
         else if constexpr (stream_in_helper::elems_per_read ==   8) return [](auto&&... args) __aie_inline { return ::readincr_v8<Resource>  (std::forward<decltype(args)>(args)...); };
-        else if constexpr (stream_in_helper::elems_per_read ==  16) return [](auto&&... args) __aie_inline { return ::readincr_v16<Resource> (std::forward<decltype(args)>(args)...); };
+        else
+#endif
+             if constexpr (stream_in_helper::elems_per_read ==  16) return [](auto&&... args) __aie_inline { return ::readincr_v16<Resource> (std::forward<decltype(args)>(args)...); };
 #if __AIE_ARCH__ != 10
         else if constexpr (stream_in_helper::elems_per_read ==  32) return [](auto&&... args) __aie_inline { return ::readincr_v32<Resource> (std::forward<decltype(args)>(args)...); };
         else if constexpr (stream_in_helper::elems_per_read ==  64) return [](auto&&... args) __aie_inline { return ::readincr_v64<Resource> (std::forward<decltype(args)>(args)...); };
@@ -124,7 +130,11 @@ struct stream_out_helper : public stream_helper_common<N, T>
         {
             #pragma unroll
             for (unsigned i = 0; i < stream_out_helper::num_ops; ++i)
+#if __AIE_ARCH__ == 40 || __AIE_ARCH__ == 42
+                ::writeincr(w, value.template grow_extract<stream_out_helper::elems_per_read>(i));
+#else
                 ::writeincr<Resource>(w, value.template grow_extract<stream_out_helper::elems_per_read>(i));
+#endif
         }
     }
 
@@ -142,9 +152,17 @@ struct stream_out_helper : public stream_helper_common<N, T>
             #pragma unroll
             for (unsigned i = 0; i < stream_out_helper::num_ops; ++i) {
                 if (i < stream_out_helper::num_ops - 1)
+#if __AIE_ARCH__ == 40 || __AIE_ARCH__ == 42
+                    ::writeincr(w, value.template grow_extract<stream_out_helper::elems_per_read>(i));
+#else
                     ::writeincr<Resource>(w, value.template grow_extract<stream_out_helper::elems_per_read>(i));
+#endif
                 else
+#if __AIE_ARCH__ == 40 || __AIE_ARCH__ == 42
+                    ::writeincr(w, value.template grow_extract<stream_out_helper::elems_per_read>(i), tlast);
+#else
                     ::writeincr<Resource>(w, value.template grow_extract<stream_out_helper::elems_per_read>(i), tlast);
+#endif
             }
         }
     }
@@ -168,7 +186,7 @@ struct cascade_stream_helper
     static constexpr unsigned             num_ops = compute_num_ops();
     static constexpr unsigned        elems_per_op = N / num_ops;
     static constexpr unsigned native_elems_per_op = elems_per_op;
-#elif __AIE_ARCH__ == 20 || __AIE_ARCH__ == 21 || __AIE_ARCH__ == 22
+#elif __AIE_ARCH__ == 20 || __AIE_ARCH__ == 21 || __AIE_ARCH__ == 22 || __AIE_ARCH__ == 40 || __AIE_ARCH__ == 41 || __AIE_ARCH__ == 42
     static constexpr unsigned compute_native_elems_per_op()
     {
         if      constexpr (type::value_bits() == 32)
@@ -236,9 +254,11 @@ struct cascade_stream_helper
                     return ::readincr_v2(arg);
                 else
 #endif
+#if __AIE_ARCH__ != 40 && __AIE_ARCH__ != 42
                 if constexpr (native_elems_per_op == 4)
                     return ::readincr_v4(arg);
                 else
+#endif
                 if constexpr (native_elems_per_op == 8)
                     return ::readincr_v8(arg);
                 else
@@ -397,7 +417,7 @@ struct vector_cascade_stream_helper
 
 #if __AIE_ARCH__ == 10
     static constexpr unsigned cascade_width = 256;
-#elif __AIE_ARCH__ == 20 || __AIE_ARCH__ == 21 || __AIE_ARCH__ == 22
+#elif __AIE_ARCH__ == 20 || __AIE_ARCH__ == 21 || __AIE_ARCH__ == 22 || __AIE_ARCH__ == 40 || __AIE_ARCH__ == 41 || __AIE_ARCH__ == 42
     static constexpr unsigned cascade_width = 512;
 #endif
 
@@ -487,7 +507,7 @@ struct vector_cascade_stream_helper<float, N>
 
 #if __AIE_ARCH__ == 10
     static constexpr unsigned cascade_width = 256;
-#elif __AIE_ARCH__ == 20 || __AIE_ARCH__ == 21 || __AIE_ARCH__ == 22
+#elif __AIE_ARCH__ == 20 || __AIE_ARCH__ == 21 || __AIE_ARCH__ == 22 || __AIE_ARCH__ == 40 || __AIE_ARCH__ == 41 || __AIE_ARCH__ == 42
     static constexpr unsigned cascade_width = 512;
 #endif
 
@@ -495,12 +515,14 @@ struct vector_cascade_stream_helper<float, N>
     static constexpr unsigned        elems_per_op = N / num_ops;
     static constexpr unsigned native_elems_per_op = cascade_width / type_bits_v<T>;
 
+#if __AIE_ARCH__ != 40 && __AIE_ARCH__ != 41 && __AIE_ARCH__ != 42
     __aie_inline
     static void writeincr(output_stream<T> *_w, type value)
     {
         output_cascade<T> *w = (output_cascade<T> *) _w;
         vector_cascade_stream_helper<T, N>::writeincr(w, value);
     }
+#endif
 
     __aie_inline
     static void writeincr(output_cascade<T> *_w, type value)
@@ -518,12 +540,14 @@ struct vector_cascade_stream_helper<float, N>
         }
     }
 
+#if __AIE_ARCH__ != 40 && __AIE_ARCH__ != 41 && __AIE_ARCH__ != 42
     __aie_inline
     static type readincr(input_stream<T> *_w)
     {
         input_cascade<T> *w = (input_cascade<T> *) _w;
         return vector_cascade_stream_helper<T, N>::readincr(w);
     }
+#endif
 
     __aie_inline
     static type readincr(input_cascade<T> *w)
@@ -731,7 +755,7 @@ void writeincr_v(output_stream<T> *w, const aie::vector<T, N> &value)           
 template <unsigned N, typename T>
 [[deprecated("Use writeincr instead")]]
 __aie_inline
-void writeincr_v(output_stream<T> *w, const aie::vector<T, N> &value, bool tlast)             { writeincr(w, value); }
+void writeincr_v(output_stream<T> *w, const aie::vector<T, N> &value, bool tlast)             { writeincr(w, value, tlast); }
 
 template <aie::AccumElemBaseType T, unsigned N> [[deprecated("Use writeincr instead")]]
 __aie_inline
@@ -837,6 +861,241 @@ static constexpr bool is_tlast_type_v = is_tlast_type<T, T2>::value;
 template <typename T, typename T2>
 concept TLast = detail::is_tlast_v<T> && detail::is_tlast_type_v<detail::utils::remove_all_t<T>, T2>;
 
+/**
+ * @ingroup group_adf
+ *
+ * Creates a tensor buffer stream for reading multidimensional data from an ADF input stream.
+ *
+ * This function wraps an ADF input stream with tensor buffer stream semantics, enabling hardware-accelerated
+ * multidimensional memory access patterns. The stream reads data using the addressing pattern defined by
+ * the tensor descriptor.
+ *
+ * @tparam Resource Stream resource to be used for the access. Defaults to none.
+ * @tparam Mode     Tensor buffer stream mode. Defaults to default_mode.
+ * @tparam T        Type of the elements in the stream.
+ * @tparam TensorDescriptor Type of the tensor descriptor (automatically deduced).
+ *
+ * @param stream       Pointer to the input stream to wrap.
+ * @param tensor_desc  Tensor descriptor created with make_tensor_descriptor that describes the shape and
+ *                     stride of the multidimensional tensor.
+ *
+ * @return A tensor buffer stream object that reads vectors from the input stream according to the tensor descriptor.
+ *
+ * @sa make_tensor_descriptor
+ * @sa input_stream
+ */
+template <aie_stream_resource_in Resource = aie_stream_resource_in::none,
+          aie::tbs_mode Mode              = aie::tbs_mode::default_mode,
+          DecoratedElemBaseOrBlockType T,
+          typename TensorDescriptor>
+    requires (arch::is(arch::Gen4))
+__aie_inline
+constexpr auto make_tensor_buffer_stream(input_stream<T> *stream, const TensorDescriptor& tensor_desc)
+{
+    // FIXME: CR-1251668 - Missing ADF support for mxint8_ebs8/16
+    static_assert(std::is_same_v<T, typename TensorDescriptor::type>
+#if __AIE_API_MXINT_SUPPORT__
+                  || (std::is_same_v<T, mxint8_ebs32> &&
+                   (std::is_same_v<typename TensorDescriptor::type, mxint8_ebs8> ||
+                    std::is_same_v<typename TensorDescriptor::type, mxint8_ebs16>))
+#endif
+                , "Input data type does not match tensor descriptor");
+
+    using ResourceType = decltype(Resource);
+    return detail::make_tensor_buffer_stream<ResourceType, Resource, Mode>(stream, tensor_desc);
+}
+
+/**
+ * @ingroup group_adf
+ *
+ * Creates a tensor buffer stream for reading multidimensional data from an ADF input stream (reference overload).
+ *
+ * This is a convenience overload that accepts a reference to an input stream instead of a pointer.
+ * It forwards to the pointer-based version after taking the address of the stream.
+ *
+ * @tparam Resource Stream resource to be used for the access. Defaults to none.
+ * @tparam Mode     Tensor buffer stream mode. Defaults to default_mode.
+ * @tparam T        Type of the elements in the stream.
+ * @tparam TensorDescriptor Type of the tensor descriptor (automatically deduced).
+ *
+ * @param stream       Reference to the input stream to wrap.
+ * @param tensor_desc  Tensor descriptor created with make_tensor_descriptor that describes the shape and
+ *                     stride of the multidimensional tensor.
+ *
+ * @return A tensor buffer stream object that reads vectors from the input stream according to the tensor descriptor.
+ *
+ * @sa make_tensor_descriptor
+ * @sa input_stream
+ */
+template <aie_stream_resource_in Resource = aie_stream_resource_in::none,
+          aie::tbs_mode Mode              = aie::tbs_mode::default_mode,
+          DecoratedElemBaseOrBlockType T,
+          typename TensorDescriptor>
+    requires (arch::is(arch::Gen4))
+__aie_inline
+constexpr auto make_tensor_buffer_stream(input_stream<T>& stream, const TensorDescriptor& tensor_desc)
+{
+    return make_tensor_buffer_stream<Resource, Mode, T, TensorDescriptor>(&stream, tensor_desc);
+}
+
+/**
+ * @ingroup group_adf
+ *
+ * Creates a tensor buffer stream for reading multidimensional data from an ADF input stream while simultaneously
+ * writing the data to memory.
+ *
+ * This function wraps an ADF input stream with tensor buffer stream semantics, enabling hardware-accelerated
+ * multidimensional data streaming. As data is read from the stream, it is simultaneously written to the provided
+ * memory buffer in a contiguous fashion. The memory pointer is automatically incremented after each vector read.
+ *
+ * @tparam Resource Stream resource to be used for the access. Defaults to none.
+ * @tparam Mode     Tensor buffer stream mode. Defaults to default_mode.
+ * @tparam T        Type of the elements in the stream.
+ * @tparam MemType  Type of the memory buffer elements (automatically deduced).
+ * @tparam TensorDescriptor Type of the tensor descriptor (automatically deduced).
+ *
+ * @param stream       Pointer to the input stream to read from.
+ * @param mem_ptr      Pointer to the memory buffer where data will be written.
+ * @param tensor_desc  Tensor descriptor created with make_tensor_descriptor that describes the shape and
+ *                     stride of the multidimensional tensor.
+ *
+ * @return A tensor buffer stream object that reads vectors from the input stream and writes them to memory
+ *         according to the tensor descriptor.
+ *
+ * @sa make_tensor_descriptor
+ * @sa input_stream
+ */
+template <aie_stream_resource_in Resource = aie_stream_resource_in::none,
+          aie::tbs_mode Mode              = aie::tbs_mode::default_mode,
+          DecoratedElemBaseOrBlockType T,
+          typename MemType,
+          typename TensorDescriptor>
+    requires (arch::is(arch::Gen4))
+__aie_inline
+constexpr auto make_tensor_buffer_stream(input_stream<T> *stream, MemType *mem_ptr, const TensorDescriptor& tensor_desc)
+{
+    static_assert(std::is_same_v<T, typename TensorDescriptor::type>, "Input data type does not match tensor descriptor");
+    static_assert(std::is_same_v<T, MemType>, "Stream type does not match memory buffer type");
+
+    using ResourceType = decltype(Resource);
+    return detail::make_tensor_buffer_stream<ResourceType, Resource, Mode>(stream, mem_ptr, tensor_desc);
+}
+
+/**
+ * @ingroup group_adf
+ *
+ * Creates a tensor buffer stream for reading multidimensional data from an ADF input stream while simultaneously
+ * writing the data to memory (reference overload).
+ *
+ * This is a convenience overload that accepts a reference to an input stream instead of a pointer.
+ * It forwards to the pointer-based version after taking the address of the stream.
+ *
+ * @tparam Resource Stream resource to be used for the access. Defaults to none.
+ * @tparam Mode     Tensor buffer stream mode. Defaults to default_mode.
+ * @tparam T        Type of the elements in the stream.
+ * @tparam MemType  Type of the memory buffer elements (automatically deduced).
+ * @tparam TensorDescriptor Type of the tensor descriptor (automatically deduced).
+ *
+ * @param stream       Reference to the input stream to read from.
+ * @param mem_ptr      Pointer to the memory buffer where data will be written.
+ * @param tensor_desc  Tensor descriptor created with make_tensor_descriptor that describes the shape and
+ *                     stride of the multidimensional tensor.
+ *
+ * @return A tensor buffer stream object that reads vectors from the input stream and writes them to memory
+ *         according to the tensor descriptor.
+ *
+ * @sa make_tensor_descriptor
+ * @sa input_stream
+ */
+template <aie_stream_resource_in Resource = aie_stream_resource_in::none,
+          aie::tbs_mode Mode              = aie::tbs_mode::default_mode,
+          DecoratedElemBaseOrBlockType T,
+          typename MemType,
+          typename TensorDescriptor>
+    requires (arch::is(arch::Gen4))
+__aie_inline
+constexpr auto make_tensor_buffer_stream(input_stream<T>& stream, MemType *mem_ptr, const TensorDescriptor& tensor_desc)
+{
+    return make_tensor_buffer_stream<Resource, Mode, T, MemType, TensorDescriptor>(&stream, mem_ptr, tensor_desc);
+}
+
+/**
+ * @ingroup group_adf
+ *
+ * Creates a tensor buffer stream for writing multidimensional data to an ADF output stream.
+ *
+ * This function wraps an ADF output stream with tensor buffer stream semantics, enabling hardware-accelerated
+ * multidimensional memory access patterns. The stream writes data using the addressing pattern defined by
+ * the tensor descriptor.
+ *
+ * @tparam Resource Stream resource to be used for the access. Defaults to none.
+ * @tparam Mode     Tensor buffer stream mode. Defaults to default_mode.
+ * @tparam T        Type of the elements in the stream.
+ * @tparam TensorDescriptor Type of the tensor descriptor (automatically deduced).
+ *
+ * @param stream       Pointer to the output stream to wrap.
+ * @param tensor_desc  Tensor descriptor created with make_tensor_descriptor that describes the shape and
+ *                     stride of the multidimensional tensor.
+ *
+ * @return A tensor buffer stream object that writes vectors to the output stream according to the tensor descriptor.
+ *
+ * @sa make_tensor_descriptor
+ * @sa output_stream
+ */
+template <aie_stream_resource_out Resource = aie_stream_resource_out::none,
+          aie::tbs_mode Mode               = aie::tbs_mode::default_mode,
+          DecoratedElemBaseOrBlockType T,
+          typename TensorDescriptor>
+    requires (arch::is(arch::Gen4))
+__aie_inline
+constexpr auto make_tensor_buffer_stream(output_stream<T> *stream, const TensorDescriptor& tensor_desc)
+{
+    // FIXME: CR-1251668 - Missing ADF support for mxint8_ebs8/16
+    static_assert(std::is_same_v<T, typename TensorDescriptor::type>
+        #if __AIE_API_MXINT_SUPPORT__
+                            || (std::is_same_v<T, mxint8_ebs32> &&
+                            (std::is_same_v<typename TensorDescriptor::type, mxint8_ebs8> ||
+                            std::is_same_v<typename TensorDescriptor::type, mxint8_ebs16>))
+        #endif
+                            , "Output data type does not match tensor descriptor");
+    static_assert(Mode == aie::tbs_mode::default_mode,                "Unsupported tbs_mode selected");
+
+    using ResourceType = decltype(Resource);
+    return detail::make_tensor_buffer_stream<ResourceType, Resource, Mode>(stream, tensor_desc);
+}
+
+/**
+ * @ingroup group_adf
+ *
+ * Creates a tensor buffer stream for writing multidimensional data to an ADF output stream (reference overload).
+ *
+ * This is a convenience overload that accepts a reference to an output stream instead of a pointer.
+ * It forwards to the pointer-based version after taking the address of the stream.
+ *
+ * @tparam Resource Stream resource to be used for the access. Defaults to none.
+ * @tparam Mode     Tensor buffer stream mode. Defaults to default_mode.
+ * @tparam T        Type of the elements in the stream.
+ * @tparam TensorDescriptor Type of the tensor descriptor (automatically deduced).
+ *
+ * @param stream       Reference to the output stream to wrap.
+ * @param tensor_desc  Tensor descriptor created with make_tensor_descriptor that describes the shape and
+ *                     stride of the multidimensional tensor.
+ *
+ * @return A tensor buffer stream object that writes vectors to the output stream according to the tensor descriptor.
+ *
+ * @sa make_tensor_descriptor
+ * @sa output_stream
+ */
+template <aie_stream_resource_out Resource = aie_stream_resource_out::none,
+          aie::tbs_mode Mode               = aie::tbs_mode::default_mode,
+          DecoratedElemBaseOrBlockType T,
+          typename TensorDescriptor>
+    requires (arch::is(arch::Gen4))
+__aie_inline
+constexpr auto make_tensor_buffer_stream(output_stream<T>& stream, const TensorDescriptor& tensor_desc)
+{
+    return make_tensor_buffer_stream<Resource, Mode, T, TensorDescriptor>(&stream, tensor_desc);
+}
 
 }
 

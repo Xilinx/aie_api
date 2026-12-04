@@ -8,7 +8,9 @@
 #define __AIE_API_DETAIL_BROADCAST__HPP__
 
 #include <algorithm>
+#include <array>
 
+#include "ld_st.hpp"
 #include "utils.hpp"
 
 #include "../concepts.hpp"
@@ -148,6 +150,106 @@ struct zeros_bits
 template <typename T, unsigned Elems>
 using zeros = zeros_bits<type_bits_v<T>, T, Elems>;
 
+template <unsigned TypeBits, typename T, unsigned Elems>
+struct ones_bits
+{
+    using vector_type = vector<T, Elems>;
+
+    __aie_inline
+    static vector_type run()
+    {
+        if constexpr (vector_type::is_complex())
+            return broadcast_bits<TypeBits, T, Elems>::run(T{1, 0});
+        else
+            return broadcast_bits<TypeBits, T, Elems>::run(T(1));
+    }
+};
+
+template <typename T, unsigned Elems>
+using ones = ones_bits<type_bits_v<T>, T, Elems>;
+
+template <unsigned TypeBits, typename T, unsigned Elems>
+struct iota_bits
+{
+    using vector_type = vector<T, Elems>;
+
+    // Index arithmetic is performed in a well-defined scalar type (float for
+    // floating-point element types, a matching-signedness integer otherwise) to
+    // avoid the ambiguous built-in operator overloads that the narrow element
+    // types (int4/uint4/bfloat16/float16) expose. The final cast back to T
+    // preserves the element type's wrap/precision behavior.
+    using acc_type = std::conditional_t<is_floating_point_v<T>,
+                                        float,
+                                        std::conditional_t<is_signed_v<T>, int, unsigned>>;
+
+    template <unsigned... Idx>
+    __aie_inline
+    static vector_type run_impl(T start, T step, std::integer_sequence<unsigned, Idx...>)
+    {
+        return vector_type(T(acc_type(start) + acc_type(Idx) * acc_type(step))...);
+    }
+
+    __aie_inline
+    static vector_type run(T start, T step)
+    {
+        return run_impl(start, step, std::make_integer_sequence<unsigned, Elems>{});
+    }
+};
+
+template <typename T, unsigned Elems>
+using iota = iota_bits<type_bits_v<T>, T, Elems>;
+
+// Element types whose conversion from an integer is implemented with
+// intrinsics, such as float16, cannot be constructed during constant
+// evaluation.
+template <typename T>
+static constexpr bool is_constant_constructible_v = requires { typename std::integral_constant<bool, (T(0u), true)>::type; };
+
+// Index ramp [0, 1, ..., Elems - 1], held in read-only memory so that it can be
+// obtained with a single vector load. Building the ramp by assigning each lane
+// instead makes the compiler emit one insert per element, which is considerably
+// more expensive.
+template <typename T, unsigned Elems, bool ConstantRamp = is_constant_constructible_v<T>>
+struct iota_ramp
+{
+    using vector_type = vector<T, Elems>;
+
+    template <unsigned... Is>
+    static constexpr std::array<T, Elems> init(std::integer_sequence<unsigned, Is...>)
+    {
+        std::array<T, Elems> r{T(Is)...};
+        return r;
+    }
+
+    alignas(vector_decl_align) static constexpr std::array<T, Elems> values = init(std::make_integer_sequence<unsigned, Elems>());
+
+    __aie_inline
+    static vector_type run()
+    {
+        return load_vector<Elems>(values.data());
+    }
+};
+
+// Element types that cannot be constructed at compile time need the ramp to be
+// written lane by lane.
+template <typename T, unsigned Elems>
+struct iota_ramp<T, Elems, false>
+{
+    using vector_type = vector<T, Elems>;
+
+    template <unsigned... Is>
+    __aie_inline
+    static vector_type run_impl(std::integer_sequence<unsigned, Is...>)
+    {
+        return vector_type(T(Is)...);
+    }
+
+    __aie_inline
+    static vector_type run()
+    {
+        return run_impl(std::make_integer_sequence<unsigned, Elems>{});
+    }
+};
 
 template <AccumClass Class>
 struct zeros_type_for_accum;
@@ -209,7 +311,7 @@ using zeros_acc = zeros_acc_bits<Class, AccumBits, Elems>;
 
 #include "aie1/broadcast.hpp"
 
-#elif __AIE_ARCH__ == 20 || __AIE_ARCH__ == 21 || __AIE_ARCH__ == 22
+#elif __AIE_ARCH__ == 20 || __AIE_ARCH__ == 21 || __AIE_ARCH__ == 22 || __AIE_ARCH__ == 40 || __AIE_ARCH__ == 41 || __AIE_ARCH__ == 42
 
 #include "aie2/broadcast.hpp"
 

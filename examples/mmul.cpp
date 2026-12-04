@@ -51,3 +51,77 @@ void mmul_blocked(unsigned rowA, unsigned colA, unsigned colB,
    }
 }
 //![Blocked matrix multiplication]
+
+#if __AIE_ARCH__ == 40 || __AIE_ARCH__ == 42
+//![MMAC 64x64x64 test]
+void test_mmul(int8 * __restrict pa, int8 * __restrict pw, int8 * __restrict po)
+{
+    using MMUL = aie::mmul<64, 64, 64, int8, int8, accauto>;
+
+    auto weights_desc = aie::make_tensor_descriptor<int8, 128, aie::data_layout::column_major>(
+                                                                aie::tensor_dim(64u, 0),
+                                                                aie::tensor_dim(32u, 1));
+    auto weights = aie::make_tensor_buffer_stream(pw, weights_desc);
+
+    auto activations_desc = aie::make_tensor_descriptor<int8, 64>(aie::tensor_dim(64u, 1));
+    auto activations = aie::make_tensor_buffer_stream(pa, activations_desc);
+
+    auto output_desc = aie::make_tensor_descriptor<int8, 64>(aie::tensor_dim(64u, 1));
+    auto output = aie::make_tensor_buffer_stream(po, output_desc);
+
+    MMUL mmac;
+
+    mmac.mul(activations, weights, aie::mmac_opts{.load_b=true, .prefetch_b = false});
+
+    for (unsigned i = 0; i < 64; i++) {
+        output << mmac.to_accum(i).to_vector<int8>();
+    }
+}
+//![MMAC 64x64x64 test]
+
+//![MMAC 64xKx64 test]
+template <unsigned K>
+void test_mmul(int8 * __restrict pa, int8 * __restrict pw, int8 * __restrict po)
+{
+    using MMUL = aie::mmul<64, 64, 64, int8, int8, accauto>;
+    using accum_type = typename MMUL::accum_type;
+
+    constexpr unsigned itersK = K / MMUL::K;
+    constexpr unsigned itersTotal = itersK;
+
+    auto weights_desc = aie::make_tensor_descriptor<int8, 128, aie::data_layout::column_major>(
+                                                                aie::tensor_dim(itersK, 32),
+                                                                aie::tensor_dim(32u, 1));
+    auto weights = aie::make_tensor_buffer_stream(pw, weights_desc);
+
+    auto activations_desc = aie::make_tensor_descriptor<int8, 64>( aie::tensor_dim(itersK, 1),
+                                                                   aie::tensor_dim(64u, itersK));
+    auto activations = aie::make_tensor_buffer_stream(pa, activations_desc);
+
+    auto output_desc = aie::make_tensor_descriptor<int8, 64>(aie::tensor_dim(64u, 1));
+    auto output = aie::make_tensor_buffer_stream(po, output_desc);
+
+    MMUL mmac;
+
+    aie::pipelined_loop<itersTotal, aie::loop_options{.peel_front = 1, .peel_back = 1}>(itersTotal, [&]( auto i )  __aie_inline
+    {
+        constexpr bool firstInner = i.first_iter();
+        constexpr bool lastInner = i.last_iter();
+
+        auto store_body = [&](accum_type accum)  __aie_inline {
+            output << accum.template to_vector<int8>();
+        };
+
+        // load b on first iteration and prefetch b except on the last iteration
+        // invoke store callback on the last iteration
+        constexpr aie::mmac_opts opts {
+            .load_b  = firstInner,
+            .prefetch_b = !lastInner,
+            .invoke_callback = lastInner
+        };
+
+        mmac.mac(activations, weights, opts, store_body);
+    });
+}
+//![MMAC 64xKx64 test]
+#endif

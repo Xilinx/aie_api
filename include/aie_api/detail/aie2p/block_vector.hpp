@@ -54,6 +54,17 @@ public:
 #else
 #if __AIE_API_MX6_SUPPORT__
         if      constexpr(std::is_same_v<T, mx6>)  return 16;
+        else if constexpr(std::is_same_v<T, mx6b>) return 32;
+#endif
+#if __AIE_API_MXINT_SUPPORT__
+        if      constexpr(std::is_same_v<T, mxint8_ebs8>)  return 8;
+        else if constexpr(std::is_same_v<T, mxint8_ebs16>) return 16;
+        else if constexpr(std::is_same_v<T, mxint8_ebs32>) return 32;
+#endif
+#if __AIE_API_MXFP_SUPPORT__
+        else if constexpr(std::is_same_v<T, mxfp4>)        return 32;
+        else if constexpr(std::is_same_v<T, mxfp6>)        return 32;
+        else if constexpr(std::is_same_v<T, mxfp8>)        return 32;
 #endif
         return 0;
 #endif
@@ -78,6 +89,12 @@ public:
         if      constexpr(std::is_same_v<T, mx4>) return 3;
         else if constexpr(std::is_same_v<T, mx6>) return 5;
         else if constexpr(std::is_same_v<T, mx9>) return 8;
+#elif __AIE_ARCH__ == 40
+        return 5;
+#elif __AIE_ARCH__ == 42
+        if      constexpr(std::is_same_v<T, mxfp4>) return 4;
+        else if constexpr(std::is_same_v<T, mxfp6>) return 6;
+        else                                        return 8;
 #else
         return 0;
 #endif
@@ -113,6 +130,9 @@ public:
         // Account for prime bits - each two mantissas share a prime bit
 #if __AIE_ARCH__ == 22
         res += size() / 2u;
+#elif __AIE_ARCH__ == 40
+        if      constexpr (std::is_same_v<T, mx6 >) res += size() / 2u; // sub-tile shift applies to 2 values
+        else if constexpr (std::is_same_v<T, mx6b>) res += size() / 4u; // sub-tile shift applies to 4 values
 #endif
 
         return res;
@@ -133,6 +153,17 @@ public:
      */
     static constexpr unsigned memory_bits()
     {
+#if __AIE_ARCH__ == 40
+        if constexpr (std::is_same_v<T, mx6b>) {
+            // Account for duplicated exponents and sub-tile shifts
+            return bits() + blocks() * exponent_bits() + size() / 4u;
+        }
+#elif __AIE_ARCH__ == 42
+        if constexpr (std::is_same_v<T, mxint8_ebs16>) {
+            // Account for duplicated exponents
+            return bits() + blocks() * exponent_bits();
+        }
+#endif
         return bits();
     }
 

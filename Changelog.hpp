@@ -7,6 +7,57 @@
 
 @tableofcontents{html,latex}
 
+@section vitis_2026_2 Vitis 2026.2
+
+<h3>Documentation changes</h3>
+
+<ul>
+<li>Document wrapping behavior of abs, neg, and maxdiff</li>
+<li>Document the |offset| &lt;= N limit on random_circular_iterator</li>
+<li>Document that to_float() ignores aie::set_rounding() and always rounds to nearest even</li>
+<li>Clarify the aligned_elems performance hint on unaligned access</li>
+</ul>
+
+<h3>Global AIE API changes</h3>
+
+<ul>
+<li>Blank Chess attributes when compiling with Peano (__AIECC__)</li>
+</ul>
+
+<h3>Changes to data types</h3>
+
+<ul>
+<li>vector: Deprecate comparison operators unless using namespace aie::operators</li>
+<li>accum: Fix operator=(const vector&amp;) on AIE-ML</li>
+<li>fifo_buffer_stream: Fix aie_dm_resource propagation
+
+</ul>
+
+<h3>Changes to operations</h3>
+
+<ul>
+<li>div: Fix cint16/cint32 results that were (0,0) for non-unit divisors</li>
+<li>mmul: Reject aie::op_conj in mul and mac with static_assert</li>
+<li>parallel_lookup: Fix float8/bfloat8 fetch on AIE-MLv2</li>
+<li>interleave_custom: Accept Elems*2 runtime select arguments</li>
+<li>Add aie::iota and aie::ones vector constructors</li>
+<li>abs: Restrict to real types and reject complex inputs</li>
+<li>broadcast: Fix the 64-bit broadcast argument type on AIE-ML</li>
+<li>tanh/exp2: Add scalar overloads on XDNA2 and AIE-MLv2</li>
+<li>fft: Remove unnecessary restrict from AIE-ML DIT iterators</li>
+<li>to_fixed_floor: Add float16 to int16/int32 support on AIE-MLv2, with a vectorized floor correction on the safe path</li>
+<li>mul: Handle length-2 float vectors separately on AIE</li>
+<li>abs_square: Default cbfloat16 output to bfloat16</li>
+<li>sliding_mul: Add float8/bfloat8 support on AIE-MLv2</li>
+<li>mul/mac: Use non-configurable intrinsics for bfloat16/float16 element-wise ops on AIE-MLv2 when no modifiers are active</li>
+</ul>
+
+<h3>ADF integration</h3>
+
+<ul>
+<li>io_buffer: Wrap circular iterators over circular_wrap_extent() for rotating margin</li>
+</ul>
+
 @section vitis_2026_1 Vitis 2026.1
 
 <h3>Documentation changes</h3>

@@ -47,6 +47,61 @@ struct mul_bits_impl<MulOp, 32, 16, T1, 16, T2>
         }
     }
 
+    // Non-configurable counterparts of get_mul_op(). These omit the runtime
+    // sign / zero_acc / sub_mul / sub_acc operands and let the backend use the
+    // dedicated accumulate-forward datapath. Used by the fast path below when
+    // no modifier is active (the common aie::mul / aie::mac case).
+    template <unsigned Elems>
+    static constexpr auto get_mul_op_non_conf()
+    {
+        if constexpr (Elems <= 32) {
+            if constexpr (MulOp == MulMacroOp::Mul)     return [](auto &&... args) __aie_inline { return ::mul_elem_32(args...); };
+            if constexpr (MulOp == MulMacroOp::NegMul)  return [](auto &&... args) __aie_inline { return ::negmul_elem_32(args...); };
+            if constexpr (MulOp == MulMacroOp::Add_Mul) return [](auto &&... args) __aie_inline { return ::mac_elem_32(args...); };
+            if constexpr (MulOp == MulMacroOp::Sub_Mul) return [](auto &&... args) __aie_inline { return ::msc_elem_32(args...); };
+        }
+        else {
+            if constexpr (MulOp == MulMacroOp::Mul)     return [](auto &&... args) __aie_inline { return ::mul_elem_64(args...); };
+            if constexpr (MulOp == MulMacroOp::NegMul)  return [](auto &&... args) __aie_inline { return ::negmul_elem_64(args...); };
+            if constexpr (MulOp == MulMacroOp::Add_Mul) return [](auto &&... args) __aie_inline { return ::mac_elem_64(args...); };
+            if constexpr (MulOp == MulMacroOp::Sub_Mul) return [](auto &&... args) __aie_inline { return ::msc_elem_64(args...); };
+        }
+    }
+
+    // Performs a single native-width (NElems) multiply/multiply-add.
+    //
+    // When none of the operand/accumulator modifiers are active, emit the lean
+    // non-conf intrinsic (e.g. mac_elem_64) instead of the configurable one
+    // (mac_elem_64_conf). The modifiers come from aie::mul / aie::mac as
+    // compile-time-constant 'false' in the common case, so the branch folds
+    // away at compile time. This keeps the loop-carried accumulator dependency
+    // short and avoids an II regression versus the *_conf form (sign operands
+    // are irrelevant for floating-point types, which is all this struct
+    // handles). See CRVO/AIE-API: aie::mac II regression vs mac_elem_64.
+    template <unsigned NElems, typename... Acc> requires((is_accum_v<Acc> && ...))
+    __aie_inline
+    static accum_type<NElems> mul_one(const vector_type1<NElems> &v1, bool v1_sign,
+                                      const vector_type2<NElems> &v2, bool v2_sign,
+                                      bool sub_mul, bool sub_acc, bool zero_acc,
+                                      const Acc &... acc)
+    {
+        constexpr auto mul_op       = get_mul_op<NElems>();
+        constexpr auto mul_op_non_conf = get_mul_op_non_conf<NElems>();
+
+#if __chess__
+        if (chess_manifest(!sub_mul && !sub_acc && !zero_acc))
+#else
+        if (false)
+#endif
+            return mul_op_non_conf(v1, v2, acc...);
+
+        return mul_op(v1, v1_sign, v2, v2_sign,
+                      acc...,
+                      utils::get_nth<0>(zero_acc, acc)...,
+                      sub_mul,
+                      utils::get_nth<0>(sub_acc, acc)...);
+    }
+
     template <unsigned Elems, typename... Acc> requires((is_accum_v<Acc> && ...))
     __aie_inline
     static accum_type<Elems> run(const vector_type1<Elems> &v1, bool v1_sign,
@@ -54,8 +109,6 @@ struct mul_bits_impl<MulOp, 32, 16, T1, 16, T2>
                                  bool sub_mul, bool sub_acc,
                                  bool zero_acc, const Acc &... acc)
     {
-        constexpr auto mul_op = get_mul_op<Elems>();
-
         constexpr unsigned muls_per_mul = Elems <= 32? 32 : 64;
 
         constexpr unsigned num_mul = Elems < muls_per_mul? 1 : Elems / muls_per_mul;
@@ -63,12 +116,11 @@ struct mul_bits_impl<MulOp, 32, 16, T1, 16, T2>
         accum_type<Elems> ret;
 
         utils::unroll_times<num_mul>([&](auto idx) __aie_inline {
-            const accum_type<muls_per_mul> tmp = mul_op(v1.template grow_extract<muls_per_mul>(idx), v1_sign,
-                                                        v2.template grow_extract<muls_per_mul>(idx), v2_sign,
-                                                        utils::get_nth<0>(acc.template grow_extract<muls_per_mul>(idx), acc)...,
-                                                        utils::get_nth<0>(zero_acc, acc)...,
-                                                        sub_mul,
-                                                        utils::get_nth<0>(sub_acc, acc)...);
+            const accum_type<muls_per_mul> tmp =
+                mul_one<muls_per_mul>(v1.template grow_extract<muls_per_mul>(idx), v1_sign,
+                                      v2.template grow_extract<muls_per_mul>(idx), v2_sign,
+                                      sub_mul, sub_acc, zero_acc,
+                                      acc.template grow_extract<muls_per_mul>(idx)...);
 
             ret.insert(idx, tmp.template extract<(Elems < muls_per_mul? Elems : muls_per_mul)>(0));
         });

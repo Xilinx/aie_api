@@ -35,6 +35,11 @@
 #include "detail/aie2/vector_native_types.hpp"
 #include "detail/aie2/vector.hpp"
 
+#elif __AIE_ARCH__ == 40 || __AIE_ARCH__ == 41 || __AIE_ARCH__ == 42
+
+#include "detail/aie2/vector_native_types.hpp"
+#include "detail/aie2/vector.hpp"
+
 #endif
 
 namespace aie {
@@ -578,7 +583,11 @@ public:
      * Address is assumed to be aligned to the given amount of elements.
      *
      * @param ptr Pointer to the location of the values in memory.
-     * @param aligned_elems Number of elements ptr is aligned to.
+     * @param aligned_elems Number of elements @c ptr is guaranteed to be aligned to. Performance hint only: the result
+     *                      is unchanged, but on AIE (AIE1) an insufficient value forces a slow scalar load instead of a
+     *                      vectorized one, greatly increasing the initiation interval (II) of pipelined loops; on AIE-ML
+     *                      and later it has little to no effect. Passing a value larger than the actual alignment is
+     *                      undefined behaviour.
      */
     template <aie_dm_resource Resource = aie_dm_resource::none, typename T2> requires(std::is_same_v<aie_dm_resource_remove_t<T2>, value_type>)
     __aie_inline
@@ -593,7 +602,11 @@ public:
      * Address is assumed to be aligned to the given amount of elements.
      *
      * @param ptr Pointer to the location where the vector contents must be written in memory.
-     * @param aligned_elems Number of elements ptr is aligned to.
+     * @param aligned_elems Number of elements @c ptr is guaranteed to be aligned to. Performance hint only: the data
+     *                      written is unchanged, but on AIE (AIE1) an insufficient value forces a slow scalar store
+     *                      instead of a vectorized one, greatly increasing the initiation interval (II) of pipelined
+     *                      loops; on AIE-ML and later it has little to no effect. Passing a value larger than the actual
+     *                      alignment is undefined behaviour.
      */
     template <aie_dm_resource Resource = aie_dm_resource::none, typename T2> requires(std::is_same_v<aie_dm_resource_remove_t<T2>, value_type>)
     __aie_inline

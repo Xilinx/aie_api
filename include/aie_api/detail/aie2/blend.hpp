@@ -21,7 +21,12 @@ consteval unsigned select_native_elems(unsigned elems, unsigned elem_bits)
 {
     const unsigned bits = elems * elem_bits;
     const unsigned native_lo = 512u;
-    const unsigned native_hi = 512u;
+    const unsigned native_hi =
+#if __AIE_ARCH__ != 40 && __AIE_ARCH__ != 42
+        512u;
+#else
+        1024u;
+#endif
     const unsigned native_bits = std::clamp(bits, native_lo, native_hi);
     return native_bits / elem_bits;
 }
@@ -112,7 +117,12 @@ struct select_bits_common
             else if constexpr (native_elems == 64) {
                 return m.to_uint64(i);
             }
+#if __AIE_ARCH__ == 40 || __AIE_ARCH__ == 42
+            else if constexpr (native_elems > 64)
+                return mask512(m.template to_vector<512u/32u>().to_native());
+#else
             static_assert(native_elems <= 64, "Not supported for 128bit or larger masks");
+#endif
         };
 
         if constexpr (Elems < native_elems) {

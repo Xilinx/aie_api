@@ -23,6 +23,9 @@
 
 #define __AIE_API_FP32_SUPPORT__              0
 
+// Scalar _tanh / _exp2 NLF intrinsics were added to the AIE2P core model in r1p16
+#define __AIE_API_SCALAR_TANH_EXP2_SUPPORT__  (__AIE_MODEL_VERSION__ >= 11600)
+
 #define __AIE_API_HAS_EXTRACT_V64BFP16__      (__AIE_MODEL_VERSION__ >= 10000)
 
 #define __AIE_API_HAS_32B_MUL__               (__AIE_MODEL_VERSION__ >= 10300)

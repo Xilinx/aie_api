@@ -825,14 +825,6 @@ public:
         return from_vector(v, shift);
     }
 
-    template <typename T>
-    __aie_inline
-    accum_base &operator=(const vector<T, Elems> &v)
-    {
-        from_vector(v);
-        return *this;
-    }
-
     template <unsigned E2, unsigned... Es>
         requires(Elems == (E2 + (Es + ...)) && ((Elems / E2 == Elems / Es) && ...))
     __aie_inline

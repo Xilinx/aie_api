@@ -34,9 +34,9 @@ namespace aie {
  *     auto it_out0 = aie::begin_vector<FFT::out_vector_size>(y);
  *     auto it_out1 = aie::begin_vector<FFT::out_vector_size>(y + n / 2);
  *
+ *     AIE_PREPARE_FOR_PIPELINING
+ *     AIE_LOOP_RANGE(1,)
  *     for (int j = 0; j < n / (2 * FFT::out_vector_size); ++j)
- *         chess_prepare_for_pipelining
- *         chess_loop_range(1,)
  *     {
  *         const auto out = fft.dit(*it_stage++, shift_tw, shift, inv);
  *         *it_out0++ = out[0];

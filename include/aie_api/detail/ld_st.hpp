@@ -50,6 +50,17 @@ struct vector_ldst_align
                                       64;
 };
 
+#elif __AIE_ARCH__ == 40 || __AIE_ARCH__ == 41 || __AIE_ARCH__ == 42
+
+template <typename T, unsigned Elems>
+struct vector_ldst_align
+{
+    static constexpr unsigned value = (detail::type_bits_v<T> * Elems == 128)? 16 :
+                                      (detail::type_bits_v<T> * Elems == 256)? 32 :
+                                      (detail::type_bits_v<T> * Elems == 512)? 64 :
+                                      128;
+};
+
 #endif
 
 template <typename T, unsigned Elems>
@@ -71,6 +82,11 @@ constexpr T *floor_ptr(T *ptr)
     constexpr uintptr_t mask = ~uintptr_t{vector_ldst_align_v<T, Elems> - 1};
 
     return (T *)((uintptr_t)ptr & mask);
+#elif defined(__AIECC__)
+    // This stays within a pointer type, which is not considered
+    // as a capture by alias analysis
+    constexpr unsigned Alignment = vector_ldst_align_v<T, Elems>;
+    return (T *)__builtin_align_down(ptr, Alignment);
 #else
     // Rely on automatic HW truncation for enhanced performance
     return ptr;

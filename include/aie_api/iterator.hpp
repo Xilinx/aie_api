@@ -162,7 +162,8 @@ using const_vector_circular_iterator = vector_circular_iterator<const T, Elems, 
  * @ingroup group_memory
  *
  * Implements an iterator that wraps around when it reaches the end or the beginning of the buffer and, thus, has no
- * end.
+ * end. Hardware cyclic addressing wraps at most once per operation, so offsets passed to operator+, operator-,
+ * operator+=, operator-=, and operator[] must satisfy `|off| <= N`, where `N` is the buffer size in elements.
  *
  * The interface meets <a href="https://en.cppreference.com/w/cpp/iterator/random_access_iterator">std::random_access_iterator</a>.
  *
@@ -205,23 +206,23 @@ public:
     __aie_inline
     random_circular_iterator operator++(int) { return base_type::operator++(0); }
 
-    /** \brief Returns a copy of the iterator that is located a number of steps ahead. */
+    /** \brief Returns a copy of the iterator that is located \p off steps ahead. Requires `|off| <= N`. */
     __aie_inline
     random_circular_iterator operator+(difference_type off) const { return base_type::operator+(off); }
 
-    /** \brief Returns a copy of the iterator that is located a number of steps behind. */
+    /** \brief Returns a copy of the iterator that is located \p off steps behind. Requires `|off| <= N`. */
     __aie_inline
     random_circular_iterator operator-(difference_type off) const { return base_type::operator-(off); }
 
-    /** \brief Moves the iterator a number of steps forward. */
+    /** \brief Moves the iterator \p off steps forward. Requires `|off| <= N`. */
     __aie_inline
     random_circular_iterator operator+=(difference_type off) { return base_type::operator+=(off); }
 
-    /** \brief Moves the iterator a number of steps back. */
+    /** \brief Moves the iterator \p off steps back. Requires `|off| <= N`. */
     __aie_inline
     random_circular_iterator operator-=(difference_type off) { return base_type::operator-=(off); }
 
-    /** \brief Accesses the value a number of steps away from the iterator. */
+    /** \brief Accesses the value \p off steps away from the iterator. Requires `|off| <= N`. */
     __aie_inline
     reference operator[](difference_type off) { return base_type::operator[](off); }
 
@@ -1759,7 +1760,7 @@ template <typename T> concept SlidingDim         = detail::utils::is_one_of_v<st
 template <typename T> concept NativeOrSlidingDim = NativeDim<T> || SlidingDim<T>;
 
 template <unsigned Rank, typename T, unsigned Elems, data_layout Layout = data_layout::row_major, typename Repr = detail::default_repr_t<Rank>, bool ByteSteps = false>
-    requires (arch::is(arch::Gen2) && Rank > 0)
+    requires (arch::is(arch::Gen2, arch::Gen4) && Rank > 0)
 class tensor_descriptor
 {
 public:
@@ -1790,20 +1791,30 @@ public:
 
 private:
     template <aie_dm_resource Resource, tbs_mode Mode, DecoratedElemBaseOrBlockType T2, typename TensorDescriptor>
-        requires (arch::is(arch::Gen2))
+        requires (arch::is(arch::Gen2, arch::Gen4))
     friend constexpr auto make_tensor_buffer_stream(T2 *base, const TensorDescriptor& dims);
     template <aie_dm_resource Resource, tbs_mode Mode, DecoratedElemBaseOrBlockType T2, typename TensorDescriptor>
-        requires (arch::is(arch::Gen2))
+        requires (arch::is(arch::Gen2, arch::Gen4))
     friend constexpr auto make_tensor_buffer_stream(const T2 *base, const TensorDescriptor& dims);
     template <aie_dm_resource Resource, tbs_mode Mode, DecoratedElemBaseOrBlockType T2, typename TensorDescriptor>
-        requires (arch::is(arch::Gen2))
+        requires (arch::is(arch::Gen2, arch::Gen4))
     friend constexpr auto make_restrict_tensor_buffer_stream(T2 *base, const TensorDescriptor& dims);
 
+    template <aie_dm_resource Resource, tbs_mode Mode, DecoratedElemBaseOrBlockType T2, typename TensorDescriptor>
+        requires (arch::is(arch::Gen4))
+    friend constexpr auto make_unaligned_tensor_buffer_stream(T2 *base, const TensorDescriptor& dims);
+    template <aie_dm_resource Resource, tbs_mode Mode, DecoratedElemBaseOrBlockType T2, typename TensorDescriptor>
+        requires (arch::is(arch::Gen4))
+    friend constexpr auto make_unaligned_tensor_buffer_stream(const T2 *base, const TensorDescriptor& dims);
+    template <aie_dm_resource Resource, tbs_mode Mode, DecoratedElemBaseOrBlockType T2, typename TensorDescriptor>
+        requires (arch::is(arch::Gen4))
+    friend constexpr auto make_unaligned_restrict_tensor_buffer_stream(T2 *base, const TensorDescriptor& dims);
+
     template <typename T2, unsigned Elems2, data_layout Layout2, NativeDim... Args>
-        requires (arch::is(arch::Gen2))
+        requires (arch::is(arch::Gen2, arch::Gen4))
     friend constexpr auto make_tensor_descriptor_from_native(Args&&... args);
     template <typename T2, unsigned Elems2, data_layout Layout2, NativeOrSlidingDim... Args>
-        requires (arch::is(arch::Gen2))
+        requires (arch::is(arch::Gen2, arch::Gen4))
     friend constexpr auto make_tensor_descriptor_from_native_bytes(Args&&... args);
 
     template <typename ResourceType,
@@ -1841,9 +1852,13 @@ private:
         // Outer level TBS will not incur an implicit increment
         constexpr int implicit_incr = [&](){
             if constexpr (innermost) {
-#if __AIE_ARCH__ == 21 || __AIE_ARCH__ == 22
+#if __AIE_ARCH__ == 21 || __AIE_ARCH__ == 22 || __AIE_ARCH__ == 40 || __AIE_ARCH__ == 42
                 if constexpr (detail::is_valid_block_type_v<T>)
                     return vector_type::memory_bytes();
+#endif
+#if __AIE_API_SMALLFP_SUPPORT__
+                if constexpr (std::is_same_v<T, float6>)
+                    return vector_type::bits() / 8;
 #endif
             }
 
@@ -1853,7 +1868,7 @@ private:
         constexpr int scale = [&]() {
             if constexpr (ByteSteps)
                 return 1;
-#if __AIE_ARCH__ == 21 || __AIE_ARCH__ == 22
+#if __AIE_ARCH__ == 21 || __AIE_ARCH__ == 22 || __AIE_ARCH__ == 40 || __AIE_ARCH__ == 42
             else if constexpr (detail::is_valid_block_type_v<T>)
                 return vector_type::memory_bytes();
 #endif
@@ -1922,7 +1937,7 @@ private:
  * tensor buffer stream will be represented as an outer 3D tensor buffer stream with an inner 2D tensor buffer stream.
  */
 template <typename T, unsigned Elems = 1u, data_layout Layout = data_layout::row_major, TensorDim... Args>
-    requires (arch::is(arch::Gen2))
+    requires (arch::is(arch::Gen2, arch::Gen4))
 __aie_inline
 constexpr auto make_tensor_descriptor(Args&&... args)
 {
@@ -1953,7 +1968,7 @@ constexpr auto make_tensor_descriptor(Args&&... args)
  * \note The rank specified in Repr must match the rank specified by the args list.
  */
 template <typename T, unsigned Elems, typename Repr, data_layout Layout = data_layout::row_major, TensorDim... Args>
-    requires (arch::is(arch::Gen2))
+    requires (arch::is(arch::Gen2, arch::Gen4))
 __aie_inline
 constexpr auto make_tensor_descriptor(Args&&... args)
 {
@@ -1985,7 +2000,7 @@ constexpr auto make_tensor_descriptor(Args&&... args)
  * \note The rank specified in Repr must match the rank specified by the args list.
  */
 template <typename T, typename Repr, data_layout Layout = data_layout::row_major, TensorDim... Args>
-    requires (arch::is(arch::Gen2))
+    requires (arch::is(arch::Gen2, arch::Gen4))
 __aie_inline
 constexpr auto make_tensor_descriptor(Args&&... args)
 {
@@ -2011,7 +2026,7 @@ constexpr auto make_tensor_descriptor(Args&&... args)
  * creating a basic vector iterator.
  */
 template <typename T, unsigned Elems = 1u, data_layout Layout = data_layout::row_major>
-    requires (arch::is(arch::Gen2))
+    requires (arch::is(arch::Gen2, arch::Gen4))
 __aie_inline
 constexpr auto make_tensor_descriptor(const contiguous_dim &arg)
 {
@@ -2036,7 +2051,7 @@ constexpr auto make_tensor_descriptor(const contiguous_dim &arg)
  * tensor buffer stream will be represented as an outer 3D tensor buffer stream with an inner 2D tensor buffer stream.
  */
 template <typename T, unsigned Elems = 1u, data_layout Layout = data_layout::row_major, TensorDim... Args>
-    requires (arch::is(arch::Gen2))
+    requires (arch::is(arch::Gen2, arch::Gen4))
 __aie_inline
 constexpr auto make_tensor_descriptor_bytes(Args&&... args)
 {
@@ -2067,7 +2082,7 @@ constexpr auto make_tensor_descriptor_bytes(Args&&... args)
  * \note The rank specified in Repr must match the rank specified by the args list.
  */
 template <typename T, unsigned Elems, typename Repr, data_layout Layout = data_layout::row_major, TensorDim... Args>
-    requires (arch::is(arch::Gen2))
+    requires (arch::is(arch::Gen2, arch::Gen4))
 __aie_inline
 constexpr auto make_tensor_descriptor_bytes(Args&&... args)
 {
@@ -2099,7 +2114,7 @@ constexpr auto make_tensor_descriptor_bytes(Args&&... args)
  * \note The rank specified in Repr must match the rank specified by the args list.
  */
 template <typename T, typename Repr, data_layout Layout = data_layout::row_major, TensorDim... Args>
-    requires (arch::is(arch::Gen2))
+    requires (arch::is(arch::Gen2, arch::Gen4))
 __aie_inline
 constexpr auto make_tensor_descriptor_bytes(Args&&... args)
 {
@@ -2127,7 +2142,7 @@ constexpr auto make_tensor_descriptor_bytes(Args&&... args)
  * \sa aie::dim_2d, aie::dim_3d
  */
 template <typename T, unsigned Elems = 1u, data_layout Layout = data_layout::row_major, NativeDim... Args>
-    requires (arch::is(arch::Gen2))
+    requires (arch::is(arch::Gen2, arch::Gen4))
 __aie_inline
 constexpr auto make_tensor_descriptor_from_native(Args&&... args)
 {
@@ -2167,7 +2182,7 @@ constexpr auto make_tensor_descriptor_from_native(Args&&... args)
  * \sa aie::dim_2d, aie::dim_3d
  */
 template <typename T, unsigned Elems = 1u, data_layout Layout = data_layout::row_major, NativeOrSlidingDim... Args>
-    requires (arch::is(arch::Gen2))
+    requires (arch::is(arch::Gen2, arch::Gen4))
 __aie_inline
 constexpr auto make_tensor_descriptor_from_native_bytes(Args&&... args)
 {
@@ -2207,7 +2222,7 @@ constexpr auto make_tensor_descriptor_from_native_bytes(Args&&... args)
  * tensor buffer stream will be represented as an outer 3D tensor buffer stream with an inner 2D tensor buffer stream.
  */
 template <Mask M, data_layout Layout = data_layout::row_major, TensorDim... Args>
-    requires (arch::is(arch::Gen2))
+    requires (arch::is(arch::Gen2, arch::Gen4))
 __aie_inline
 constexpr auto make_tensor_descriptor(Args&&... args)
 {
@@ -2237,7 +2252,7 @@ constexpr auto make_tensor_descriptor(Args&&... args)
  * \note The rank specified in Repr must match the rank specified by the args list.
  */
 template <Mask M, typename Repr, data_layout Layout = data_layout::row_major, TensorDim... Args>
-    requires (arch::is(arch::Gen2))
+    requires (arch::is(arch::Gen2, arch::Gen4))
 __aie_inline
 constexpr auto make_tensor_descriptor(Args&&... args)
 {
@@ -2261,7 +2276,7 @@ constexpr auto make_tensor_descriptor(Args&&... args)
  * creating a basic iterator.
  */
 template <Mask M, data_layout Layout = data_layout::row_major>
-    requires (arch::is(arch::Gen2))
+    requires (arch::is(arch::Gen2, arch::Gen4))
 __aie_inline
 constexpr auto make_tensor_descriptor(const contiguous_dim &arg)
 {
@@ -2285,7 +2300,7 @@ constexpr auto make_tensor_descriptor(const contiguous_dim &arg)
  * tensor buffer stream will be represented as an outer 3D tensor buffer stream with an inner 2D tensor buffer stream.
  */
 template <Mask M, data_layout Layout = data_layout::row_major, TensorDim... Args>
-    requires (arch::is(arch::Gen2))
+    requires (arch::is(arch::Gen2, arch::Gen4))
 __aie_inline
 constexpr auto make_tensor_descriptor_bytes(Args&&... args)
 {
@@ -2315,7 +2330,7 @@ constexpr auto make_tensor_descriptor_bytes(Args&&... args)
  * \note The rank specified in Repr must match the rank specified by the args list.
  */
 template <Mask M, typename Repr, data_layout Layout = data_layout::row_major, TensorDim... Args>
-    requires (arch::is(arch::Gen2))
+    requires (arch::is(arch::Gen2, arch::Gen4))
 __aie_inline
 constexpr auto make_tensor_descriptor_bytes(Args&&... args)
 {
@@ -2341,7 +2356,7 @@ constexpr auto make_tensor_descriptor_bytes(Args&&... args)
  * \sa aie::dim_2d, aie::dim_3d
  */
 template <Mask M, data_layout Layout = data_layout::row_major, NativeDim... Args>
-    requires (arch::is(arch::Gen2))
+    requires (arch::is(arch::Gen2, arch::Gen4))
 __aie_inline
 constexpr auto make_tensor_descriptor_from_native(Args&&... args)
 {
@@ -2375,7 +2390,7 @@ constexpr auto make_tensor_descriptor_from_native(Args&&... args)
  * \sa aie::dim_2d, aie::dim_3d
  */
 template <Mask M, data_layout Layout = data_layout::row_major, NativeDim... Args>
-    requires (arch::is(arch::Gen2))
+    requires (arch::is(arch::Gen2, arch::Gen4))
 __aie_inline
 constexpr auto make_tensor_descriptor_from_native_bytes(Args&&... args)
 {
@@ -2413,7 +2428,7 @@ template <aie_dm_resource Resource = aie_dm_resource::none,
           tbs_mode Mode            = tbs_mode::default_mode,
           DecoratedElemBaseOrBlockType T,
           typename TensorDescriptor>
-    requires (arch::is(arch::Gen2))
+    requires (arch::is(arch::Gen2, arch::Gen4))
 __aie_inline
 constexpr auto make_tensor_buffer_stream(T *base, const TensorDescriptor& tensor_desc)
 {
@@ -2458,7 +2473,7 @@ template <aie_dm_resource Resource = aie_dm_resource::none,
           tbs_mode Mode            = tbs_mode::default_mode,
           DecoratedElemBaseOrBlockType T,
           typename TensorDescriptor>
-    requires (arch::is(arch::Gen2))
+    requires (arch::is(arch::Gen2, arch::Gen4))
 __aie_inline
 constexpr auto make_tensor_buffer_stream(const T *base, const TensorDescriptor& tensor_desc)
 {
@@ -2505,7 +2520,7 @@ template <aie_dm_resource Resource = aie_dm_resource::none,
           tbs_mode Mode            = tbs_mode::default_mode,
           DecoratedElemBaseOrBlockType T,
           typename TensorDescriptor>
-    requires (arch::is(arch::Gen2))
+    requires (arch::is(arch::Gen2, arch::Gen4))
 __aie_inline
 constexpr auto make_restrict_tensor_buffer_stream(T * __restrict base, const TensorDescriptor& tensor_desc)
 {
@@ -2522,6 +2537,54 @@ constexpr auto make_restrict_tensor_buffer_stream(T * __restrict base, const Ten
                                         
     using ResourceType = decltype(Resource);
     return detail::make_tensor_buffer_stream<ResourceType, _Resource, Mode, Restrict>((T*)base, tensor_desc);
+}
+
+/**
+ * @ingroup group_memory
+ *
+ * Creates a tensor buffer stream for accessing unaligned multidimensional data with optimized memory addressing patterns.
+ *
+ * Tensor buffer streams provide hardware-accelerated multidimensional memory access with automatic address
+ * computation for complex access patterns. They support up to 3D addressing natively, with higher-dimensional
+ * tensors automatically partitioned into nested streams.
+ *
+ * @tparam Resource Data Memory resource to be used for the access when reading from the buffer. Defaults to none.
+ *                  If not specified, the resource will be extracted from the pointer type if available.
+ * @tparam Mode     Tensor buffer stream mode. Defaults to default_mode.
+ * @tparam T        Type of the elements in the tensor. Can be a base element type or block type.
+ * @tparam TensorDescriptor Type of the tensor descriptor (automatically deduced).
+ *
+ * @param base         Starting address for the tensor buffer stream.
+ * @param tensor_desc  Tensor descriptor created with make_tensor_descriptor that describes the shape and
+ *                     stride of the multidimensional tensor.
+ *
+ * @return A tensor buffer stream object that can be used to read vectors from the tensor.
+ *
+ * @sa make_tensor_descriptor
+ * @sa make_restrict_tensor_buffer_stream
+ */
+template <aie_dm_resource Resource = aie_dm_resource::none,
+          tbs_mode Mode            = tbs_mode::default_mode,
+          DecoratedElemBaseOrBlockType T,
+          typename TensorDescriptor>
+    requires (arch::is(arch::Gen4))
+__aie_inline
+constexpr auto make_unaligned_tensor_buffer_stream(T *base, const TensorDescriptor& tensor_desc)
+{
+    using desc_type = typename TensorDescriptor::type;
+
+    static_assert(std::is_same_v<aie_dm_resource_remove_t<T>, desc_type>,
+                  "Input data type does not match tensor descriptor");
+    constexpr bool Restrict  = false;
+    constexpr bool Unaligned = true;
+
+    // Use explicitly selected resource if set, otherwise try to extract resource from the pointer type.
+    // If that is also none, then use none.
+    constexpr aie_dm_resource _Resource = (Resource != aie_dm_resource::none) ? Resource
+                                                                              : aie_dm_resource_get_v<T>;
+                                        
+    using ResourceType = decltype(Resource);
+    return detail::make_tensor_buffer_stream<ResourceType, _Resource, Mode, Restrict, Unaligned>(base, tensor_desc);
 }
 
 /**
@@ -2551,7 +2614,7 @@ template <aie_dm_resource Resource = aie_dm_resource::none,
           tbs_mode Mode            = tbs_mode::default_mode,
           DecoratedElemBaseOrBlockType T,
           typename TensorDescriptor>
-    requires (arch::is(arch::Gen2))
+    requires (arch::is(arch::Gen2, arch::Gen4))
 __aie_inline
 constexpr auto make_unaligned_tensor_buffer_stream(const T *base, const TensorDescriptor& tensor_desc)
 {

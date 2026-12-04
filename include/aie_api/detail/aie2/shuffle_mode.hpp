@@ -153,7 +153,7 @@ inline constexpr unsigned shuffle_mode<TypeBits, Elems>::zip_mode_low(unsigned s
         return shuffle_mode<8, Elems * TypeBits / 8>::zip_mode_low(step * TypeBits / 8);
     }
     else {
-#if __AIE_ARCH__ == 22
+#if __AIE_ARCH__ == 22 || __AIE_ARCH__ == 40 || __AIE_ARCH__ == 41 || __AIE_ARCH__ == 42
         constexpr unsigned base_shuffle_mode = INTLV_lo_8o16 - (utils::fls(TypeBits / 8)) * 16;
         return is_bypass(step) ? bypass_sentinel
                : is_swap(step) ? INTLV_lo_512o1024
@@ -176,7 +176,7 @@ inline constexpr unsigned shuffle_mode<TypeBits, Elems>::unzip_mode_low(unsigned
         return shuffle_mode<8, Elems * TypeBits / 8>::unzip_mode_low(step * TypeBits / 8);
     }
     else {
-#if __AIE_ARCH__ == 22
+#if __AIE_ARCH__ == 22 || __AIE_ARCH__ == 40 || __AIE_ARCH__ == 41 || __AIE_ARCH__ == 42
         constexpr unsigned base_shuffle_mode = DINTLV_lo_8o16 - (utils::fls(TypeBits / 8)) * 2;
         return is_bypass(step) ? bypass_sentinel
                : is_swap(step) ? INTLV_lo_512o1024

@@ -40,14 +40,16 @@ namespace aie {
  * <table>
  * <caption>Supported AIE parameters for sliding_mul</caption>
  * <tr><th>Types (coeff x data)          <th colspan=2>Native accum.            <th>Native lanes      <th>Native points<th>CoeffStep<th>DataStepX<th>DataStepY                     <th>coeff_start             <th>data_start
- * <tr><td rowspan=3>  8b x   8b         <td>          AIE-ML/XDNA1 <td> %acc32 <td>32                <td>8            <td>1,2      <td>1,2      <td>1,2 (needs to match DataStepX)<td>Unsigned                <td>Signed
+ * <tr><td rowspan=4>  8b x   8b         <td>          AIE-ML/XDNA1 <td> %acc32 <td>32                <td>8            <td>1,2      <td>1,2      <td>1,2 (needs to match DataStepX)<td>Unsigned                <td>Signed
  * <tr>                                  <td>          XDNA2        <td> %acc32 <td>64                <td>8            <td>1,2      <td>1,2      <td>1,2 (needs to match DataStepX)<td>Unsigned                <td>Signed
  * <tr>                                  <td>          AIE-MLv2     <td> %acc32 <td>64                <td>8            <td>1,2      <td>1,2      <td>1,2 (needs to match DataStepX)<td>Unsigned                <td>Signed
- * <tr><td rowspan=5> 16b x  16b         <td>          AIE          <td> %acc48 <td>8<br/>16          <td>32/Lanes     <td>1,2,3,4  <td>1        <td>1                             <td>Unsigned smaller than 16<td>Signed
+ * <tr>                                  <td>          AIE4a/XDNA3  <td> %acc32 <td>32                <td>1            <td>1,2      <td>1,2      <td>1,2 (needs to match DataStepX)<td>Unsigned                <td>Signed
+ * <tr><td rowspan=6> 16b x  16b         <td>          AIE          <td> %acc48 <td>8<br/>16          <td>32/Lanes     <td>1,2,3,4  <td>1        <td>1                             <td>Unsigned smaller than 16<td>Signed
  * <tr>                                  <td rowspan=2>AIE-ML/XDNA1 <td> %acc32 <td>16                <td>4            <td>1,2      <td>1,2      <td>1,2 (needs to match DataStepX)<td>Unsigned                <td>Signed
  * <tr>                                                             <td> %acc64 <td>16                <td>4            <td>1        <td>1,2      <td>1,2 (needs to match DataStepX)<td>Unsigned                <td>Signed
  * <tr>                                  <td>          XDNA2        <td> %acc32 <td>32                <td>4            <td>1,2      <td>1,2      <td>1,2 (needs to match DataStepX)<td>Unsigned                <td>Signed
  * <tr>                                  <td>          AIE-MLv2     <td> %acc32 <td>32                <td>4            <td>1,2      <td>1,2      <td>1,2 (needs to match DataStepX)<td>Unsigned                <td>Signed
+ * <tr>                                  <td>          AIE4a/XDNA3  <td> %acc32 <td>32                <td>1            <td>1,2      <td>1,2      <td>1,2 (needs to match DataStepX)<td>Unsigned                <td>Signed
  * <tr><td rowspan=5> 16b x  32b         <td rowspan=2>AIE          <td> %acc48 <td>8<br/>16          <td>16/Lanes     <td>1,2,3,4  <td>1,2,3,4  <td>1,2<br/>1                     <td>Unsigned smaller than 16<td>Signed
  * <tr>                                                             <td> %acc80 <td>8                 <td>16/Lanes     <td>1,2,3,4  <td>1,2,3,4  <td>1,2                           <td>Unsigned smaller than 16<td>Signed
  * <tr>                                  <td>          AIE-ML/XDNA1 <td> %acc64 <td>16                <td>4            <td>1        <td>1,2      <td>1,2 (needs to match DataStepX)<td>Unsigned                <td>Signed
@@ -2011,13 +2013,21 @@ auto sliding_mac_antisym_uct(const Acc &acc,
  * <table>
  * <caption>Supported parameters for sliding_mul_ch with 32b accumulation</caption>
  * <tr><th>Types (coeff x data) <th colspan=2>Native accum.                        <th>Native lanes <th>Native points <th>Channels <th>CoeffStep <th>DataStep <th>coeff_start <th>data_start
- * <tr><td rowspan=4>8b x 8b    <td rowspan=2>AIE-ML/XDNA1 <td> %acc32             <td>4            <td>4             <td>8        <td>1         <td>1        <td>Unsigned    <td>Signed
+ * <tr><td rowspan=5>8b x 8b    <td rowspan=2>AIE-ML/XDNA1 <td> %acc32             <td>4            <td>4             <td>8        <td>1         <td>1        <td>Unsigned    <td>Signed
  * <tr>                                                    <td> %acc32             <td>8            <td>8             <td>4        <td>1         <td>1        <td>Unsigned    <td>Signed
  * <tr>                         <td>XDNA2                  <td> %acc32             <td>8            <td>8             <td>8        <td>1         <td>1        <td>Unsigned    <td>Signed
  * <tr>                         <td>AIE-MLv2               <td> %acc32             <td>8            <td>8             <td>8        <td>1         <td>1        <td>Unsigned    <td>Signed
+ * <tr>                         <td rowspan=2>AIE4a/XDNA3  <td> %acc32<sup>1</sup> <td>8            <td>8             <td>8        <td>1         <td>1        <td>Unsigned    <td>Signed
+ * <tr>                                                    <td> %acc32<sup>2</sup> <td>2            <td>3             <td>32       <td>1         <td>1        <td>Unsigned    <td>Signed
  * <tr><td rowspan=2>16b x 16b  <td>XDNA2                  <td> %acc64             <td>4            <td>4             <td>8        <td>1         <td>1        <td>Unsigned    <td>Signed
  * <tr>                         <td>AIE-MLv2               <td> %acc64             <td>4            <td>4             <td>8        <td>1         <td>1        <td>Unsigned    <td>Signed
  * </table>
+ *
+ * \note
+ * <dl class="footnote">
+ * <dt>1</dt><dd>Functionality emulated using elementwise multiplications.</dd>
+ * <dt>2</dt><dd>Usage requires an explicit `::set_convo_mode();` call before the first operation. Only required once to prepare the MMAC unit.</dd>
+ * </dl>
  *
  * \note
  * Native lanes denotes the number of outputs handled by a single intrinsic call. For `Lanes = N * Native lanes`, N
@@ -2049,12 +2059,20 @@ auto sliding_mac_antisym_uct(const Acc &acc,
  */
 template <unsigned Outputs, unsigned Channels, unsigned Points, int CoeffStep, int DataStepX, int DataStepY,
           ElemBaseType CoeffType, ElemBaseType DataType, AccumElemBaseType AccumTag = detail::sliding_mul_ch_accum_tag_t<CoeffType, DataType>>
-    requires(arch::is(arch::Gen2))
+    requires(arch::is(arch::Gen2, arch::Gen4))
 struct sliding_mul_ch_ops
 {
     static constexpr unsigned accum_bits = detail::to_native_accum_bits_for_mul_types_tag<CoeffType, DataType, AccumTag>();
+#if __AIE_ARCH__ == 40 || __AIE_ARCH__ == 42
+    static constexpr unsigned max_coeff_bits = 2048;
+#else
     static constexpr unsigned max_coeff_bits = 512;
+#endif
+#if __AIE_ARCH__ == 40 || __AIE_ARCH__ == 42
+    static constexpr unsigned max_data_bits = 4096;
+#else
     static constexpr unsigned max_data_bits = 1024;
+#endif
     static constexpr unsigned Lanes = Outputs * Channels;
 
     using impl_type = detail::sliding_mul_ch<Outputs, Channels, Points, CoeffStep, DataStepX, DataStepY, accum_bits, CoeffType, DataType>;
@@ -2263,7 +2281,7 @@ struct sliding_mul_ch_ops
  * @sa sliding_mul_ch_ops, sliding_mul_ch_y_ops, sliding_mul_ch_xy_ops
  */
 template <unsigned Outputs, unsigned Channels, unsigned Points, int CoeffStep, int DataStepX, ElemBaseType CoeffType, ElemBaseType DataType, AccumElemBaseType AccumTag = detail::default_accum_tag_t<CoeffType, DataType>>
-    requires(arch::is(arch::Gen2))
+    requires(arch::is(arch::Gen2, arch::Gen4))
 using sliding_mul_ch_x_ops = sliding_mul_ch_ops<Outputs, Channels, Points, CoeffStep, DataStepX, 1, CoeffType, DataType, AccumTag>;
 
 /**
@@ -2315,7 +2333,7 @@ using sliding_mul_ch_x_ops = sliding_mul_ch_ops<Outputs, Channels, Points, Coeff
  * @sa sliding_mul_ch_ops, sliding_mul_ch_x_ops, sliding_mul_ch_xy_ops
  */
 template <unsigned Outputs, unsigned Channels, unsigned Points, int CoeffStep, int DataStepY, ElemBaseType CoeffType, ElemBaseType DataType, AccumElemBaseType AccumTag = detail::default_accum_tag_t<CoeffType, DataType>>
-    requires(arch::is(arch::Gen2))
+    requires(arch::is(arch::Gen2, arch::Gen4))
 using sliding_mul_ch_y_ops = sliding_mul_ch_ops<Outputs, Channels, Points, CoeffStep, 1, DataStepY, CoeffType, DataType, AccumTag>;
 
 /**
@@ -2367,13 +2385,13 @@ using sliding_mul_ch_y_ops = sliding_mul_ch_ops<Outputs, Channels, Points, Coeff
  * @sa sliding_mul_ch_ops, sliding_mul_ch_x_ops, sliding_mul_ch_y_ops
  */
 template <unsigned Outputs, unsigned Channels, unsigned Points, int CoeffStep, int DataStep, ElemBaseType CoeffType, ElemBaseType DataType, AccumElemBaseType AccumTag = detail::default_accum_tag_t<CoeffType, DataType>>
-    requires(arch::is(arch::Gen2))
+    requires(arch::is(arch::Gen2, arch::Gen4))
 using sliding_mul_ch_xy_ops = sliding_mul_ch_ops<Outputs, Channels, Points, CoeffStep, DataStep, DataStep, CoeffType, DataType, AccumTag>;
 
 //TODO: implement dynamic sign support
 template <unsigned Outputs, unsigned Channels, unsigned Points, int CoeffStep = 1, int DataStepX = 1, int DataStepY = DataStepX,
           AccumElemBaseType AccumTag = accauto, VectorOrOp VecCoeff, VectorOrOp VecData>
-    requires(arch::is(arch::Gen2) && is_valid_mul_op_v<typename VecCoeff::value_type, typename VecData::value_type>)
+    requires(arch::is(arch::Gen2, arch::Gen4) && is_valid_mul_op_v<typename VecCoeff::value_type, typename VecData::value_type>)
 __aie_inline
 auto sliding_mul_ch(const VecCoeff &coeff,
                     unsigned coeff_start,
@@ -2393,7 +2411,7 @@ auto sliding_mul_ch(const VecCoeff &coeff,
 
 template <unsigned Outputs, unsigned Channels, unsigned Points, int CoeffStep = 1, int DataStepX = 1, int DataStepY = DataStepX,
           AccumOrOp Acc, VectorOrOp VecCoeff, VectorOrOp VecData>
-    requires(arch::is(arch::Gen2) && is_valid_mul_op_v<typename VecCoeff::value_type, typename VecData::value_type> && (Acc::size() == Outputs * Channels))
+    requires(arch::is(arch::Gen2, arch::Gen4) && is_valid_mul_op_v<typename VecCoeff::value_type, typename VecData::value_type> && (Acc::size() == Outputs * Channels))
 __aie_inline
 auto sliding_mac_ch(const Acc &acc,
                     const VecCoeff &coeff,

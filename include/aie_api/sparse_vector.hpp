@@ -130,6 +130,35 @@ public:
         return (Elems * type_bits()) / 8;
     }
 
+    /**
+     * \brief Returns the amount of decompressed data, in bits, described by a single mask in memory.
+     *
+     * Sparse data is stored as a sequence of groups, each one made of a mask followed by the incompressible data
+     * that the mask describes. The size of these groups is architecture dependent, while memory_bits() is not, so
+     * data prepared for the wrong architecture decodes silently into the wrong values. See
+     * \ref sparse_buffer_streams_data_format.
+     */
+    static constexpr unsigned mask_group_bits()
+    {
+        return arch::is(arch::AIE_ML)? 512 : 128;
+    }
+
+    /**
+     * \brief Returns the number of elements described by a single mask in memory.
+     */
+    static constexpr unsigned mask_group_elems()
+    {
+        return mask_group_bits() / type_bits();
+    }
+
+    /**
+     * \brief Returns the number of (mask, data) groups the vector occupies in memory.
+     */
+    static constexpr unsigned mask_groups()
+    {
+        return bits() / mask_group_bits();
+    }
+
     static constexpr unsigned bytes()
     {
         static_assert(bits() % 8 == 0);

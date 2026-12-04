@@ -443,6 +443,140 @@ template <unsigned Elems> struct add_reduce_bits_impl<16, float16, Elems> : publ
 template <unsigned Elems> struct add_reduce_bits_impl<32, float, Elems> : public add_reduce_bits_impl_float_common<float, Elems> {};
 #endif
 
+#elif __AIE_ARCH__ == 40 || __AIE_ARCH__ == 42
+
+template <typename T, unsigned Elems> requires (utils::is_one_of_v<T, int32, float>)
+struct add_reduce_bits_impl<32, T, Elems>
+{
+    using vector_type = vector<T, Elems>;
+
+    static constexpr unsigned native_elems = 32;
+    using native_op = add_reduce_bits_impl<32, T, native_elems>;
+
+    __aie_inline
+    static T run(const vector_type &v)
+    {
+        if constexpr (Elems < native_elems) {
+            vector<T, native_elems> zero = zeros<T, native_elems>::run();
+            vector<T, native_elems> tmp = select<T, native_elems>::run(zero,
+                                                                       v.template grow<native_elems>(),
+                                                                       mask<Elems>(true).template grow<native_elems>());
+
+            return native_op::run(tmp);
+        }
+        else if constexpr (Elems == native_elems) {
+            return ::add_reduce(v);
+        }
+        else {
+            vector<T, native_elems> tmp;
+
+            if constexpr (Elems == 2 * native_elems)
+            {
+                tmp = add<T, native_elems>::run(v.template extract<native_elems>(0),
+                                                v.template extract<native_elems>(1));
+            }
+            else
+            {
+                constexpr unsigned num_ops = Elems / native_elems;
+                vector<T, native_elems> tmp1 = v.template extract<native_elems>(0);
+                vector<T, native_elems> tmp2 = v.template extract<native_elems>(num_ops / 2);
+
+                utils::unroll_for<unsigned, 1, num_ops / 2>([&](unsigned idx) __aie_inline {
+                    tmp1 = add<T, native_elems>::run(tmp1, v.template extract<native_elems>(idx));
+                    tmp2 = add<T, native_elems>::run(tmp2, v.template extract<native_elems>(num_ops / 2 + idx));
+                });
+
+                tmp = add<T, native_elems>::run(tmp1, tmp2);
+            }
+
+            return native_op::run(tmp);
+        }
+    }
+
+    __aie_inline
+    static T run(T partial, const vector_type &v)
+    {
+        if constexpr (Elems < native_elems) {
+            vector<T, native_elems> zero = zeros<T, native_elems>::run();
+            vector<T, native_elems> tmp = select<T, native_elems>::run(zero,
+                                                                       v.template grow<native_elems>(),
+                                                                       mask<Elems>(true).template grow<native_elems>());
+
+            return native_op::run(partial, tmp);
+        }
+        else if constexpr (Elems == native_elems) {
+            return ::add_reduce(v, partial);
+        }
+        else {
+            vector<T, native_elems> tmp;
+
+            if constexpr (Elems == 2 * native_elems)
+            {
+                tmp = add<T, native_elems>::run(v.template extract<native_elems>(0),
+                                                v.template extract<native_elems>(1));
+            }
+            else
+            {
+                constexpr unsigned num_ops = Elems / native_elems;
+                vector<T, native_elems> tmp1 = v.template extract<native_elems>(0);
+                vector<T, native_elems> tmp2 = v.template extract<native_elems>(num_ops / 2);
+
+                utils::unroll_for<unsigned, 1, num_ops / 2>([&](unsigned idx) __aie_inline {
+                    tmp1 = add<T, native_elems>::run(tmp1, v.template extract<native_elems>(idx));
+                    tmp2 = add<T, native_elems>::run(tmp2, v.template extract<native_elems>(num_ops / 2 + idx));
+                });
+
+                tmp = add<T, native_elems>::run(tmp1, tmp2);
+            }
+
+            return native_op::run(partial, tmp);
+        }
+    }
+};
+
+template <typename T, unsigned Elems>
+struct add_reduce_bits_impl_float_common
+{
+    using vector_type = vector<T, Elems>;
+
+    static constexpr unsigned native_elems = 32;
+    using native_float_op = add_reduce_bits_impl<32, float, native_elems>;
+    using accum_type = accum<accfloat, native_elems>;
+
+    __aie_inline
+    static T run(const vector_type &v)
+    {
+        if constexpr (Elems < native_elems) {
+            vector<T, native_elems> zero = zeros<T, native_elems>::run();
+            vector<T, native_elems> tmp = select<T, native_elems>::run(zero,
+                                                                       v.template grow<native_elems>(),
+                                                                       mask<Elems>(true).template grow<native_elems>());
+            accum_type acc(tmp);
+
+            return (T)native_float_op::run(acc.template to_vector<float>());
+        }
+        else if constexpr (Elems == native_elems) {
+            accum_type acc(v);
+
+            return (T)native_float_op::run(acc.template to_vector<float>());
+        }
+        else {
+            accum_type acc = ::add(accum_type(v.template extract<native_elems>(0)),
+                                   accum_type(v.template extract<native_elems>(1)));
+
+            utils::unroll_for<unsigned, 2, Elems / native_elems>([&](unsigned idx) __aie_inline {
+                acc = ::add(acc, accum_type(v.template extract<native_elems>(idx)));
+            });
+
+            return (T)native_float_op::run(acc.template to_vector<float>());
+        }
+    }
+};
+
+template <unsigned Elems> struct add_reduce_bits_impl< 8,  float8,  Elems> : public add_reduce_bits_impl_float_common< float8,  Elems> {};
+template <unsigned Elems> struct add_reduce_bits_impl<16, bfloat16, Elems> : public add_reduce_bits_impl_float_common<bfloat16, Elems> {};
+template <unsigned Elems> struct add_reduce_bits_impl<16,  float16, Elems> : public add_reduce_bits_impl_float_common< float16, Elems> {};
+
 #endif
 
 #if __AIE_API_COMPLEX_FP32_EMULATION__

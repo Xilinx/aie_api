@@ -119,6 +119,14 @@ struct max_min_bits_reduce_impl
 
         return ret;
     }
+
+    static T run(const T &partial, const vector_type &v)
+    {
+        if constexpr (Op == MaxMinOperation::Max)
+            return std::max(partial, run(v));
+        else
+            return std::min(partial, run(v));
+    }
 #endif
 };
 
@@ -251,7 +259,7 @@ using min_reduce = max_min_reduce_bits<type_bits_v<T>, T, Elems, MaxMinOperation
 #include "aie1/max_min_cmp.hpp"
 #include "aie1/max_min_reduce.hpp"
 
-#elif __AIE_ARCH__ == 20 || __AIE_ARCH__ == 21 || __AIE_ARCH__ == 22
+#elif __AIE_ARCH__ == 20 || __AIE_ARCH__ == 21 || __AIE_ARCH__ == 22 || __AIE_ARCH__ == 40 || __AIE_ARCH__ == 41 || __AIE_ARCH__ == 42
 
 #include "aie2/max_min.hpp"
 #include "aie2/max_min_cmp.hpp"

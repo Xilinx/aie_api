@@ -20,7 +20,7 @@ namespace aie::detail {
 static constexpr int max_shift = 62;
 static constexpr int min_shift = -1;
 
-#elif __AIE_ARCH__ == 20 || __AIE_ARCH__ == 21 || __AIE_ARCH__ == 22
+#elif __AIE_ARCH__ == 20 || __AIE_ARCH__ == 21 || __AIE_ARCH__ == 22 || __AIE_ARCH__ == 40 || __AIE_ARCH__ == 41 || __AIE_ARCH__ == 42
 
 static constexpr int max_shift = 59;
 static constexpr int min_shift = -4;
@@ -81,7 +81,7 @@ using shift = shift_bits<T, type_bits_v<T>, Elems>;
 
 #include "aie1/shift.hpp"
 
-#elif __AIE_ARCH__ == 20 || __AIE_ARCH__ == 21 || __AIE_ARCH__ == 22
+#elif __AIE_ARCH__ == 20 || __AIE_ARCH__ == 21 || __AIE_ARCH__ == 22 || __AIE_ARCH__ == 40 || __AIE_ARCH__ == 41 || __AIE_ARCH__ == 42
 
 #include "aie2/shift.hpp"
 

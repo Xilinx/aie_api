@@ -38,7 +38,7 @@ struct  exact_acc80 {};
 struct exact_cacc48 {};
 struct exact_cacc80 {};
 
-#elif __AIE_ARCH__ == 20 || __AIE_ARCH__ == 21 || __AIE_ARCH__ == 22
+#elif __AIE_ARCH__ == 20 || __AIE_ARCH__ == 21 || __AIE_ARCH__ == 22 || __AIE_ARCH__ == 40 || __AIE_ARCH__ == 42
 
 struct  exact_acc32 {};
 struct  exact_acc64 {};
@@ -52,8 +52,36 @@ struct bfp16ebs16 {};
 
 #if (__AIE_ARCH__ == 22 && __AIE_API_SCALAR_MX_TYPES__ == 0) || __AIE_ARCH__ != 22
 struct mx4 {};
-struct mx6 {};
 struct mx9 {};
+#endif
+#if (__AIE_ARCH__ == 22 && __AIE_API_SCALAR_MX_TYPES__ == 0) || (__AIE_ARCH__ != 22 && __AIE_ARCH__ != 40)
+struct mx6 {};
+#endif
+
+#if (__AIE_ARCH__ != 40 && __AIE_ARCH__ != 42)
+struct uint1 {};
+struct uint2 {};
+#endif
+
+#if (__AIE_ARCH__ != 40 && __AIE_ARCH__ != 42) || (__AIE_MODEL_VERSION__ < 4600)
+struct  int1 {};
+struct  int2 {};
+#endif
+
+#if !__AIE_API_MX6_SUPPORT__
+struct mx6b {};
+#endif
+
+#if !__AIE_API_MXINT_SUPPORT__
+struct mxint8_ebs8  {};
+struct mxint8_ebs16 {};
+struct mxint8_ebs32 {};
+struct mxint8       {};
+#endif
+#if !__AIE_API_MXFP_SUPPORT__
+struct mxfp4        {};
+struct mxfp6        {};
+struct mxfp8        {};
 #endif
 
 /**
@@ -114,13 +142,18 @@ using cfloat_t = cfloat;
 struct cbfloat16 { bfloat16 real, imag; };
 #endif
 
-#if __AIE_ARCH__ != 22
+#if __AIE_ARCH__ != 22 && __AIE_ARCH__ != 40 && __AIE_ARCH__ != 42
 struct float16 {};
 struct float8  {};
 #endif
 
 #if __AIE_ARCH__ != 22
 struct bfloat8 {};
+#endif
+
+#if __AIE_ARCH__ != 42
+struct float4 {};
+struct float6 {};
 #endif
 
 using int4  = int4_t;

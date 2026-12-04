@@ -571,7 +571,7 @@ public:
                     return self;
                 }
                 else
-#if __AIE_ARCH__ == 22
+#if __AIE_ARCH__ == 22 || __AIE_ARCH__ == 40 || __AIE_ARCH__ == 42
                 // Note: 256b insertion into 2k accum is now emulated inside the intrinsic (except AIE2ps)
                 if constexpr (value_bits() * E1 == 2048 && value_bits() * E2 == 256) {
                     constexpr unsigned ratio = E1 / E2 / 2;
@@ -700,6 +700,9 @@ public:
         using ups_fn_t                 = std::remove_cvref_t<decltype(ups_fn)>;
         constexpr bool requires_unpack = std::is_same_v<ups_fn_t, unsupported_ups>
                                          && utils::is_one_of_v<T,
+#if __AIE_API_SMALLINT_SUPPORT__
+                                                               int1, uint1, int2, uint2,
+#endif
                                                                int4, uint4, int8, uint8>;
 
         if constexpr (requires_unpack) {
@@ -848,14 +851,6 @@ public:
     }
 #endif
 
-    template <typename T>
-    __aie_inline
-    accum_base &operator=(const vector<T, Elems> &v)
-    {
-        from_vector(v);
-        return *this;
-    }
-
     template <unsigned E2, unsigned... Es>
         requires(Elems == (E2 + (Es + ...)) && ((E2 == Es) && ...))
     __aie_inline
@@ -930,10 +925,17 @@ private:
         constexpr bool disabled_1k_storage = max_intrinsic_vector_bits::value < 1024;
 
         if constexpr (std::is_same_v<T, bfloat16>) {
+#if __AIE_ARCH__ == 40 || __AIE_ARCH__ == 42
+            if constexpr (Elems2 <= 32)
+                return [](const vector<T, 32> &v, int, bool) __aie_inline { return UPSHIFT_FN(v32accfloat)(v); };
+            else
+                return [](const vector<T, 64> &v, int, bool) __aie_inline { return UPSHIFT_FN(v64accfloat)(v); };
+#else
             if constexpr (Elems2 <= 16)
                 return [](const vector<T, 16> &v, int, bool) __aie_inline { return UPSHIFT_FN(v16accfloat)(v); };
             else
                 return [](const vector<T, 32> &v, int, bool) __aie_inline { return UPSHIFT_FN(v32accfloat)(v); };
+#endif
         }
 #if __AIE_API_BF8_SUPPORT__
         else if constexpr (std::is_same_v<T, bfloat8>) {
@@ -952,6 +954,18 @@ private:
 #if __AIE_API_FP8_SUPPORT__
         else if constexpr (std::is_same_v<T, float8>) {
             // There is no ups instruction for float8 -> float conversion. Instead multiply by 1.
+#if __AIE_ARCH__ == 40 || __AIE_ARCH__ == 42
+            return [](const vector<T, 32> &v, int, bool) __aie_inline {
+#if AIE_API_NATIVE
+                //FIXME CRVO-11845: float8 conversion inconsistent on native
+                auto one = vector<float8, 64>(::broadcast_one_to_v64float8()).template extract<32>(0);
+#else
+                FLOAT8_CONSTEXPR const float8 one = 1.0f;
+#endif
+                accum_base<AccumClass::FP, 32, 32> ret = ::mul_elem_32(v, one);
+                return ret;
+            };
+#else
             return [](const vector<T, 64> &v, int, bool) __aie_inline {
                 // Create a 8x8 identity matrix
                 vector<float8, 64> ident = ::sel(broadcast_zero_to_v64float8(),
@@ -961,6 +975,7 @@ private:
                 accum_base<AccumClass::FP, 32, 64> ret =::mul_8x8_8x8(v, ident);
                 return ret;
             };
+#endif
         }
 #endif
 
@@ -1011,6 +1026,11 @@ private:
         }
         else if constexpr (utils::is_one_of_v<T, int16, uint16>) {
             if constexpr (Bits == 32) {
+#if __AIE_ARCH__ == 40 || __AIE_ARCH__ == 42
+                if constexpr (Elems2 >= 64)
+                    return [](const vector<T, 64> &v, int shift, bool sign) __aie_inline { return UPSHIFT_FN(v64acc32)(v, shift, sign); };
+                else
+#endif
                 if constexpr (Elems2 <= 16)
                     return [](const vector<T, 16> &v, int shift, bool sign) __aie_inline { return UPSHIFT_FN(v16acc32)(v, shift, sign); };
                 else
@@ -1037,6 +1057,11 @@ private:
                     return [](const vector<T, 32> &v, int shift, bool) __aie_inline { REQUIRES(shift == 0); return (v32acc32)v; };
             }
             else if constexpr (Bits == 64) {
+#if __AIE_ARCH__ == 40 || __AIE_ARCH__ == 42
+                if constexpr (Elems2 >= 32)
+                    return [](const vector<T, 32> &v, int shift, bool sign) __aie_inline { return UPSHIFT_FN(v32acc64)(v, shift, sign); };
+                else
+#endif
                 if constexpr (Elems2 <= 8)
                     return [](const vector<T, 8> &v, int shift, bool sign) __aie_inline { return UPSHIFT_FN(v8acc64)(v, shift, sign); };
                 else
@@ -1090,8 +1115,15 @@ private:
         if constexpr (std::is_same_v<T, bfloat16>) {
             if constexpr (Elems <= 16)
                 return [](const accum_base<Class, MinBits, 16> &acc,  int, bool) __aie_inline { return ::to_v16bfloat16(acc); };
+#if __AIE_ARCH__ >= 40
+            else if constexpr (Elems <= 32)
+                return [](const accum_base<Class, MinBits, 32> &acc, int, bool) __aie_inline { return ::to_v32bfloat16(acc); };
+            else
+                return [](const accum_base<Class, MinBits, 64> &acc, int, bool) __aie_inline { return ::to_v64bfloat16(acc); };
+#else
             else
                 return [](const accum_base<Class, MinBits, 32> &acc, int, bool) __aie_inline { return ::to_v32bfloat16(acc); };
+#endif
         }
 #if __AIE_API_BF8_SUPPORT__
         else if constexpr (std::is_same_v<T, bfloat8>) {
@@ -1100,16 +1132,37 @@ private:
 #endif
 #if __AIE_API_FP8_SUPPORT__
         else if constexpr (std::is_same_v<T, float8>) {
+#if __AIE_ARCH__ >= 40
+            if constexpr (Elems <= 32)
+                return [](const accum_base<Class, MinBits, 32> &acc, int shift, bool) __aie_inline { return ::to_v32float8(acc, shift); };
+            else
+                return [](const accum_base<Class, MinBits, 64> &acc, int shift, bool) __aie_inline { return ::to_v64float8(acc, shift); };
+#else
             return [](const accum_base<Class, MinBits, 32> &acc, int, bool) __aie_inline { return ::to_v32float8(acc); };
+#endif
+        }
+#endif
+
+#if __AIE_API_SMALLFP_SUPPORT__
+        else if constexpr (std::is_same_v<T, float4>) {
+            if constexpr (Elems <= 32)
+                return [](const accum_base<Class, MinBits, 32> &acc, int shift, bool) __aie_inline { return ::to_v32float8(acc, shift); };
+            else
+                // this is only possible when storing to memory
+                return [](const accum_base<Class, MinBits, 64> &acc, int shift, bool) __aie_inline { return ::to_v64float8(acc, shift); };
         }
 #endif
 
 #if __AIE_API_FP16_SUPPORT__
         else if constexpr (std::is_same_v<T, float16>) {
+#if __AIE_ARCH__ == 40 || __AIE_ARCH__ == 42
+            return [](const accum_base<Class, MinBits, 32> &acc, int, bool) __aie_inline { return ::to_v32float16(acc); };
+#else
             if constexpr (Elems <= 16)
                 return [](const accum_base<Class, MinBits, 16> &acc, int, bool) __aie_inline { return ::to_v16float16(acc); };
             else
                 return [](const accum_base<Class, MinBits, 32> &acc, int, bool) __aie_inline { return ::to_v32float16(acc); };
+#endif
         }
 #endif
 #if __AIE_API_FP32_EMULATION__|| __AIE_API_FP32_SUPPORT__
@@ -1159,6 +1212,198 @@ private:
             return [](const accum_base<Class, MinBits, 64> &acc, int, bool) __aie_inline { return ::to_v64mx9(acc); };
         }
 #endif
+#if __AIE_API_MX6_SUPPORT__
+        else if constexpr (std::is_same_v<T, mx6>) {
+            if constexpr (Elems <= 32)
+                return [](const accum_base<Class, MinBits, 32> &acc, int, bool) __aie_inline { return ::to_v32mx6(acc); };
+            else
+                return [](const accum_base<Class, MinBits, 64> &acc, int, bool) __aie_inline { return ::to_v64mx6(acc); };
+        }
+        else if constexpr (std::is_same_v<T, mx6b>) {
+            if constexpr (Elems <= 32)
+                return [](const accum_base<Class, MinBits, 32> &acc, int, bool) __aie_inline { return ::to_v32mx6b(acc); };
+            else
+                return [](const accum_base<Class, MinBits, 64> &acc, int, bool) __aie_inline { return ::to_v64mx6b(acc); };
+        }
+#endif
+#if __AIE_API_MXFP_SUPPORT__
+        else if constexpr (std::is_same_v<T, mxfp4>) {
+            if constexpr (Elems <= 32)
+                return [](const accum_base<Class, MinBits, 32> &acc, int, bool) __aie_inline { return ::to_v32mxfp8(acc); };
+            else
+                return [](const accum_base<Class, MinBits, 64> &acc, int, bool) __aie_inline { return ::to_v64mxfp8(acc); };
+        }
+        else if constexpr (std::is_same_v<T, mxfp6>) {
+            if constexpr (Elems <= 32)
+                return [](const accum_base<Class, MinBits, 32> &acc, int, bool) __aie_inline { return ::to_v32mxfp8(acc); };
+            else
+                return [](const accum_base<Class, MinBits, 64> &acc, int, bool) __aie_inline { return ::to_v64mxfp8(acc); };
+        }
+        else if constexpr (std::is_same_v<T, mxfp8>) {
+            if constexpr (Elems <= 32)
+                return [](const accum_base<Class, MinBits, 32> &acc, int, bool) __aie_inline { return ::to_v32mxfp8(acc); };
+            else
+                return [](const accum_base<Class, MinBits, 64> &acc, int, bool) __aie_inline { return ::to_v64mxfp8(acc); };
+        }
+#endif
+#if __AIE_API_MXINT_SUPPORT__
+        else if constexpr (std::is_same_v<T, mxint8_ebs8>) {
+            if constexpr (Elems <= 32)
+                return [](const accum_base<Class, MinBits, 32> &acc, int, bool) __aie_inline { return ::to_v32mxint8_ebs8(acc); };
+            else
+                return [](const accum_base<Class, MinBits, 64> &acc, int, bool) __aie_inline { return ::to_v64mxint8_ebs8(acc); };
+        }
+        else if constexpr (std::is_same_v<T, mxint8_ebs16>) {
+            if constexpr (Elems <= 32)
+                return [](const accum_base<Class, MinBits, 32> &acc, int, bool) __aie_inline { return ::to_v32mxint8_ebs16(acc); };
+            else
+                return [](const accum_base<Class, MinBits, 64> &acc, int, bool) __aie_inline { return ::to_v64mxint8_ebs16(acc); };
+        }
+        else if constexpr (std::is_same_v<T, mxint8_ebs32>) {
+            if constexpr (Elems <= 32)
+                return [](const accum_base<Class, MinBits, 32> &acc, int, bool) __aie_inline { return ::to_v32mxint8_ebs32(acc); };
+            else
+                return [](const accum_base<Class, MinBits, 64> &acc, int, bool) __aie_inline { return ::to_v64mxint8_ebs32(acc); };
+        }
+#endif
+#if __AIE_ARCH__ == 40 || __AIE_ARCH__ == 42
+        else if constexpr (std::is_same_v<T, int4>) {
+            if constexpr (Bits != 32)
+                return unsupported_srs{};
+            else if constexpr (Elems <= 32)
+                return [](const accum_base<Class, MinBits, 32> &acc, int shift, bool sign) __aie_inline { return ::to_v32int4(acc, shift, sign); };
+            else
+                return [](const accum_base<Class, MinBits, 64> &acc, int shift, bool sign) __aie_inline { return ::to_v64int4(acc, shift, sign); };
+        }
+        else if constexpr (std::is_same_v<T, uint4>) {
+            if constexpr (Bits != 32)
+                return unsupported_srs{};
+            else if constexpr (Elems <= 32)
+                return [](const accum_base<Class, MinBits, 32> &acc, int shift, bool sign) __aie_inline { return ::to_v32uint4(acc, shift, sign); };
+            else
+                return [](const accum_base<Class, MinBits, 64> &acc, int shift, bool sign) __aie_inline { return ::to_v64uint4(acc, shift, sign); };
+        }
+        else if constexpr (std::is_same_v<T, int8>) {
+            if constexpr (Bits == 32) {
+                if constexpr (Elems <= 32)
+                    return [](const accum_base<Class, MinBits, 32> &acc, int shift, bool sign) __aie_inline { return ::to_v32int8(acc, shift, sign); };
+                else
+                    return [](const accum_base<Class, MinBits, 64> &acc, int shift, bool sign) __aie_inline { return ::to_v64int8(acc, shift, sign); };
+            }
+            else if constexpr (Bits == 64) {
+                if constexpr (Elems <= 16)
+                    return [](const accum_base<Class, MinBits, 16> &acc, int shift, bool sign) __aie_inline { return ::to_v16int8(acc, shift, sign); };
+                else
+                    return [](const accum_base<Class, MinBits, 32> &acc, int shift, bool sign) __aie_inline { return ::to_v32int8(acc, shift, sign); };
+            }
+            else
+                return unsupported_srs{};
+        }
+        else if constexpr (std::is_same_v<T, uint8>) {
+            if constexpr (Bits == 32) {
+                if constexpr (Elems <= 32)
+                    return [](const accum_base<Class, MinBits, 32> &acc, int shift, bool sign) __aie_inline { return ::to_v32uint8(acc, shift, sign); };
+                else
+                    return [](const accum_base<Class, MinBits, 64> &acc, int shift, bool sign) __aie_inline { return ::to_v64uint8(acc, shift, sign); };
+            }
+            else if constexpr (Bits == 64) {
+                if constexpr (Elems == 16)
+                    return [](const accum_base<Class, MinBits, 16> &acc, int shift, bool sign) __aie_inline { return ::to_v16uint8(acc, shift, sign); };
+                else
+                    return [](const accum_base<Class, MinBits, 32> &acc, int shift, bool sign) __aie_inline { return ::to_v32uint8(acc, shift, sign); };
+            }
+            else
+                return unsupported_srs{};
+        }
+        else if constexpr (std::is_same_v<T, int16>) {
+            if constexpr (Bits == 32) {
+                if constexpr (Elems <= 16)
+                    return [](const accum_base<Class, MinBits, 16> &acc, int shift, bool sign) __aie_inline { return ::to_v16int16(acc, shift, sign);  };
+                else if constexpr (Elems <= 32)
+                    return [](const accum_base<Class, MinBits, 32> &acc, int shift, bool sign) __aie_inline { return ::to_v32int16(acc, shift, sign);  };
+                else
+                    return [](const accum_base<Class, MinBits, 64> &acc, int shift, bool sign) __aie_inline { return ::to_v64int16(acc, shift, sign);  };
+            }
+            else if constexpr (Bits == 64) {
+                if constexpr (Elems <= 16)
+                    return [](const accum_base<Class, MinBits, 16> &acc, int shift, bool sign) __aie_inline { return ::to_v16int16(acc, shift, sign); };
+                else
+                    return [](const accum_base<Class, MinBits, 32> &acc, int shift, bool sign) __aie_inline { return ::to_v32int16(acc, shift, sign); };
+            }
+            else
+                return unsupported_srs{};
+        }
+        else if constexpr (std::is_same_v<T, uint16>) {
+            if constexpr (Bits == 32) {
+                if constexpr (Elems <= 16)
+                    return [](const accum_base<Class, MinBits, 16> &acc, int shift, bool sign) __aie_inline { return ::to_v16uint16(acc, shift, sign);  };
+                else if constexpr (Elems <= 32)
+                    return [](const accum_base<Class, MinBits, 32> &acc, int shift, bool sign) __aie_inline { return ::to_v32uint16(acc, shift, sign);  };
+                else
+                    return [](const accum_base<Class, MinBits, 64> &acc, int shift, bool sign) __aie_inline { return ::to_v64uint16(acc, shift, sign);  };
+            }
+            else if constexpr (Bits == 64) {
+                if constexpr (Elems <= 16)
+                    return [](const accum_base<Class, MinBits, 16> &acc, int shift, bool sign) __aie_inline { return ::to_v16uint16(acc, shift, sign); };
+                else
+                    return [](const accum_base<Class, MinBits, 32> &acc, int shift, bool sign) __aie_inline { return ::to_v32uint16(acc, shift, sign); };
+            }
+            else
+                return unsupported_srs{};
+        }
+        else if constexpr (std::is_same_v<T, int32>) {
+            if constexpr (Bits == 32) {
+                if constexpr (Elems <= 8)
+                    return [](const accum_base<Class, MinBits, 8> &acc, int shift, bool sign) __aie_inline { return (v8int32) acc; };
+                else if constexpr (Elems == 16 || disabled_1k_storage)
+                    return [](const accum_base<Class, MinBits, 16> &acc, int shift, bool sign) __aie_inline { return (v16int32) acc; };
+                else
+                    return [](const accum_base<Class, MinBits, 32> &acc, int shift, bool sign) __aie_inline { return (v32int32) acc; };
+            }
+            else if constexpr (Bits == 64) {
+                if constexpr (Elems <= 8)
+                    return [](const accum_base<Class, MinBits, 8> &acc, int shift, bool sign) __aie_inline { return ::to_v8int32(acc, shift, sign);  };
+                else
+                    return [](const accum_base<Class, MinBits, 16> &acc, int shift, bool sign) __aie_inline { return ::to_v16int32(acc, shift, sign);  };
+            }
+            else
+                return unsupported_srs{};
+        }
+        else if constexpr (std::is_same_v<T, uint32>) {
+            if constexpr (Bits == 32) {
+                if constexpr (Elems <= 8)
+                    return [](const accum_base<Class, MinBits, 8> &acc, int, bool) __aie_inline { return (v8uint32) acc; };
+                else if constexpr (Elems == 16 || disabled_1k_storage)
+                    return [](const accum_base<Class, MinBits, 16> &acc, int, bool) __aie_inline { return (v16uint32) acc; };
+                else
+                    return [](const accum_base<Class, MinBits, 32> &acc, int, bool) __aie_inline { return (v32uint32) acc; };
+            }
+            else if constexpr (Bits == 64) {
+                if constexpr (Elems <= 8)
+                    return [](const accum_base<Class, MinBits, 8> &acc, int shift, bool sign) __aie_inline { return ::to_v8uint32(acc, shift, sign);  };
+                else
+                    return [](const accum_base<Class, MinBits, 16> &acc, int shift, bool sign) __aie_inline { return ::to_v16uint32(acc, shift, sign);  };
+            }
+            else
+                return unsupported_srs{};
+        }
+#if __AIE_API_COMPLEX_VECTOR_SUPPORT__
+        else if constexpr (std::is_same_v<T, cint16>) {
+            if constexpr (Bits != 64)
+                return unsupported_srs{};
+            else if constexpr (Elems <= 8)
+                return [](const accum_base<Class, MinBits, 8> &acc, int shift, bool sign) __aie_inline { return ::to_v8cint16(acc, shift, sign); };
+            else
+                return [](const accum_base<Class, MinBits, 16> &acc, int shift, bool sign) __aie_inline { return ::to_v16cint16(acc, shift, sign); };
+        }
+        else if constexpr (std::is_same_v<T, cint32>) {
+            if constexpr (Elems <= 4)
+                return [](const accum_base<Class, MinBits, 4> &acc, int shift, bool sign) __aie_inline { return ::to_v4cint32(acc, shift, sign);  };
+            else
+                return [](const accum_base<Class, MinBits, 8> &acc, int shift, bool sign) __aie_inline { return ::to_v8cint32(acc, shift, sign);  };
+        }
+#endif // __AIE_API_COMPLEX_VECTOR_SUPPORT__
+#else
         else if constexpr (std::is_same_v<T, int8>) {
             if constexpr (Bits == 32) {
                 if constexpr (Elems <= 32)
@@ -1267,6 +1512,7 @@ private:
             else
                 return [](const accum_base<Class, MinBits, 8> &acc, int shift, bool sign) __aie_inline { return SRS_FN(v8cint32)(acc, shift, sign);  };
         }
+#endif
         else
             return unsupported_srs{};
 #undef SRS_FN

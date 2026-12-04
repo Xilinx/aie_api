@@ -17,7 +17,10 @@
 #define __AIE_API_PROVIDE_DEFAULT_SCALAR_IMPLEMENTATION__ 1
 #endif
 
-#if __chess__
+#if __AIECC__
+#define __AIE_API_FUNDAMENTAL_TYPE__
+#define __AIE_API_KEEP_IN_REGISTERS__
+#elif __chess__
 #define __AIE_API_FUNDAMENTAL_TYPE__ [[chess::behave_as_fundamental_type]]
 #define __AIE_API_KEEP_IN_REGISTERS__ [[chess::keep_in_registers]]
 #else
@@ -72,6 +75,10 @@
 
 #include "aie2ps/config.hpp"
 
+#elif __AIE_ARCH__ == 40 || __AIE_ARCH__ == 41 || __AIE_ARCH__ == 42
+
+#include "aie4/config.hpp"
+
 #endif
 
 #if (AIE_API_NATIVE == 0)
@@ -125,7 +132,9 @@ struct arch {
         AIE      = 10,
         AIE_ML   = 20,
         XDNA2    = 21,
-        AIE_MLv2 = 22
+        AIE_MLv2 = 22,
+        AIE_4A   = 40,
+        XDNA3    = 42
     };
 
     /**
@@ -133,7 +142,8 @@ struct arch {
      */
     enum ArchGeneration : unsigned {
         Gen1 = 1, //!< AIE
-        Gen2 = 2  //!< AIE-ML/XDNA1, XDNA2, AIE-MLv2
+        Gen2 = 2, //!< AIE-ML/XDNA1, XDNA2, AIE-MLv2
+        Gen4 = 4  //!< AIE4a, XDNA3
     };
 
     /**

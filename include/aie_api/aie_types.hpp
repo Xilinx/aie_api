@@ -56,6 +56,9 @@ enum class rounding_mode : unsigned {
     symmetric_floor = rnd_sym_floor, /**< Always round towards zero. Available from AIE-ML/XDNA1 onwards. */
     symmetric_ceil  = rnd_sym_ceil,  /**< Always round away from zero. Available from AIE-ML/XDNA1 onwards. */
 #endif
+#if __AIE_ARCH__ == 42
+    stochastic      = rnd_stochastic, /**< Stochastic rounding. Available on AIE4b. */
+#endif
 };
 
 /** Identifies a particular tile within the AIE array */

@@ -1541,7 +1541,7 @@ struct interleave_bits_custom<32, T, 16>
     {
         std::pair<vector_type, vector_type> ret;
 
-        static_assert(sizeof...(Select) == Elems);
+        static_assert(sizeof...(Select) == Elems * 2);
 
         const auto select_tuple = std::make_tuple(select...);
 

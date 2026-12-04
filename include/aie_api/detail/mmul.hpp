@@ -25,15 +25,17 @@
  * - f16 is used to denote multiplication with 16 bit %floating point formats
  * (%bfloat16 x %bfloat16, %bfloat16 x %float16, %float16 x %bfloat16, %float16 x %float16).
  * If a multiplication mode is restricted to a specific combination, then the unabbreviated format name is used.
+ * In the case a single type, T, is listed then this refers to a T x T mode.
  *
  * <table>
  * <caption>Matrix multiplication modes for real types</caption>
  * <tr><th>Arch.<th>8b x 4b<th>8b x 8b<th>16b x 8b<th>8b x 16b<th>16b x 16b<th>32b x 16b<th>16b x 32b<th>32b x 32b<sup>c</sup>
  * <th>%f8 x %f8
- * <th>%bfloat16 x %bfloat16
+ * <th>%bfloat16
  * <th>%f16 x %f16
- * <th>float x float<sup>d</sup>
- * <th>bfp16 x bfp16 <th>%mx4 x %mx4 <th>%mx6 x %mx6 <th>%mx9 x %mx9
+ * <th>float<sup>d</sup>
+ * <th>bfp16 <th>%mx4 <th>%mx6 <th>%mx9
+ * <th>mx6{,b} <th> mxint8_ebs{8,16,32} <th> mxfp{4,6,8}
  * <tr><td>
  *         AIE
  *     <td style="vertical-align:top">
@@ -56,6 +58,9 @@
  *     <td style="vertical-align:top">
  *     <td style="vertical-align:top">
  *         4x2x4<sup>a</sup><br> 2x2x2<sup>a</sup><br> 2x4x2<sup>ab</sup><br> 2x8x2<sup>ab</sup><br> 4x2x2<sup>a</sup><br> 4x4x2<sup>a</sup><br> 2x4x4<sup>a</sup><br> 4x4x1<sup>ab</sup>
+ *     <td style="vertical-align:top">
+ *     <td style="vertical-align:top">
+ *     <td style="vertical-align:top">
  *     <td style="vertical-align:top">
  *     <td style="vertical-align:top">
  *     <td style="vertical-align:top">
@@ -88,6 +93,9 @@
  *     <td style="vertical-align:top">
  *     <td style="vertical-align:top">
  *     <td style="vertical-align:top">
+ *     <td style="vertical-align:top">
+ *     <td style="vertical-align:top">
+ *     <td style="vertical-align:top">
  * <tr><td>
  *         XDNA2
  *     <td style="vertical-align:top">
@@ -114,6 +122,9 @@
  *         4x8x4<sup>ab</sup>
  *     <td style="vertical-align:top">
  *         8x8x8<br> 8x8x16<sup>ab</sup>
+ *     <td style="vertical-align:top">
+ *     <td style="vertical-align:top">
+ *     <td style="vertical-align:top">
  *     <td style="vertical-align:top">
  *     <td style="vertical-align:top">
  *     <td style="vertical-align:top">
@@ -150,6 +161,36 @@
  *         4x16x16<br> 8x16x16<sup>a</sup>
  *     <td style="vertical-align:top">
  *         4x16x16<sup>b</sup>
+ *     <td style="vertical-align:top">
+ *     <td style="vertical-align:top">
+ *     <td style="vertical-align:top">
+ * <tr><td>
+ *         AIE4a/XDNA3
+ *     <td style="vertical-align:top">
+ *         8x8x8<sup>a</sup>
+ *     <td style="vertical-align:top">
+ *         8x8x8<sup>af</sup><br> 64x64x64
+ *     <td style="vertical-align:top">
+ *         8x8x8<sup>a</sup><br> 4x8x8<sup>a</sup><br> 8x4x8<sup>a</sup>
+ *     <td style="vertical-align:top">
+ *     <td style="vertical-align:top">
+ *         8x2x8<sup>a</sup><br> 4x4x8<sup>a</sup>
+ *     <td style="vertical-align:top">
+ *     <td style="vertical-align:top">
+ *     <td style="vertical-align:top">
+ *     <td style="vertical-align:top">
+ *         8x8x8<sup>af</sup><br> 64x64x64
+ *     <td style="vertical-align:top">
+ *         4x8x8<sup>a</sup><br> 8x8x8<sup>a</sup>
+ *     <td style="vertical-align:top">
+ *     <td style="vertical-align:top">
+ *     <td style="vertical-align:top">
+ *     <td style="vertical-align:top">
+ *     <td style="vertical-align:top">
+ *     <td style="vertical-align:top">
+ *     <td style="vertical-align:top"> 64x128x64
+ *     <td style="vertical-align:top"> 64x64x64
+ *     <td style="vertical-align:top"> 64x64x64
  * </table>
  *
  * <table>
@@ -272,6 +313,26 @@
  *     <td style="vertical-align:top">
  *     <td style="vertical-align:top">
  *     <td style="vertical-align:top">
+ * <tr><td>
+ *         AIE4a/XDNA3
+ *     <td style="vertical-align:top">
+ *     <td style="vertical-align:top">
+ *     <td style="vertical-align:top">
+ *     <td style="vertical-align:top">
+ *     <td style="vertical-align:top">
+ *     <td style="vertical-align:top">
+ *     <td style="vertical-align:top">
+ *     <td style="vertical-align:top">
+ *     <td style="vertical-align:top">
+ *     <td style="vertical-align:top">
+ *     <td style="vertical-align:top">
+ *     <td style="vertical-align:top">
+ *     <td style="vertical-align:top">
+ *     <td style="vertical-align:top">
+ *     <td style="vertical-align:top">
+ *     <td style="vertical-align:top">
+ *     <td style="vertical-align:top">
+ *     <td style="vertical-align:top">
  * </table>
  *
  * \note
@@ -281,6 +342,7 @@
  * <dt>c</dt><dd>32b * 16b multiplications are emulated on AIE-ML/XDNA1, XDNA2, and AIE-MLv2.</dd>
  * <dt>d</dt><dd>float multiplications are emulated on AIE-ML/XDNA1, XDNA2, and AIE-MLv2 using native %bfloat16 multiplications.</dd>
  * <dt>e</dt><dd>Mode available through block-floating-point emulation to increase throughput at the cost of accuracy. Enabled by defining AIE_API_EMULATE_BFLOAT16_MMUL_WITH_BFP16 at compile time.</dd>
+ * <dt>f</dt><dd>Uses mmac emulation.</dd>
  * <dt>32</dt><dd>Supported for %acc32 accumulators only.</dd>
  * <dt>64</dt><dd>Supported for %acc64 accumulators only.</dd>
  * </dl>
@@ -297,6 +359,30 @@
  *
  * @snippet gemm_bf16xbf16.cpp Matrix multiplication
  *
+ * @section group_mmul_page_mmac_api MMAC API
+ * 
+ * AIE4 introduces hardware support for a vector by matrix multiplication for multiple data types.
+ * Data loading is achieved through a 1024 bit memory interface or a configurable 1024/512 bit direct stream interface.
+ * There are 64 quad accumulator registers of 2048 bits each, arranged in two banks, which can be used through indexed addressing. 
+ * These are used to accumulate the rows of the C matrix.
+ * There are two sets of matrix registers used as the staging register and the MMAC unit register for the B matrix.
+ * 
+ * These features are leveraged by the MMAC API, a high-level API that allows the user to perform matrix multiplication using the MMAC instruction.
+ * MMAC API takes advantage of the tensor buffer streams to serialize the accesses to the two input and the output matrix buffers.
+ * 
+ * The following code snippet shows how a simple 64x64x64 int8 x int8 matrix multiply is performed using MMAC API,
+ * set up to utilize all of the available 64 quad accumulator registers.
+ * 
+ * @snippet mmul.cpp MMAC 64x64x64 test
+ * 
+ * 
+ * In the following example it is shown how to use the MMAC API to handle a more complex case, containing iterations in the
+ * K dimension. The code illustrates how a pipelined loop may be used to schedule certain operations to be carried out on specific iterations of the loop using @ref aie::mmac_opts, as is
+ * the case with loading and prefetching of the B matrix. In addition, it utilizes the callback mechanism, passing a lambda function to be called at the end of the mac loop when requested through @ref aie::mmac_opts,
+ * through which, on the last iteration of the loop, the accumulated result is written to the output buffer via the output tensor buffer stream.
+ * 
+ * @snippet mmul.cpp MMAC 64xKx64 test
+ * 
  * @section group_mmul_page_supported_sparse_modes Supported Sparse Matrix Multiplication Modes
  *
  * AIE-ML/XDNA1 introduced hardware support for sparse matrix multiplication. For an M x K x N matrix multiplication with
@@ -342,6 +428,13 @@
  *         2x8x8<br> 4x8x8
  *     <td style="vertical-align:top">
  *         4x16x8
+ * <tr><td>
+ *         AIE4a/XDNA3
+ *     <td style="vertical-align:top">
+ *     <td style="vertical-align:top">
+ *     <td style="vertical-align:top">
+ *     <td style="vertical-align:top">
+ *     <td style="vertical-align:top">
  * </table>
  *
  * \note
@@ -362,9 +455,70 @@ enum class accum_ownership {
     ref
 };
 
+/**
+ * @ingroup group_mmul
+ *
+ * MMAC Callbacks
+ */
+template <typename Fn1, typename Fn2>
+struct mmac_callbacks {
+    Fn1 pre;    //!< Callback function to be called before executing the MMAC.
+    Fn2 post;   //!< Callback function to be called after executing the MMAC.
+};
+
+/**
+ * @ingroup group_mmul
+ *
+ * MMAC Callback Configuration
+ */
+enum class mmac_callback_conf {
+    one_per_op,        //!< One callback per MMAC operation
+    one_per_two_ops    //!< One callback every two MMAC operations
+};
+
+/**
+ * @ingroup group_mmul
+ *
+ * MMAC Options
+ */
+struct mmac_opts {
+    bool load_b = true; //!< Load the B matrix eagerly into the staging matrix register then copy it to the MMAC unit register prior to the MMAC operation.
+    bool prefetch_b = false; //!< While executing the MMAC, load the following B matrix into the staging matrix register and move it to the MMAC unit register after the MMAC operation.
+    bool commit_b = true; //!< Before executing the MMAC, copy the B matrix from the staging matrix register to the MMAC unit register for use in the next MMAC operation.
+    bool invoke_callback = true; //!< Invoke callback after executing the MMAC.
+    bool invoke_pre_callback = false; //!< Invoke callback before executing the MMAC.
+    mmac_callback_conf callback_conf = mmac_callback_conf::one_per_op; //!< Callback configuration.
+};
+
+/**
+ * @ingroup group_mmul
+ *
+ * MMAC Prime Options
+ */
+struct mmac_prime_opts {
+    bool invoke_callback = false; //!< Invoke callback while priming the B matrix
+    mmac_callback_conf callback_conf = mmac_callback_conf::one_per_op; //!< Callback configuration.
+};
+
+/**
+ * @ingroup group_mmul
+ *
+ * Oneshot MMAC modes
+ */
+enum class mmac_mode {
+    default_mode, //!< Default 1xKx64 mode
+    bcast_8x8,    //!< Emulated 8x8x8 mode
+    bcast_convo   //!< Emulated 2x4 32ch convolution mode
+};
+
 }
 
 namespace aie::detail {
+
+using mmac_opts = aie::mmac_opts;
+using mmac_mode = aie::mmac_mode;
+
+using mmac_prime_opts = aie::mmac_prime_opts;
 
 template <typename TypeA, typename TypeB>
 struct compute_C_type;
@@ -734,6 +888,11 @@ private:
 
 #endif //__AIE_ARCH__ >= 20
 
+#if __AIE_ARCH__ >= 40
+template <typename TypeA, typename TypeB, unsigned AccumBits, unsigned Elems, unsigned NumAccums>
+struct C_block_mmac;
+#endif //__AIE_ARCH__ >= 40
+
 }
 
 #if __AIE_ARCH__ == 10
@@ -747,6 +906,10 @@ private:
 #elif __AIE_ARCH__ == 21 || __AIE_ARCH__ == 22
 
 #include "aie2p/mmul.hpp"
+
+#elif __AIE_ARCH__ == 40 || __AIE_ARCH__ == 42
+
+#include "aie4/mmul.hpp"
 
 #endif
 

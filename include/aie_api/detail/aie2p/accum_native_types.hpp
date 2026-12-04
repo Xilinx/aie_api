@@ -66,6 +66,10 @@ template <> struct accum_class_for_type<bfloat16>  { static constexpr AccumClass
 #if __AIE_API_FP8_SUPPORT__
 template <> struct accum_class_for_type<float8 >   { static constexpr AccumClass value() { return AccumClass::FP;   } };
 #endif
+#if __AIE_API_SMALLFP_SUPPORT__
+template <> struct accum_class_for_type<float4 >   { static constexpr AccumClass value() { return AccumClass::FP;   } };
+template <> struct accum_class_for_type<float6 >   { static constexpr AccumClass value() { return AccumClass::FP;   } };
+#endif
 #if __AIE_API_BF8_SUPPORT__
 template <> struct accum_class_for_type<bfloat8>   { static constexpr AccumClass value() { return AccumClass::FP;   } };
 #endif
@@ -81,6 +85,12 @@ template <> struct accum_class_for_type<cbfloat16> { static constexpr AccumClass
 #endif
 template <> struct accum_class_for_type<cfloat>    { static constexpr AccumClass value() { return AccumClass::CFP; } };
 #endif
+#if __AIE_API_SMALLINT_SUPPORT__
+template <> struct accum_class_for_type<int1>      { static constexpr AccumClass value() { return AccumClass::Int;  } };
+template <> struct accum_class_for_type<uint1>     { static constexpr AccumClass value() { return AccumClass::Int;  } };
+template <> struct accum_class_for_type<int2>      { static constexpr AccumClass value() { return AccumClass::Int;  } };
+template <> struct accum_class_for_type<uint2>     { static constexpr AccumClass value() { return AccumClass::Int;  } };
+#endif
 #if __AIE_ARCH__ == 21
 template <> struct accum_class_for_type<bfp16ebs8>  { static constexpr AccumClass value() { return AccumClass::FP;   } };
 template <> struct accum_class_for_type<bfp16ebs16> { static constexpr AccumClass value() { return AccumClass::FP;   } };
@@ -91,6 +101,17 @@ template <> struct accum_class_for_type<mx9>        { static constexpr AccumClas
 #endif
 #if __AIE_API_MX6_SUPPORT__
 template <> struct accum_class_for_type<mx6>        { static constexpr AccumClass value() { return AccumClass::FP;   } };
+template <> struct accum_class_for_type<mx6b>       { static constexpr AccumClass value() { return AccumClass::FP;   } };
+#endif
+#if __AIE_API_MXINT_SUPPORT__
+template <> struct accum_class_for_type<mxint8_ebs8>  { static constexpr AccumClass value() { return AccumClass::FP;   } };
+template <> struct accum_class_for_type<mxint8_ebs16> { static constexpr AccumClass value() { return AccumClass::FP;   } };
+template <> struct accum_class_for_type<mxint8_ebs32> { static constexpr AccumClass value() { return AccumClass::FP;   } };
+#endif
+#if __AIE_API_MXFP_SUPPORT__
+template <> struct accum_class_for_type<mxfp4>        { static constexpr AccumClass value() { return AccumClass::FP;   } };
+template <> struct accum_class_for_type<mxfp6>        { static constexpr AccumClass value() { return AccumClass::FP;   } };
+template <> struct accum_class_for_type<mxfp8>        { static constexpr AccumClass value() { return AccumClass::FP;   } };
 #endif
 
 template <typename T> struct native_accum_traits;
